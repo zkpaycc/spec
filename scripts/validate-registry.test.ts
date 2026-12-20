@@ -110,6 +110,16 @@ describe('registry schemas and validator (ARCH-02)', () => {
       expectedFieldPattern: /private_key/,
     },
     {
+      filename: 'asset-data-uri-logo.json',
+      kind: 'asset',
+      expectedFieldPattern: /\/logo/,
+    },
+    {
+      filename: 'asset-inline-svg-logo.json',
+      kind: 'asset',
+      expectedFieldPattern: /\/logo/,
+    },
+    {
       filename: 'snapshot-with-wallets.json',
       kind: 'snapshot',
       expectedFieldPattern: /wallets/,

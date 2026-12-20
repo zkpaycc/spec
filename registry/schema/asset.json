@@ -72,7 +72,12 @@
     },
     "logo": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "^(https://[^\\s<>\"']+|(?!/)(?!.*\\.\\.)[a-zA-Z0-9._-]+(?:/[a-zA-Z0-9._-]+)*\\.(?:svg|png|webp|avif))$",
+      "not": {
+        "pattern": "^data:|[<>]"
+      },
+      "description": "HTTPS URL or repo-relative image path; never a data: URI or inline SVG/HTML markup (SDK-17)."
     },
     "sweepThreshold": {
       "oneOf": [
