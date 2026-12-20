@@ -1,0 +1,16 @@
+code,name,status,network_ref
+0x00,-,reserved,none
+0x01,eip155,launch,uint:1-32
+0x02,tron,launch,uint:1-32
+0x03,solana,launch,bytes:32
+0x04,tvm,launch,int32
+0x05,sui,launch,bytes:4
+0x06,aptos,later,draft
+0x07,starknet,later,draft
+0x08,near,launch,ascii:1-32
+0x09,stellar,experimental,draft
+0x0a,cosmwasm,experimental,draft
+0x0b,cardano,reserved,none
+0x0c,algorand,reserved,none
+0x0d,bip122,reserved,none
+0xff,escape,escape,none

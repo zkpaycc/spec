@@ -1,0 +1,5 @@
+tag,name,range,value
+0x00,-,reserved,none
+0x01,asset,core,family
+0x02,amount,core,uint:1-32
+0x03,quote_expiry,core,uint:1-8
