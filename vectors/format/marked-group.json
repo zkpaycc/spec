@@ -1,0 +1,47 @@
+{
+  "fileVersion": 1,
+  "cases": [
+    {
+      "name": "marked-eip155",
+      "address": "0x9F3a6c1e5B7D2048aA61c3f09E4D7B12AA61C3F0",
+      "groups": [
+        "0x9F",
+        "3a6c",
+        "1e5B",
+        "7D20",
+        "48aA",
+        "61c3",
+        "f09E",
+        "4D7B",
+        "12AA",
+        "61C3",
+        "F0"
+      ],
+      "index": 3
+    },
+    {
+      "name": "marked-tron",
+      "address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+      "groups": [
+        "TR7N",
+        "Hqje",
+        "KQxG",
+        "TCi8",
+        "q8ZY",
+        "4pL8",
+        "otSz",
+        "gjLj",
+        "6t"
+      ],
+      "index": 2
+    },
+    {
+      "name": "marked-near-named",
+      "address": "merchant.near",
+      "groups": [
+        "merchant.near"
+      ],
+      "index": -1
+    }
+  ]
+}

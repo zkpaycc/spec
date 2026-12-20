@@ -1,0 +1,50 @@
+{
+  "fileVersion": 1,
+  "cases": [
+    {
+      "name": "ref-eip155",
+      "digest": "3f0600fcc50ceefd8f341971433bba95c028b157c678c103e8af2fc4e8466437",
+      "paymentRef": "7W301-Z651K"
+    },
+    {
+      "name": "ref-tron",
+      "digest": "f87796250abf1442afb298b85fec39e600e9aa4e2cdd48707fb118f9e4cdffb8",
+      "paymentRef": "Z1VSC-98AQW"
+    },
+    {
+      "name": "ref-solana",
+      "digest": "0543e990967244e6b6f1f7b4d0c62a7afcc13f7739d3d6de9ce9aa6a64ae465a",
+      "paymentRef": "0N1YK-44PE9"
+    },
+    {
+      "name": "ref-tvm",
+      "digest": "8c00a4c37d25f5d97dc5490c4dd2aa751eb645e8fb58a269730c896a389b3391",
+      "paymentRef": "HG0A9-GVX4Q"
+    },
+    {
+      "name": "ref-sui",
+      "digest": "6c4196ee4465fdd917f19c9eab5e3eb2ce4b7f822d10f1e21138a25d2743bb1f",
+      "paymentRef": "DH0SD-VJ4CQ"
+    },
+    {
+      "name": "ref-near",
+      "digest": "6106cafa2468e582f090c139e2d4e2faae43d83233e9e169e527c6d7667d8e90",
+      "paymentRef": "C43CN-YH4D3"
+    },
+    {
+      "name": "parse-lowercase",
+      "input": "7w301-z651k",
+      "paymentRef": "7W301-Z651K"
+    },
+    {
+      "name": "parse-no-hyphen",
+      "input": "7W301Z651K",
+      "paymentRef": "7W301-Z651K"
+    },
+    {
+      "name": "parse-crockford-aliases",
+      "input": "7W3O1 Z65lK",
+      "paymentRef": "7W301-Z651K"
+    }
+  ]
+}

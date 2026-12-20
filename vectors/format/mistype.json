@@ -1,0 +1,59 @@
+{
+  "fileVersion": 1,
+  "cases": [
+    {
+      "name": "mistype-eip155",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusquua06c",
+      "substitutions": 5053,
+      "expect": {
+        "code": "ID_TEXT_CHECKSUM",
+        "rule": "T5"
+      }
+    },
+    {
+      "name": "mistype-tron",
+      "id": "zkpay1qgpqzpptvefac99z52329g4z52329g4z52329g4z52329gs5yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3znuaxc8jm05sy32npc0cfuntmzgq3ffs5lqpmdltcpxr2gtrcajw87alxmmgncqsyqh67zqqrq354twgq87kdwu",
+      "substitutions": 5146,
+      "expect": {
+        "code": "ID_TEXT_CHECKSUM",
+        "rule": "T5"
+      }
+    },
+    {
+      "name": "mistype-solana",
+      "id": "zkpay1qgpszgz9995e3fhcu2ncfk6an727rr7z8acygxss89zxsqggnpumprr77qs28gar5w368gar5w368gar5w368gar5w368gar5w368gar5w368geqxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvee7wnvredh6gzg4fsu8uy7f4a3yqfpqrr057hnhmd66w3avhek427fwscmrwlyctf0dc8y0jnqyq699awkzqsyqh67zqqrq354twgqfncdrt",
+      "substitutions": 8370,
+      "expect": {
+        "code": "ID_TEXT_CHECKSUM",
+        "rule": "T5"
+      }
+    },
+    {
+      "name": "mistype-tvm",
+      "id": "zkpay1qgzqzp8llll3zg9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5ssyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3yl8fkpukmaypy25cwr7z0y67cjqystzyafjj6syjskwx0kjyun9r4ht9vkcw9ztavs9zc5dlkdcd3pmlszqszltcgqqvzxj4deqqz00sxf",
+      "substitutions": 6944,
+      "expect": {
+        "code": "ID_TEXT_CHECKSUM",
+        "rule": "T5"
+      }
+    },
+    {
+      "name": "mistype-sui",
+      "id": "zkpay1qgzszpp4sd9g5g995kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd955s924242424242424242424242424242424242424242424242424vl8fkpukmaypy25cwr7z0y67cjq98rq7ryvfsnxdpkxuex2vesvd3rqd34vgckvwfnv5ekzc34x5enzwphxcuxvepkvejkvd3kvvcn2wf5xf3nje3hvd3rsdpkv5exvwfsxpjnww36w4ekgce68f24x3zrqgzqta0pqqpsg624hyqqklx2aw",
+      "substitutions": 9238,
+      "expect": {
+        "code": "ID_TEXT_CHECKSUM",
+        "rule": "T5"
+      }
+    },
+    {
+      "name": "mistype-near",
+      "id": "zkpay1qgyqzpmdv95kumn9wss2329g4z52329g4z52329g4z52329g4z52329g4z52329g4z5232qdd4jhycmgv9h8gtnwv4sh98e6ds09klfqfz4xrslsnexhkyspgqcnwv3s8qmrywrx8q6xvdtyxeskgvenvccxgcfnvf3xyetzxgmkvenrvgenjwr9v93n2vp3vyenzcnyxeskgv3sxyck2vekxyenxcf3qgzqta0pqqpsg624hyqqas9gv0",
+      "substitutions": 7750,
+      "expect": {
+        "code": "ID_TEXT_CHECKSUM",
+        "rule": "T5"
+      }
+    }
+  ]
+}

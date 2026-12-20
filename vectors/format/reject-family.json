@@ -1,0 +1,257 @@
+{
+  "fileVersion": 1,
+  "cases": [
+    {
+      "name": "f-eip155-1-33-byte-chain-id",
+      "payloadHex": "0201012101000000000000000000000000000000000000000000000000000000000000000014a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b900",
+      "id": "zkpay1qgqszggpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpfgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs6z9q3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyvl8fkpukmaypy25cwr7z0y67cjqy2gxdvflntwmdhq3ax8cvk57ud4f0dq9yfsypq97hssqqcyd92mjqqu20tat",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-eip155-1"
+      }
+    },
+    {
+      "name": "f-eip155-2-anchor-19-bytes",
+      "payloadHex": "02010102210513a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b900",
+      "id": "zkpay1qgqszq3pq5f6rgdp5xs6rgdp5xs6rgdp5xs6rgdp5y2pzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyge7wnvredh6gzg4fsu8uy7f4a3yqg5sv6cnlxkakmwpr6v0sedfacm2j76q2gnqgzqta0pqqpsg624hyqq5tas9d",
+      "expect": {
+        "code": "ID_ANCHOR",
+        "rule": "F-eip155-2"
+      }
+    },
+    {
+      "name": "f-eip155-3-zero-destination",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11400000000000000000000000000000000000000009f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b900",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqp8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusqs6nare",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-eip155-3"
+      }
+    },
+    {
+      "name": "f-eip155-4-zero-asset",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b1201140000000000000000000000000000000000000000",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzsqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq4kc4wf",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-eip155-4"
+      }
+    },
+    {
+      "name": "f-tron-1-leading-zero-chain-id",
+      "payloadHex": "02020105002b6653dc14a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a21422222222222222222222222222222222222222229f3a6c1e5b7d2048aa61c3f09e4d7b120114a614f803b6fd780986a42c78ec9c7f77e6ded13c020405f5e10003046955b900",
+      "id": "zkpay1qgpqzpgq9dn98hq552329g4z52329g4z52329g4z52329g4zzs3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zy20n5mq7td7jqj92v8plp8jd0vfqz99xznuq8dha0qycdfpv0rkfclmhum0dz0qzqszltcgqqvzxj4deqqrphvqn",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-tron-1"
+      }
+    },
+    {
+      "name": "f-tron-2-anchor-21-bytes",
+      "payloadHex": "020201042b6653dc1541a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a21422222222222222222222222222222222222222229f3a6c1e5b7d2048aa61c3f09e4d7b120114a614f803b6fd780986a42c78ec9c7f77e6ded13c020405f5e10003046955b900",
+      "id": "zkpay1qgpqzpptvefac92p52329g4z52329g4z52329g4z52329g4zzs3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zy20n5mq7td7jqj92v8plp8jd0vfqz99xznuq8dha0qycdfpv0rkfclmhum0dz0qzqszltcgqqvzxj4deqq6tugfr",
+      "expect": {
+        "code": "ID_ANCHOR",
+        "rule": "F-tron-2"
+      }
+    },
+    {
+      "name": "f-tron-3-zero-destination",
+      "payloadHex": "020201042b6653dc14a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a21400000000000000000000000000000000000000009f3a6c1e5b7d2048aa61c3f09e4d7b120114a614f803b6fd780986a42c78ec9c7f77e6ded13c020405f5e10003046955b900",
+      "id": "zkpay1qgpqzpptvefac99z52329g4z52329g4z52329g4z52329gs5qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnuaxc8jm05sy32npc0cfuntmzgq3ffs5lqpmdltcpxr2gtrcajw87alxmmgncqsyqh67zqqrq354twgqtcclha",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-tron-3"
+      }
+    },
+    {
+      "name": "f-tron-4-zero-trc20-asset",
+      "payloadHex": "020201042b6653dc14a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a21422222222222222222222222222222222222222229f3a6c1e5b7d2048aa61c3f09e4d7b1201140000000000000000000000000000000000000000",
+      "id": "zkpay1qgpqzpptvefac99z52329g4z52329g4z52329g4z52329gs5yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3znuaxc8jm05sy32npc0cfuntmzgq3gqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq773t2e",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-tron-4"
+      }
+    },
+    {
+      "name": "f-tron-4-trc10-9-byte-id",
+      "payloadHex": "020201042b6653dc14a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a21422222222222222222222222222222222222222229f3a6c1e5b7d2048aa61c3f09e4d7b12010a10010000000000000000",
+      "id": "zkpay1qgpqzpptvefac99z52329g4z52329g4z52329g4z52329gs5yg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3znuaxc8jm05sy32npc0cfuntmzgqs5yqpqqqqqqqqqqqqqu66jxc",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-tron-4"
+      }
+    },
+    {
+      "name": "f-solana-1-genesis-31-bytes",
+      "payloadHex": "0203011f45296998a6f8e2a784db5d9f95e18fc23f70441a1039446801089879b08c7e20a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a32033333333333333333333333333333333333333333333333333333333333333339f3a6c1e5b7d2048aa61c3f09e4d7b12012100c6fa7af3bedbad3a3d65f36aabc97431b1bbe4c2d2f6e0e47ca60203452f5d61020405f5e10003046955b900",
+      "id": "zkpay1qgpsz869995e3fhcu2ncfk6an727rr7z8acygxss89zxsqggnpumprr7yz368gar5w368gar5w368gar5w368gar5w368gar5w368gar5w36xgpnxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxw0n5mq7td7jqj92v8plp8jd0vfqzggqcma84ua7mwkn50t97d42hjt5xxcmhexz6tmwperu5cpqx3f0t4ssypq97hssqqcyd92mjqq2shk5n",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-solana-1"
+      }
+    },
+    {
+      "name": "f-solana-2-anchor-31-bytes",
+      "payloadHex": "0203012045296998a6f8e2a784db5d9f95e18fc23f70441a1039446801089879b08c7ef01fa3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a32033333333333333333333333333333333333333333333333333333333333333339f3a6c1e5b7d2048aa61c3f09e4d7b12012100c6fa7af3bedbad3a3d65f36aabc97431b1bbe4c2d2f6e0e47ca60203452f5d61020405f5e10003046955b900",
+      "id": "zkpay1qgpszgz9995e3fhcu2ncfk6an727rr7z8acygxss89zxsqggnpumprr77q068gar5w368gar5w368gar5w368gar5w368gar5w368gar5w36xgpnxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxw0n5mq7td7jqj92v8plp8jd0vfqzggqcma84ua7mwkn50t97d42hjt5xxcmhexz6tmwperu5cpqx3f0t4ssypq97hssqqcyd92mjqqahcnjm",
+      "expect": {
+        "code": "ID_ANCHOR",
+        "rule": "F-solana-2"
+      }
+    },
+    {
+      "name": "f-solana-3-destination-31-bytes",
+      "payloadHex": "0203012045296998a6f8e2a784db5d9f95e18fc23f70441a1039446801089879b08c7ef020a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a31f333333333333333333333333333333333333333333333333333333333333339f3a6c1e5b7d2048aa61c3f09e4d7b12012100c6fa7af3bedbad3a3d65f36aabc97431b1bbe4c2d2f6e0e47ca60203452f5d61020405f5e10003046955b900",
+      "id": "zkpay1qgpszgz9995e3fhcu2ncfk6an727rr7z8acygxss89zxsqggnpumprr77qs28gar5w368gar5w368gar5w368gar5w368gar5w368gar5w368gclxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxw0n5mq7td7jqj92v8plp8jd0vfqzggqcma84ua7mwkn50t97d42hjt5xxcmhexz6tmwperu5cpqx3f0t4ssypq97hssqqcyd92mjqq9rvrc2",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-solana-3"
+      }
+    },
+    {
+      "name": "f-solana-4-token-program-0x02",
+      "payloadHex": "0203012045296998a6f8e2a784db5d9f95e18fc23f70441a1039446801089879b08c7ef020a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a32033333333333333333333333333333333333333333333333333333333333333339f3a6c1e5b7d2048aa61c3f09e4d7b12012102c6fa7af3bedbad3a3d65f36aabc97431b1bbe4c2d2f6e0e47ca60203452f5d61",
+      "id": "zkpay1qgpszgz9995e3fhcu2ncfk6an727rr7z8acygxss89zxsqggnpumprr77qs28gar5w368gar5w368gar5w368gar5w368gar5w368gar5w368geqxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvee7wnvredh6gzg4fsu8uy7f4a3yqfpqtr057hnhmd66w3avhek427fwscmrwlyctf0dc8y0jnqyq699awkzt73hpd",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-solana-4"
+      }
+    },
+    {
+      "name": "f-tvm-1-network-3-bytes",
+      "payloadHex": "02040103ffff1120a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a42044444444444444444444444444444444444444444444444444444444444444449f3a6c1e5b7d2048aa61c3f09e4d7b120120b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe020405f5e10003046955b900",
+      "id": "zkpay1qgzqzqlllugjpf9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9yypzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyf8e6ds09klfqfz4xrslsnexhkyspyzc382v5k5py59n3na538yegad6et9kr3gjltypgk9r0anwrvgwluqsyqh67zqqrq354twgqmj6227",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-tvm-1"
+      }
+    },
+    {
+      "name": "f-tvm-2-anchor-31-bytes",
+      "payloadHex": "02040104ffffff111fa4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a42044444444444444444444444444444444444444444444444444444444444444449f3a6c1e5b7d2048aa61c3f09e4d7b120120b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe020405f5e10003046955b900",
+      "id": "zkpay1qgzqzp8llll3z8ay5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9yypzyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyf8e6ds09klfqfz4xrslsnexhkyspyzc382v5k5py59n3na538yegad6et9kr3gjltypgk9r0anwrvgwluqsyqh67zqqrq354twgqmskv7g",
+      "expect": {
+        "code": "ID_ANCHOR",
+        "rule": "F-tvm-2"
+      }
+    },
+    {
+      "name": "f-tvm-3-destination-33-bytes",
+      "payloadHex": "02040104ffffff1120a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4214444444444444444444444444444444444444444444444444444444444444444449f3a6c1e5b7d2048aa61c3f09e4d7b120120b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe020405f5e10003046955b900",
+      "id": "zkpay1qgzqzp8llll3zg9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5ss5g3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zynuaxc8jm05sy32npc0cfuntmzgqjpvgn4x2t2qj2zece76gnjv5wkav4jmpc5f04jq5tz3h7ehpky807qgzqta0pqqpsg624hyqqqsp8f6",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-tvm-3"
+      }
+    },
+    {
+      "name": "f-tvm-4-asset-31-bytes",
+      "payloadHex": "02040104ffffff1120a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a42044444444444444444444444444444444444444444444444444444444444444449f3a6c1e5b7d2048aa61c3f09e4d7b12011fb1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+      "id": "zkpay1qgzqzp8llll3zg9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5ssyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3yl8fkpukmaypy25cwr7z0y67cjqy0mrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmzufwvt8",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-tvm-4"
+      }
+    },
+    {
+      "name": "f-sui-1-network-3-bytes",
+      "payloadHex": "0205010335834a20a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a52055555555555555555555555555555555555555555555555555555555555555559f3a6c1e5b7d2048aa61c3f09e4d7b12014e3078646261333436373265333063623036356231663933653361623535333138373638666436666566363663313539343263396637636238343665326639303065373a3a757364633a3a55534443020405f5e10003046955b900",
+      "id": "zkpay1qgzszqe4sd9zpfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd9yp24242424242424242424242424242424242424242424242424t8e6ds09klfqfz4xrslsnexhkyspfcc8serzvyengd3hxfjnxvrrvgcrvdtzx9nrjvm9xdskydf4xvcnsdek8pnxgdnxv4nrvdnrxy6njdpjvvukvdmrvgurgdn9xfnrjvpsv5mn5wn4wdjxxw3624f5gsczqszltcgqqvzxj4deqqj92jpd",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-sui-1"
+      }
+    },
+    {
+      "name": "f-sui-2-anchor-31-bytes",
+      "payloadHex": "0205010435834a8a1fa5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a52055555555555555555555555555555555555555555555555555555555555555559f3a6c1e5b7d2048aa61c3f09e4d7b12014e3078646261333436373265333063623036356231663933653361623535333138373638666436666566363663313539343263396637636238343665326639303065373a3a757364633a3a55534443020405f5e10003046955b900",
+      "id": "zkpay1qgzszpp4sd9g58a95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd9yp24242424242424242424242424242424242424242424242424t8e6ds09klfqfz4xrslsnexhkyspfcc8serzvyengd3hxfjnxvrrvgcrvdtzx9nrjvm9xdskydf4xvcnsdek8pnxgdnxv4nrvdnrxy6njdpjvvukvdmrvgurgdn9xfnrjvpsv5mn5wn4wdjxxw3624f5gsczqszltcgqqvzxj4deqq9v76se",
+      "expect": {
+        "code": "ID_ANCHOR",
+        "rule": "F-sui-2"
+      }
+    },
+    {
+      "name": "f-sui-3-destination-31-bytes",
+      "payloadHex": "0205010435834a8a20a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a51f555555555555555555555555555555555555555555555555555555555555559f3a6c1e5b7d2048aa61c3f09e4d7b12014e3078646261333436373265333063623036356231663933653361623535333138373638666436666566363663313539343263396637636238343665326639303065373a3a757364633a3a55534443020405f5e10003046955b900",
+      "id": "zkpay1qgzszpp4sd9g5g995kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95504242424242424242424242424242424242424242424242424t8e6ds09klfqfz4xrslsnexhkyspfcc8serzvyengd3hxfjnxvrrvgcrvdtzx9nrjvm9xdskydf4xvcnsdek8pnxgdnxv4nrvdnrxy6njdpjvvukvdmrvgurgdn9xfnrjvpsv5mn5wn4wdjxxw3624f5gsczqszltcgqqvzxj4deqqcntawp",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-sui-3"
+      }
+    },
+    {
+      "name": "f-sui-4-space-after-comma",
+      "payloadHex": "0205010435834a8a20a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a52055555555555555555555555555555555555555555555555555555555555555559f3a6c1e5b7d2048aa61c3f09e4d7b1201ea3078303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030306162633a3a706f6f6c3a3a4c503c3078303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030323a3a7375693a3a5355492c203078646261333436373265333063623036356231663933653361623535333138373638666436666566363663313539343263396637636238343665326639303065373a3a757364633a3a555344433e",
+      "id": "zkpay1qgzszpp4sd9g5g995kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd955s924242424242424242424242424242424242424242424242424vl8fkpukmaypy25cwr7z0y67cjq84rq7psxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsv93xxw36wphk7mp68fx9q0ps0qcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpj8ga8xatf8ga9x42f9ssrq7ryvfsnxdpkxuex2vesvd3rqd34vgckvwfnv5ekzc34x5enzwphxcuxvepkvejkvd3kvvcn2wf5xf3nje3hvd3rsdpkv5exvwfsxpjnww36w4ekgce68f24x3zr8c5y2k4z",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-sui-4"
+      }
+    },
+    {
+      "name": "f-sui-4-native-sui-asset",
+      "payloadHex": "0205010435834a8a20a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a52055555555555555555555555555555555555555555555555555555555555555559f3a6c1e5b7d2048aa61c3f09e4d7b12014c3078303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030323a3a7375693a3a535549",
+      "id": "zkpay1qgzszpp4sd9g5g995kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd955s924242424242424242424242424242424242424242424242424vl8fkpukmaypy25cwr7z0y67cjq9xrq7psxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcryw36wd6kjw362d25jl96c4s",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-sui-4"
+      }
+    },
+    {
+      "name": "f-near-1-uppercase-network",
+      "payloadHex": "020801074d61696e6e657420a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a80d6d65726368616e742e6e6561729f3a6c1e5b7d2048aa61c3f09e4d7b12014031373230383632386638346635643661643333663064613362626265623237666663623339386561633530316133316264366164323031316533363133336131020405f5e10003046955b900",
+      "id": "zkpay1qgyqzp6dv95kumn9wss2329g4z52329g4z52329g4z52329g4z52329g4z52329g4z5232qdd4jhycmgv9h8gtnwv4sh98e6ds09klfqfz4xrslsnexhkyspgqcnwv3s8qmrywrx8q6xvdtyxeskgvenvccxgcfnvf3xyetzxgmkvenrvgenjwr9v93n2vp3vyenzcnyxeskgv3sxyck2vekxyenxcf3qgzqta0pqqpsg624hyqqwt96sf",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-near-1"
+      }
+    },
+    {
+      "name": "f-near-2-anchor-31-bytes",
+      "payloadHex": "020801076d61696e6e65741fa8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a80d6d65726368616e742e6e6561729f3a6c1e5b7d2048aa61c3f09e4d7b12014031373230383632386638346635643661643333663064613362626265623237666663623339386561633530316133316264366164323031316533363133336131020405f5e10003046955b900",
+      "id": "zkpay1qgyqzpmdv95kumn9ws06329g4z52329g4z52329g4z52329g4z52329g4z52329g4z52srtdv4exx6rpde6zumn9v9ef7wnvredh6gzg4fsu8uy7f4a3yq2qxymnyvpcxcerse3cx3nr2epkv9jrxvmxxpjxzvmzvf3x2c3jxanxvcmzxvunsetpvv6nqvtpxvckyepkv9jryvp3x9jnxd33xvekzvgzqszltcgqqvzxj4deqqut6k6f",
+      "expect": {
+        "code": "ID_ANCHOR",
+        "rule": "F-near-2"
+      }
+    },
+    {
+      "name": "f-near-3-uppercase-account",
+      "payloadHex": "020801076d61696e6e657420a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a80a416c6963652e6e6561729f3a6c1e5b7d2048aa61c3f09e4d7b12014031373230383632386638346635643661643333663064613362626265623237666663623339386561633530316133316264366164323031316533363133336131020405f5e10003046955b900",
+      "id": "zkpay1qgyqzpmdv95kumn9wss2329g4z52329g4z52329g4z52329g4z52329g4z52329g4z5232q2g9kxjcm99ehx2ctjnuaxc8jm05sy32npc0cfuntmzgq5qvfhxgcrsd3j8pnrsdrxx4jrvctyxvekvvryvyekycnzv43rydmxve3kyvee8pjkzce4xqckzve3vfjrvctyxgcrzvt9xvmrzvenvycsypq97hssqqcyd92mjqq6zh32x",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-near-3"
+      }
+    },
+    {
+      "name": "f-near-3-leading-hyphen",
+      "payloadHex": "020801076d61696e6e657420a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a80b2d616c6963652e6e6561729f3a6c1e5b7d2048aa61c3f09e4d7b12014031373230383632386638346635643661643333663064613362626265623237666663623339386561633530316133316264366164323031316533363133336131020405f5e10003046955b900",
+      "id": "zkpay1qgyqzpmdv95kumn9wss2329g4z52329g4z52329g4z52329g4z52329g4z52329g4z5232qt94skc6trv5hxuetpw20n5mq7td7jqj92v8plp8jd0vfqzsp3xuerqwpkxguxvwp5vc6kgdnpvsenxe3sv3snxcnzvfjkyv3hvenxxc3n8yux2ctrx5crzcfnx93xgdnpvserqvf3v5envvfnxdsnzqsyqh67zqqrq354twgqpm353d",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-near-3"
+      }
+    },
+    {
+      "name": "f-near-3-double-dot",
+      "payloadHex": "020801076d61696e6e657420a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a80b616c6963652e2e6e6561729f3a6c1e5b7d2048aa61c3f09e4d7b12014031373230383632386638346635643661643333663064613362626265623237666663623339386561633530316133316264366164323031316533363133336131020405f5e10003046955b900",
+      "id": "zkpay1qgyqzpmdv95kumn9wss2329g4z52329g4z52329g4z52329g4z52329g4z52329g4z5232qtv9kxjcm99chxuetpw20n5mq7td7jqj92v8plp8jd0vfqzsp3xuerqwpkxguxvwp5vc6kgdnpvsenxe3sv3snxcnzvfjkyv3hvenxxc3n8yux2ctrx5crzcfnx93xgdnpvserqvf3v5envvfnxdsnzqsyqh67zqqrq354twgqf65nsy",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-near-3"
+      }
+    },
+    {
+      "name": "f-near-4-invalid-asset-account",
+      "payloadHex": "020801076d61696e6e657420a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a80d6d65726368616e742e6e6561729f3a6c1e5b7d2048aa61c3f09e4d7b12010b616c6963652d5f6e656172",
+      "id": "zkpay1qgyqzpmdv95kumn9wss2329g4z52329g4z52329g4z52329g4z52329g4z52329g4z5232qdd4jhycmgv9h8gtnwv4sh98e6ds09klfqfz4xrslsnexhkysppdskc6trv5k47mn9v9eqlwg75c",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-near-4"
+      }
+    }
+  ]
+}

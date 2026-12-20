@@ -1,0 +1,166 @@
+{
+  "fileVersion": 1,
+  "cases": [
+    {
+      "name": "p1-513-bytes",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b9007fff019b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "expect": {
+        "code": "ID_TOO_LONG",
+        "rule": "P1"
+      }
+    },
+    {
+      "name": "p2-format-0x03",
+      "payloadHex": "03010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b900",
+      "id": "zkpay1qvqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusqjgecfr",
+      "expect": {
+        "code": "ID_FORMAT",
+        "rule": "P2"
+      }
+    },
+    {
+      "name": "p2-format-0x01",
+      "payloadHex": "01010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b900",
+      "id": "zkpay1qyqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusqwf3lxu",
+      "expect": {
+        "code": "ID_FORMAT",
+        "rule": "P2"
+      }
+    },
+    {
+      "name": "p3-family-zero",
+      "payloadHex": "02000102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b900",
+      "id": "zkpay1qgqqzq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusqh2hnnr",
+      "expect": {
+        "code": "ID_FAMILY",
+        "rule": "P3"
+      }
+    },
+    {
+      "name": "p3-family-escaped-low",
+      "payloadHex": "02ff00420102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b900",
+      "id": "zkpay1qtlsqsspqgss299p5xs6rgdp5xs6rgdp5xs6rgdp5xs6rgg5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3nuaxc8jm05sy32npc0cfuntmzgq3fqe4387ddmdkuz85clpj6nm3k49a5q53xqsyqh67zqqrq354twgqgffjfm",
+      "expect": {
+        "code": "ID_FAMILY",
+        "rule": "P3"
+      }
+    },
+    {
+      "name": "p4-scheme-zero",
+      "payloadHex": "02010002210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b900",
+      "id": "zkpay1qgqsqq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusq0fner8",
+      "expect": {
+        "code": "ID_SCHEME",
+        "rule": "P4"
+      }
+    },
+    {
+      "name": "p5-long-length-short",
+      "payloadHex": "020101022105ff0014a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b12",
+      "id": "zkpay1qgqszq3pqhlsq99p5xs6rgdp5xs6rgdp5xs6rgdp5xs6rgg5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3nuaxc8jm05sy32npc0cfuntmzge74ec9",
+      "expect": {
+        "code": "ID_LENGTH",
+        "rule": "P5"
+      }
+    },
+    {
+      "name": "p6-destination-truncated",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a114111111111111111111111111",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3te234w",
+      "expect": {
+        "code": "ID_TRUNCATED",
+        "rule": "P6"
+      }
+    },
+    {
+      "name": "p6-nonce-15-bytes",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkhtm32x",
+      "expect": {
+        "code": "ID_TRUNCATED",
+        "rule": "P6"
+      }
+    },
+    {
+      "name": "p6-trailing-partial-term",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b12020405f5",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyszqszl2p4rjpd",
+      "expect": {
+        "code": "ID_TRUNCATED",
+        "rule": "P6"
+      }
+    },
+    {
+      "name": "p7-empty-destination",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1009f3a6c1e5b7d2048aa61c3f09e4d7b12",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xssp8e6ds09klfqfz4xrslsnexhkysx306ng",
+      "expect": {
+        "code": "ID_FIELD_EMPTY",
+        "rule": "P7"
+      }
+    },
+    {
+      "name": "p11-terms-out-of-order",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b12020405f5e1000114833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyszqszltcgqqy2gxdvflntwmdhq3ax8cvk57ud4f0dq9yfs3nxhzw",
+      "expect": {
+        "code": "ID_TERM_ORDER",
+        "rule": "P11"
+      }
+    },
+    {
+      "name": "p11-duplicate-tag",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b12020405f5e100020405f5e100",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyszqszltcgqqgzqta0pqqea2r42",
+      "expect": {
+        "code": "ID_TERM_ORDER",
+        "rule": "P11"
+      }
+    },
+    {
+      "name": "p11-tag-zero",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b12000101",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkysqqyqs07ap5k",
+      "expect": {
+        "code": "ID_TERM_ORDER",
+        "rule": "P11"
+      }
+    },
+    {
+      "name": "p12-empty-asset",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120100",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspqqshenqd",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "P12"
+      }
+    },
+    {
+      "name": "p12-leading-zero-amount",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b1202050005f5e100",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyszq5qqta0pqqu09q7q",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "P12"
+      }
+    },
+    {
+      "name": "p12-zero-amount",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b12020100",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyszqyqqjae4t8",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "P12"
+      }
+    },
+    {
+      "name": "p12-9-byte-quote-expiry",
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120309010000000000000000",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkysrpyqsqqqqqqqqqqqq5xt2q2",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "P12"
+      }
+    }
+  ]
+}
