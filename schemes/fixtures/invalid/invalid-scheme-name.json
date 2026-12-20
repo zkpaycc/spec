@@ -1,0 +1,25 @@
+{
+  "scheme": "eip155-1",
+  "family_code": 1,
+  "scheme_byte": 1,
+  "status": "draft",
+  "derivation": "keccak256(0xff || factory || digest || initcodeHash)[12:]",
+  "anchor": {
+    "kind": "counterfactual",
+    "value": null,
+    "nick_proxy_salt": null
+  },
+  "artifacts": [],
+  "build": {},
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "treasury": null,
+  "sweep_abi": "sweep(address,bytes32,address[])",
+  "modelled_assets": ["native", "erc20"],
+  "stranded_kinds": ["erc721", "zero-merchant-dust"],
+  "deployments": [],
+  "audits": [],
+  "pins": [],
+  "contracts_release": null,
+  "frozen_at": null
+}

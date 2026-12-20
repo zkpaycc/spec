@@ -1,0 +1,36 @@
+{
+  "scheme": "tron/1",
+  "family_code": 2,
+  "scheme_byte": 1,
+  "status": "draft",
+  "derivation": "keccak256(0x41 || factory || digest || initcodeHash)[12:]",
+  "anchor": {
+    "kind": "per_network"
+  },
+  "artifacts": [],
+  "build": {
+    "compiler": "solc",
+    "version": "tv_0.8.33",
+    "evm_version": "paris",
+    "settings_sha256": null
+  },
+  "immutables": null,
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "fee_gas": null,
+  "fee_overhead": null,
+  "treasury": null,
+  "sweep_abi": "sweep(address,bytes32,address[]); sweepTrc10(address,bytes32,uint256[]); sweepMany((address,bytes32,address[],uint256[])[])",
+  "modelled_assets": ["native", "trc10", "trc20"],
+  "stranded_kinds": [
+    "trc721",
+    "non-trc20",
+    "issuer-blacklisted",
+    "zero-merchant-dust"
+  ],
+  "deployments": [],
+  "audits": [],
+  "pins": [],
+  "contracts_release": null,
+  "frozen_at": null
+}

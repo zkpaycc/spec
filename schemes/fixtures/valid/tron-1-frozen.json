@@ -1,0 +1,65 @@
+{
+  "scheme": "tron/1",
+  "family_code": 2,
+  "scheme_byte": 1,
+  "status": "frozen",
+  "derivation": "keccak256(0x41 || factory || digest || initcodeHash)[12:]",
+  "anchor": {
+    "kind": "per_network"
+  },
+  "artifacts": [
+    {
+      "name": "factory.initcode.hex",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "native_hash": "keccak256:0x1111111111111111111111111111111111111111111111111111111111111111",
+      "bytes": 2048
+    },
+    {
+      "name": "immutables.json",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "bytes": 180
+    }
+  ],
+  "build": {
+    "compiler": "solc",
+    "version": "tv_0.8.33",
+    "evm_version": "paris",
+    "settings_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "binary_sha256": {
+      "macos": "dca2e0b0d29af15c4a63a299ee24ccb517c5c042f0d44b5a01fa7853eaa9887a"
+    }
+  },
+  "immutables": "2222222222222222222222222222222222222222222222222222222222222222",
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "fee_gas": 150000,
+  "fee_overhead": 30000,
+  "treasury": "0x2222222222222222222222222222222222222222",
+  "sweep_abi": "sweep(address,bytes32,address[]); sweepTrc10(address,bytes32,uint256[]); sweepMany((address,bytes32,address[],uint256[])[])",
+  "modelled_assets": ["native", "trc10", "trc20"],
+  "stranded_kinds": [
+    "trc721",
+    "non-trc20",
+    "issuer-blacklisted",
+    "zero-merchant-dust"
+  ],
+  "deployments": [],
+  "audits": [
+    {
+      "firm": "Example TRON Audit",
+      "commit": "0000999988887777666655554444333322221111",
+      "report_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ],
+  "pins": [
+    {
+      "store": "ipfs",
+      "cid": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"
+    }
+  ],
+  "contracts_release": {
+    "repo": "zkpaycc/contracts",
+    "tag": "tron-1-v1.0.0"
+  },
+  "frozen_at": "2027-04-01T00:00:00Z"
+}

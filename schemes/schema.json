@@ -1,0 +1,916 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.zkpay.cc/schemes/schema.json",
+  "title": "zkpay Scheme Record",
+  "description": "Normative commitment record for one immutable zkpay contract scheme.",
+  "type": "object",
+  "required": [
+    "scheme",
+    "family_code",
+    "scheme_byte",
+    "status",
+    "derivation",
+    "anchor",
+    "artifacts",
+    "build",
+    "fee_bps",
+    "fee_rounding",
+    "sweep_abi",
+    "modelled_assets",
+    "stranded_kinds",
+    "deployments",
+    "audits",
+    "pins",
+    "contracts_release",
+    "frozen_at"
+  ],
+  "properties": {
+    "scheme": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+/[0-9]+$"
+    },
+    "family_code": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "scheme_byte": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 255
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "frozen",
+        "active",
+        "issuance-closed",
+        "recovery-only",
+        "abandoned"
+      ]
+    },
+    "derivation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "anchor": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["counterfactual", "artifact_hash", "per_network"]
+        },
+        "value": {
+          "$ref": "#/$defs/nullableNonEmptyString"
+        },
+        "nick_proxy_salt": {
+          "$ref": "#/$defs/nullableBytes32Hex"
+        },
+        "hash_fn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "per_network": {
+          "type": "boolean"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "build": {
+      "type": "object"
+    },
+    "fee_bps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "fee_rounding": {
+      "type": "string",
+      "const": "ceil"
+    },
+    "treasury": {
+      "$ref": "#/$defs/nullableNonEmptyString"
+    },
+    "sweep_abi": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "gas_floors": {
+      "$ref": "#/$defs/gasFloors"
+    },
+    "modelled_assets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/kebabSlug"
+      }
+    },
+    "stranded_kinds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/kebabSlug"
+      }
+    },
+    "deployments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/deployment"
+      }
+    },
+    "audits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/audit"
+      }
+    },
+    "pins": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pin"
+      }
+    },
+    "contracts_release": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/contractsRelease" }
+      ]
+    },
+    "frozen_at": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "format": "date-time" }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["draft", "abandoned"]
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "frozen_at": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "frozen_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "artifacts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "bytes": { "type": "integer", "minimum": 1 }
+              }
+            }
+          },
+          "audits": {
+            "type": "array",
+            "minItems": 1
+          },
+          "pins": {
+            "type": "array",
+            "minItems": 1
+          },
+          "contracts_release": {
+            "$ref": "#/$defs/contractsRelease"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["active", "issuance-closed", "recovery-only"]
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "deployments": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "scheme": { "type": "string", "pattern": "^eip155/[0-9]+$" }
+        },
+        "required": ["scheme"]
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "treasury",
+          "nick_proxy",
+          "plain_send_gas_floor",
+          "fee_gas",
+          "fee_overhead"
+        ],
+        "properties": {
+          "family_code": { "type": "integer", "const": 1 },
+          "anchor": {
+            "type": "object",
+            "required": ["kind", "value", "nick_proxy_salt"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "counterfactual" },
+              "value": { "$ref": "#/$defs/nullableEvmAddress" },
+              "nick_proxy_salt": { "$ref": "#/$defs/nullableBytes32Hex" }
+            }
+          },
+          "nick_proxy": { "$ref": "#/$defs/nickProxy" },
+          "plain_send_gas_floor": { "$ref": "#/$defs/nullableNonNegativeInt" },
+          "fee_gas": { "$ref": "#/$defs/nullableNonNegativeInt" },
+          "fee_overhead": { "$ref": "#/$defs/nullableNonNegativeInt" },
+          "treasury": { "$ref": "#/$defs/nullableEvmAddress" },
+          "build": {
+            "type": "object",
+            "required": ["compiler", "version", "evm_version", "settings_sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "compiler": { "type": "string", "minLength": 1 },
+              "version": { "type": "string", "minLength": 1 },
+              "evm_version": { "type": "string", "minLength": 1 },
+              "settings_sha256": { "$ref": "#/$defs/nullableSha256Hex" }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
+                }
+              },
+              "required": ["status"]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "anchor": {
+                  "type": "object",
+                  "properties": {
+                    "value": { "$ref": "#/$defs/evmAddress" },
+                    "nick_proxy_salt": { "$ref": "#/$defs/bytes32Hex" }
+                  }
+                },
+                "treasury": { "$ref": "#/$defs/evmAddress" },
+                "plain_send_gas_floor": { "type": "integer", "minimum": 21000 },
+                "fee_gas": { "type": "integer", "minimum": 1 },
+                "fee_overhead": { "type": "integer", "minimum": 1 },
+                "build": {
+                  "type": "object",
+                  "properties": {
+                    "settings_sha256": { "$ref": "#/$defs/sha256Hex" }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "scheme": { "type": "string", "pattern": "^tron/[0-9]+$" }
+        },
+        "required": ["scheme"]
+      },
+      "then": {
+        "type": "object",
+        "required": ["treasury", "immutables", "fee_gas", "fee_overhead"],
+        "properties": {
+          "family_code": { "type": "integer", "const": 2 },
+          "anchor": {
+            "type": "object",
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "per_network" }
+            }
+          },
+          "immutables": { "$ref": "#/$defs/nullableSha256Hex" },
+          "fee_gas": { "$ref": "#/$defs/nullableNonNegativeInt" },
+          "fee_overhead": { "$ref": "#/$defs/nullableNonNegativeInt" },
+          "treasury": { "$ref": "#/$defs/nullableEvmAddress" },
+          "build": {
+            "type": "object",
+            "required": ["compiler", "version", "evm_version", "settings_sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "compiler": { "type": "string", "minLength": 1 },
+              "version": { "type": "string", "minLength": 1 },
+              "evm_version": { "type": "string", "minLength": 1 },
+              "settings_sha256": { "$ref": "#/$defs/nullableSha256Hex" },
+              "binary_sha256": {
+                "type": "object",
+                "additionalProperties": { "$ref": "#/$defs/sha256Hex" }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
+                }
+              },
+              "required": ["status"]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "treasury": { "$ref": "#/$defs/evmAddress" },
+                "immutables": { "$ref": "#/$defs/sha256Hex" },
+                "fee_gas": { "type": "integer", "minimum": 1 },
+                "fee_overhead": { "type": "integer", "minimum": 1 },
+                "build": {
+                  "type": "object",
+                  "properties": {
+                    "settings_sha256": { "$ref": "#/$defs/sha256Hex" }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "scheme": { "type": "string", "pattern": "^solana/[0-9]+$" }
+        },
+        "required": ["scheme"]
+      },
+      "then": {
+        "type": "object",
+        "required": ["treasury", "program_hash"],
+        "properties": {
+          "family_code": { "type": "integer", "const": 3 },
+          "anchor": {
+            "type": "object",
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "per_network" },
+              "value": { "$ref": "#/$defs/nullableNonEmptyString" }
+            }
+          },
+          "program_hash": { "$ref": "#/$defs/nullableSha256Hex" },
+          "treasury": { "$ref": "#/$defs/nullableNonEmptyString" },
+          "build": {
+            "type": "object",
+            "required": ["agave", "pinocchio", "verify_image_digest"],
+            "additionalProperties": false,
+            "properties": {
+              "agave": { "type": "string", "minLength": 1 },
+              "pinocchio": { "type": "string", "minLength": 1 },
+              "verify_image_digest": { "$ref": "#/$defs/nullableDigestRef" }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
+                }
+              },
+              "required": ["status"]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "treasury": { "type": "string", "minLength": 1 },
+                "program_hash": { "$ref": "#/$defs/sha256Hex" },
+                "build": {
+                  "type": "object",
+                  "properties": {
+                    "verify_image_digest": { "$ref": "#/$defs/digestRef" }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "scheme": { "type": "string", "pattern": "^tvm/[0-9]+$" }
+        },
+        "required": ["scheme"]
+      },
+      "then": {
+        "type": "object",
+        "required": ["data_layout", "merchant_leg_bounce"],
+        "not": {
+          "type": "object",
+          "required": ["treasury"]
+        },
+        "properties": {
+          "family_code": { "type": "integer", "const": 4 },
+          "anchor": {
+            "type": "object",
+            "required": ["kind", "hash_fn", "per_network"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "artifact_hash" },
+              "hash_fn": { "type": "string", "const": "cell_repr_hash" },
+              "per_network": { "type": "boolean", "const": true }
+            }
+          },
+          "data_layout": { "type": "string", "minLength": 1 },
+          "merchant_leg_bounce": { "$ref": "#/$defs/merchantLegBounce" },
+          "deployments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["treasury", "anchor"],
+              "properties": {
+                "treasury": { "type": "string", "minLength": 1 },
+                "anchor": { "$ref": "#/$defs/sha256Hex" }
+              }
+            }
+          },
+          "build": {
+            "type": "object",
+            "required": [
+              "acton",
+              "tolk",
+              "ton_objects_commit",
+              "supported_version"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "acton": { "type": "string", "minLength": 1 },
+              "tolk": { "type": "string", "minLength": 1 },
+              "ton_objects_commit": { "$ref": "#/$defs/nullableHexCommit" },
+              "supported_version": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
+                }
+              },
+              "required": ["status"]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "merchant_leg_bounce": {
+                  "type": "object",
+                  "properties": {
+                    "plus16": { "type": "boolean" },
+                    "evidence": { "type": "string", "minLength": 1 }
+                  }
+                },
+                "build": {
+                  "type": "object",
+                  "properties": {
+                    "ton_objects_commit": { "$ref": "#/$defs/hexCommit" }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "scheme": { "type": "string", "pattern": "^sui/[0-9]+$" }
+        },
+        "required": ["scheme"]
+      },
+      "then": {
+        "type": "object",
+        "required": ["treasury"],
+        "properties": {
+          "family_code": { "type": "integer", "const": 5 },
+          "anchor": {
+            "type": "object",
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "per_network" }
+            }
+          },
+          "treasury": { "$ref": "#/$defs/nullableBytes32Hex" },
+          "build": {
+            "type": "object",
+            "required": ["sui_cli", "framework_rev", "move_lock_sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "sui_cli": { "type": "string", "minLength": 1 },
+              "framework_rev": { "$ref": "#/$defs/nullableNonEmptyString" },
+              "move_lock_sha256": { "$ref": "#/$defs/nullableSha256Hex" }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
+                }
+              },
+              "required": ["status"]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "treasury": { "$ref": "#/$defs/bytes32Hex" },
+                "build": {
+                  "type": "object",
+                  "properties": {
+                    "framework_rev": { "type": "string", "minLength": 1 },
+                    "move_lock_sha256": { "$ref": "#/$defs/sha256Hex" }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "scheme": { "type": "string", "pattern": "^near/[0-9]+$" }
+        },
+        "required": ["scheme"]
+      },
+      "then": {
+        "type": "object",
+        "required": ["treasury", "gas_floors"],
+        "properties": {
+          "family_code": { "type": "integer", "const": 8 },
+          "anchor": {
+            "type": "object",
+            "required": ["kind", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "const": "artifact_hash" },
+              "value": { "$ref": "#/$defs/nullableSha256Hex" }
+            }
+          },
+          "treasury": { "$ref": "#/$defs/nullableSha256Hex" },
+          "gas_floors": {
+            "type": "object",
+            "required": ["native_tgas", "ft_tgas"],
+            "additionalProperties": false,
+            "properties": {
+              "native_tgas": { "$ref": "#/$defs/nullableNonNegativeInt" },
+              "ft_tgas": { "$ref": "#/$defs/nullableNonNegativeInt" }
+            }
+          },
+          "build": {
+            "type": "object",
+            "required": [
+              "compiler",
+              "version",
+              "near_sdk",
+              "cargo_near_host",
+              "cargo_near_image",
+              "image"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "compiler": { "type": "string", "minLength": 1 },
+              "version": { "type": "string", "minLength": 1 },
+              "near_sdk": { "type": "string", "minLength": 1 },
+              "cargo_near_host": { "type": "string", "minLength": 1 },
+              "cargo_near_image": { "type": "string", "minLength": 1 },
+              "image": { "$ref": "#/$defs/pinnedImageRef" }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
+                }
+              },
+              "required": ["status"]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "anchor": {
+                  "type": "object",
+                  "properties": {
+                    "value": { "$ref": "#/$defs/sha256Hex" }
+                  }
+                },
+                "treasury": { "$ref": "#/$defs/sha256Hex" },
+                "gas_floors": {
+                  "type": "object",
+                  "properties": {
+                    "native_tgas": { "type": "integer", "minimum": 1 },
+                    "ft_tgas": { "type": "integer", "minimum": 1 }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "scheme": {
+            "type": "string",
+            "pattern": "^(eip155|tron|solana|tvm|sui|near)/[0-9]+$"
+          }
+        },
+        "required": ["scheme"]
+      },
+      "then": true,
+      "else": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullableSha256Hex": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/sha256Hex" }
+      ]
+    },
+    "bytes32Hex": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "nullableBytes32Hex": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/bytes32Hex" }
+      ]
+    },
+    "evmAddress": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{40}$"
+    },
+    "nullableEvmAddress": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/evmAddress" }
+      ]
+    },
+    "gitCommit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "hexCommit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "nullableHexCommit": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/hexCommit" }
+      ]
+    },
+    "digestRef": {
+      "type": "string",
+      "pattern": "^(.+@)?sha256:[0-9a-f]{64}$"
+    },
+    "nullableDigestRef": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/digestRef" }
+      ]
+    },
+    "pinnedImageRef": {
+      "type": "string",
+      "pattern": "^.+@sha256:[0-9a-f]{64}$"
+    },
+    "kebabSlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "caip2": {
+      "type": "string",
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,64}$"
+    },
+    "nullableNonEmptyString": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "minLength": 1 }
+      ]
+    },
+    "nullableNonNegativeInt": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "integer", "minimum": 0 }
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["name", "sha256", "bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256Hex" },
+        "native_hash": { "type": "string", "minLength": 1 },
+        "bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "required": ["caip2", "manifest"],
+      "additionalProperties": false,
+      "properties": {
+        "caip2": { "$ref": "#/$defs/caip2" },
+        "manifest": { "type": "string", "minLength": 1 },
+        "treasury": { "type": "string", "minLength": 1 },
+        "anchor": { "type": "string", "minLength": 1 },
+        "canonical_forwarder": { "type": "string", "minLength": 1 },
+        "deploy_tx": { "type": "string", "minLength": 1 }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "required": ["firm", "commit", "report_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "firm": { "type": "string", "minLength": 1 },
+        "commit": { "$ref": "#/$defs/gitCommit" },
+        "report_sha256": { "$ref": "#/$defs/sha256Hex" },
+        "fix_review_sha256": { "$ref": "#/$defs/sha256Hex" }
+      }
+    },
+    "pin": {
+      "type": "object",
+      "required": ["store", "cid"],
+      "additionalProperties": false,
+      "properties": {
+        "store": { "$ref": "#/$defs/kebabSlug" },
+        "cid": { "type": "string", "minLength": 1 },
+        "provider": { "type": "string", "minLength": 1 },
+        "providers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "artifact": { "type": "string", "minLength": 1 }
+      }
+    },
+    "contractsRelease": {
+      "type": "object",
+      "required": ["repo", "tag"],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "tag": { "type": "string", "minLength": 1 },
+        "commit": { "$ref": "#/$defs/gitCommit" }
+      }
+    },
+    "nickProxy": {
+      "type": "object",
+      "required": [
+        "address",
+        "runtime_keccak256",
+        "keyless_sender",
+        "presigned_tx",
+        "funding_wei"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "address": { "$ref": "#/$defs/evmAddress" },
+        "runtime_keccak256": { "$ref": "#/$defs/bytes32Hex" },
+        "keyless_sender": { "$ref": "#/$defs/evmAddress" },
+        "presigned_tx": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]+$"
+        },
+        "funding_wei": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      }
+    },
+    "merchantLegBounce": {
+      "type": "object",
+      "required": ["plus16", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "plus16": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "boolean" }
+          ]
+        },
+        "evidence": { "$ref": "#/$defs/nullableNonEmptyString" }
+      }
+    },
+    "gasFloors": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/nullableNonNegativeInt" }
+    }
+  }
+}

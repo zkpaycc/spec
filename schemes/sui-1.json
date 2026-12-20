@@ -1,0 +1,34 @@
+{
+  "scheme": "sui/1",
+  "family_code": 5,
+  "scheme_byte": 1,
+  "status": "draft",
+  "derivation": "derived_object::derive_address(registry, destination || digest)",
+  "anchor": {
+    "kind": "per_network"
+  },
+  "artifacts": [],
+  "build": {
+    "sui_cli": "mainnet-v1.86.1",
+    "framework_rev": null,
+    "move_lock_sha256": null
+  },
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "treasury": null,
+  "sweep_abi": [
+    "sweep_coins<T>",
+    "sweep_balance<T>"
+  ],
+  "modelled_assets": ["coin", "address-balance"],
+  "stranded_kinds": [
+    "non-coin-object",
+    "coin-regulation-frozen",
+    "zero-merchant-dust"
+  ],
+  "deployments": [],
+  "audits": [],
+  "pins": [],
+  "contracts_release": null,
+  "frozen_at": null
+}

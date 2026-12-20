@@ -1,0 +1,65 @@
+{
+  "scheme": "sui/1",
+  "family_code": 5,
+  "scheme_byte": 1,
+  "status": "frozen",
+  "derivation": "derived_object::derive_address(registry, destination || digest)",
+  "anchor": {
+    "kind": "per_network"
+  },
+  "artifacts": [
+    {
+      "name": "modules.json",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "native_hash": "sui-package-digest:6666666666666666666666666666666666666666666666666666666666666666",
+      "bytes": 8192
+    },
+    {
+      "name": "Move.lock",
+      "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "bytes": 512
+    }
+  ],
+  "build": {
+    "sui_cli": "mainnet-v1.86.1",
+    "framework_rev": "framework/mainnet",
+    "move_lock_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+  },
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "treasury": "0x8888888888888888888888888888888888888888888888888888888888888888",
+  "sweep_abi": [
+    "sweep_coins<T>",
+    "sweep_balance<T>"
+  ],
+  "modelled_assets": ["coin", "address-balance"],
+  "stranded_kinds": [
+    "non-coin-object",
+    "coin-regulation-frozen",
+    "zero-merchant-dust"
+  ],
+  "deployments": [
+    {
+      "caip2": "sui:4c78adac",
+      "manifest": "deployments/sui-1/4c78adac.json"
+    }
+  ],
+  "audits": [
+    {
+      "firm": "Example Move Audit",
+      "commit": "abcdef0123456789abcdef0123456789abcdef01",
+      "report_sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+    }
+  ],
+  "pins": [
+    {
+      "store": "ipfs",
+      "cid": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"
+    }
+  ],
+  "contracts_release": {
+    "repo": "zkpaycc/contracts",
+    "tag": "sui-1-v1.0.0"
+  },
+  "frozen_at": "2027-01-25T00:00:00Z"
+}

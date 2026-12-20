@@ -1,0 +1,41 @@
+{
+  "scheme": "near/1",
+  "family_code": 8,
+  "scheme_byte": 1,
+  "status": "draft",
+  "derivation": "\"0u\" || crockford_base32_lower(SHA3-256(borsh(UniversalStateInit::V1 { code: CodeHash(anchor), data: { \"STATE\": u32_le(len(destination)) || destination_utf8 || digest }, access_keys: {} })))",
+  "anchor": {
+    "kind": "artifact_hash",
+    "value": null
+  },
+  "artifacts": [],
+  "build": {
+    "compiler": "rustc",
+    "version": "1.99.1",
+    "near_sdk": "5.32.1",
+    "cargo_near_host": "0.24.0",
+    "cargo_near_image": "0.22.0",
+    "image": "sourcescan/cargo-near:0.22.0-rust-1.99.1@sha256:c9655eaf7436b90c87ea8b25739f91063032c5c30ba24cfeafe72c142943b5bb"
+  },
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "treasury": null,
+  "sweep_abi": "sweep_native(); sweep_ft(token: AccountId), payable, at least 2 yoctoNEAR",
+  "gas_floors": {
+    "native_tgas": null,
+    "ft_tgas": null
+  },
+  "modelled_assets": ["native", "nep141"],
+  "stranded_kinds": [
+    "nep171",
+    "nep245",
+    "non-nep141",
+    "storage-stake",
+    "zero-merchant-dust"
+  ],
+  "deployments": [],
+  "audits": [],
+  "pins": [],
+  "contracts_release": null,
+  "frozen_at": null
+}

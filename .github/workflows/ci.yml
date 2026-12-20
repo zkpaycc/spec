@@ -60,6 +60,40 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+  schemes:
+    name: Schemes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate scheme records, immutability, and contracts release hashes
+        env:
+          CONTRACTS_RELEASE_TOKEN: ${{ secrets.CONTRACTS_RELEASE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_REF" ]; then
+            pnpm schemes:validate --base-ref "origin/$BASE_REF" --verify-releases
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            pnpm schemes:validate --base-ref "$BEFORE_SHA" --verify-releases
+          else
+            pnpm schemes:validate --verify-releases
+          fi
+
   test:
     name: Test
     runs-on: ubuntu-latest

@@ -1,0 +1,67 @@
+{
+  "scheme": "near/1",
+  "family_code": 8,
+  "scheme_byte": 1,
+  "status": "frozen",
+  "derivation": "\"0u\" || crockford_base32_lower(SHA3-256(borsh(UniversalStateInit::V1 { code: CodeHash(anchor), data: { \"STATE\": u32_le(len(destination)) || destination_utf8 || digest }, access_keys: {} })))",
+  "anchor": {
+    "kind": "artifact_hash",
+    "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "artifacts": [
+    {
+      "name": "forwarder.wasm",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "native_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 84000
+    }
+  ],
+  "build": {
+    "compiler": "rustc",
+    "version": "1.99.1",
+    "near_sdk": "5.32.1",
+    "cargo_near_host": "0.24.0",
+    "cargo_near_image": "0.22.0",
+    "image": "sourcescan/cargo-near:0.22.0-rust-1.99.1@sha256:c9655eaf7436b90c87ea8b25739f91063032c5c30ba24cfeafe72c142943b5bb"
+  },
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "treasury": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "sweep_abi": "sweep_native(); sweep_ft(token: AccountId), payable, at least 2 yoctoNEAR",
+  "gas_floors": {
+    "native_tgas": 30,
+    "ft_tgas": 75
+  },
+  "modelled_assets": ["native", "nep141"],
+  "stranded_kinds": [
+    "nep171",
+    "nep245",
+    "non-nep141",
+    "storage-stake",
+    "zero-merchant-dust"
+  ],
+  "deployments": [
+    {
+      "caip2": "near:testnet",
+      "manifest": "deployments/near-1/testnet.json"
+    }
+  ],
+  "audits": [
+    {
+      "firm": "Example NEAR Audit",
+      "commit": "1111222233334444555566667777888899990000",
+      "report_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "pins": [
+    {
+      "store": "ipfs",
+      "cid": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"
+    }
+  ],
+  "contracts_release": {
+    "repo": "zkpaycc/contracts",
+    "tag": "near-1-v1.0.0"
+  },
+  "frozen_at": "2027-03-05T00:00:00Z"
+}

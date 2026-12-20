@@ -1,0 +1,58 @@
+{
+  "scheme": "solana/1",
+  "family_code": 3,
+  "scheme_byte": 1,
+  "status": "frozen",
+  "derivation": "find_program_address([\"zkpay\", destination, digest], program_id)",
+  "anchor": {
+    "kind": "per_network"
+  },
+  "artifacts": [
+    {
+      "name": "zkpay.so",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "native_hash": "solana-program-hash:2222222222222222222222222222222222222222222222222222222222222222",
+      "bytes": 42000
+    }
+  ],
+  "build": {
+    "agave": "4.3.0",
+    "pinocchio": "0.12.0",
+    "verify_image_digest": "ellipsislabs/solana:4.3.0@sha256:3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "program_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "treasury": "EfFMQjuLmZCLvpJ8HQAyBmMh6t3zyRsSGtnUosnGKMdb",
+  "sweep_abi": [
+    "sweep_native: 0x00 || digest[32]",
+    "sweep_token: 0x01 || digest[32]"
+  ],
+  "modelled_assets": ["native", "spl-token", "spl-token-2022"],
+  "stranded_kinds": [
+    "mint-transfer-blocked",
+    "non-spl",
+    "non-ata-token-account",
+    "freeze-authority",
+    "zero-merchant-dust"
+  ],
+  "deployments": [],
+  "audits": [
+    {
+      "firm": "Example Solana Audit",
+      "commit": "1234567890abcdef1234567890abcdef12345678",
+      "report_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ],
+  "pins": [
+    {
+      "store": "ipfs",
+      "cid": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"
+    }
+  ],
+  "contracts_release": {
+    "repo": "zkpaycc/contracts",
+    "tag": "solana-1-v1.0.0"
+  },
+  "frozen_at": "2027-01-20T00:00:00Z"
+}

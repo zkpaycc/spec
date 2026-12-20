@@ -1,0 +1,38 @@
+{
+  "scheme": "tvm/1",
+  "family_code": 4,
+  "scheme_byte": 1,
+  "status": "draft",
+  "derivation": "0 : repr_hash(StateInit{code: FORWARDER_CODE, data: DepositData})",
+  "data_layout": "deposit_data#_ destination:uint256 digest:uint256 = DepositData;",
+  "anchor": {
+    "kind": "artifact_hash",
+    "hash_fn": "cell_repr_hash",
+    "per_network": true
+  },
+  "artifacts": [],
+  "build": {
+    "acton": "1.2.1",
+    "tolk": "1.5.0",
+    "ton_objects_commit": null,
+    "supported_version": 14
+  },
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "treasury": "0:1111111111111111111111111111111111111111111111111111111111111111",
+  "sweep_abi": [
+    "sweep_native#7a6b0001 query_id:uint64 = InternalMsgBody;",
+    "sweep_jetton#7a6b0002 query_id:uint64 jetton_wallet:MsgAddressInt amount:(VarUInteger 16) = InternalMsgBody;"
+  ],
+  "merchant_leg_bounce": {
+    "plus16": null,
+    "evidence": null
+  },
+  "modelled_assets": ["native", "jetton"],
+  "stranded_kinds": ["tep62-nft", "non-tep74-jetton", "native-reserve", "zero-merchant-dust"],
+  "deployments": [],
+  "audits": [],
+  "pins": [],
+  "contracts_release": null,
+  "frozen_at": null
+}
