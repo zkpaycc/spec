@@ -112,6 +112,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Verify generated format vectors are clean
+        run: |
+          pnpm gen:format
+          if [ -n "$(git status --porcelain -- vectors/format)" ]; then
+            echo "ERROR: vectors/format drifted from pnpm gen:format:"
+            git status --porcelain -- vectors/format
+            git diff -- vectors/format
+            exit 1
+          fi
+
       - name: Run tests
         run: pnpm test
 

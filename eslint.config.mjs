@@ -12,7 +12,11 @@ export default defineConfig(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['eslint.config.mjs', 'scripts/check-registries.mjs'],
+          allowDefaultProject: [
+            'eslint.config.mjs',
+            'scripts/check-registries.mjs',
+            'scripts/check-vector-coverage.mjs',
+          ],
         },
         tsconfigRootDir: import.meta.dirname,
       },
