@@ -1,0 +1,11 @@
+{
+  "id": "eip155:56/erc20:0x55d398326f99059ff775485246999027b3197955",
+  "network": "eip155:56",
+  "standard": "erc20",
+  "contract": "0x55d398326f99059fF775485246999027B3197955",
+  "decimals": 18,
+  "symbol": "USDT",
+  "name": "Tether USD",
+  "sweepThreshold": "TBD-EVM-08",
+  "costInputs": "TBD-EVM-08"
+}

@@ -71,7 +71,7 @@
           ]
         },
         "value": {
-          "oneOf": [
+          "anyOf": [
             { "type": "null" },
             { "type": "string", "minLength": 1 },
             { "type": "integer", "minimum": 0 },
@@ -107,7 +107,7 @@
           "description": "Block height at which EIP-7708 system-address native Transfer logs activated, or null if inactive."
         },
         "traceApi": {
-          "oneOf": [
+          "anyOf": [
             { "type": "null" },
             { "type": "boolean" },
             { "type": "string", "minLength": 1 },

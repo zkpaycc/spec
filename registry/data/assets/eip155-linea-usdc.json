@@ -1,0 +1,11 @@
+{
+  "id": "eip155:59144/erc20:0x176211869ca2b568f2a7d4ee941e073a821ee1ff",
+  "network": "eip155:59144",
+  "standard": "erc20",
+  "contract": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff",
+  "decimals": 6,
+  "symbol": "USDC",
+  "name": "USD Coin",
+  "sweepThreshold": "TBD-EVM-08",
+  "costInputs": "TBD-EVM-08"
+}

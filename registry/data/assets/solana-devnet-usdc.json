@@ -1,0 +1,12 @@
+{
+  "id": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1/token:4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+  "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+  "standard": "spl",
+  "contract": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 6,
+  "symbol": "USDC",
+  "name": "USD Coin",
+  "sweepThreshold": "TBD-SOL-06",
+  "costInputs": "TBD-SOL-06"
+}

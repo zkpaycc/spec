@@ -1,0 +1,11 @@
+{
+  "id": "eip155:11155111/slip44:60",
+  "network": "eip155:11155111",
+  "standard": "native",
+  "contract": null,
+  "decimals": 18,
+  "symbol": "ETH",
+  "name": "Sepolia Ether",
+  "sweepThreshold": "TBD-EVM-08",
+  "costInputs": "TBD-EVM-08"
+}

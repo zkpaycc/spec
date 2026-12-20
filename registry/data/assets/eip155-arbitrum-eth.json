@@ -1,0 +1,11 @@
+{
+  "id": "eip155:42161/slip44:60",
+  "network": "eip155:42161",
+  "standard": "native",
+  "contract": null,
+  "decimals": 18,
+  "symbol": "ETH",
+  "name": "Ether",
+  "sweepThreshold": "TBD-EVM-08",
+  "costInputs": "TBD-EVM-08"
+}

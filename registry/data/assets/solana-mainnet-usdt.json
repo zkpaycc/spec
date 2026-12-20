@@ -1,0 +1,12 @@
+{
+  "id": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+  "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+  "standard": "spl",
+  "contract": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 6,
+  "symbol": "USDT",
+  "name": "Tether USD",
+  "sweepThreshold": "TBD-SOL-06",
+  "costInputs": "TBD-SOL-06"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "eip155:5000/slip44:60",
+  "network": "eip155:5000",
+  "standard": "native",
+  "contract": null,
+  "decimals": 18,
+  "symbol": "MNT",
+  "name": "Mantle",
+  "sweepThreshold": "TBD-EVM-08",
+  "costInputs": "TBD-EVM-08"
+}

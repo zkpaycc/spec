@@ -1,0 +1,11 @@
+{
+  "id": "sui:mainnet/slip44:784",
+  "network": "sui:mainnet",
+  "standard": "native",
+  "contract": null,
+  "decimals": 9,
+  "symbol": "SUI",
+  "name": "Sui",
+  "sweepThreshold": "TBD-SUI-04",
+  "costInputs": "TBD-SUI-04"
+}

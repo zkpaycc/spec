@@ -1,0 +1,30 @@
+{
+  "caip2": "eip155:100",
+  "family": "eip155",
+  "networkRef": "0x64",
+  "name": "Gnosis",
+  "testnet": false,
+  "launchable": true,
+  "finality": {
+    "kind": "tag",
+    "value": "finalized",
+    "reorgWindow": 64
+  },
+  "capabilities": {
+    "eip7708Logs": null,
+    "traceApi": "TBD-OPS-09",
+    "eip8037Rules": false,
+    "nickProxy": "present"
+  },
+  "explorers": [
+    {
+      "base": "https://gnosisscan.io",
+      "tx": "/tx/{hash}",
+      "address": "/address/{address}"
+    }
+  ],
+  "sources": {
+    "finality": "https://docs.gnosischain.com/specs/consensus/",
+    "capabilities": "Verified read-only by registry/scripts/probe-network.ts (registry/probes/launch-networks.json)"
+  }
+}
