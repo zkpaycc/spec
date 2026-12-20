@@ -1,0 +1,11 @@
+{
+  "specRef": {
+    "tag": "registry-v0.1.0-next.1",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "networks": [],
+  "assets": [],
+  "schemeDeployments": [],
+  "webhookSigners": [],
+  "wallets": []
+}

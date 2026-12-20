@@ -1,0 +1,20 @@
+{
+  "caip2": "sui:mainnet",
+  "family": "sui",
+  "networkRef": "0x35834a8a",
+  "name": "Sui Mainnet",
+  "testnet": false,
+  "finality": {
+    "kind": "checkpoint",
+    "value": 1,
+    "reorgWindow": 32
+  },
+  "capabilities": {},
+  "explorers": [
+    {
+      "base": "https://suiscan.xyz",
+      "tx": "/mainnet/tx/{hash}",
+      "address": "/mainnet/account/{address}"
+    }
+  ]
+}

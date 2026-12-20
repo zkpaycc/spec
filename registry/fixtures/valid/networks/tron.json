@@ -1,0 +1,23 @@
+{
+  "caip2": "tron:0x2b6653dc",
+  "family": "tron",
+  "networkRef": "0x2b6653dc",
+  "name": "TRON Mainnet",
+  "testnet": false,
+  "finality": {
+    "kind": "solidified",
+    "value": null,
+    "reorgWindow": 27
+  },
+  "capabilities": {
+    "eip7708Logs": null,
+    "eip8037Rules": false
+  },
+  "explorers": [
+    {
+      "base": "https://tronscan.org",
+      "tx": "/#/transaction/{hash}",
+      "address": "/#/address/{address}"
+    }
+  ]
+}

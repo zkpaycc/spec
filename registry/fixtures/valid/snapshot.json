@@ -1,0 +1,65 @@
+{
+  "specRef": {
+    "tag": "registry-v0.1.0-next.1",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "networks": [
+    {
+      "caip2": "eip155:8453",
+      "family": "eip155",
+      "networkRef": "0x2105",
+      "name": "Base",
+      "testnet": false,
+      "finality": {
+        "kind": "tag",
+        "value": "safe",
+        "reorgWindow": 64
+      },
+      "capabilities": {
+        "eip7708Logs": null,
+        "traceApi": "debug_traceBlockByNumber",
+        "eip8037Rules": false,
+        "nickProxy": "present"
+      },
+      "explorers": [
+        {
+          "base": "https://basescan.org",
+          "tx": "/tx/{hash}",
+          "address": "/address/{address}"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "network": "eip155:8453",
+      "standard": "erc20",
+      "contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "decimals": 6,
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "sweepThreshold": "1000000"
+    }
+  ],
+  "schemeDeployments": [
+    {
+      "caip2": "eip155:8453",
+      "scheme": "eip155/1",
+      "status": "active",
+      "anchor": "0xd58a5B1b86059CD1f9e3306112E4Bb6977DF5f20",
+      "deployTx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "deployBlock": 25000000,
+      "treasury": "0x0000000000000000000000000000000000007EA5"
+    }
+  ],
+  "webhookSigners": [
+    {
+      "address": "0x000000000000000000000000000000000000A11C",
+      "environment": "production",
+      "status": "active",
+      "validFrom": "2026-12-20T00:00:00Z",
+      "validUntil": null
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "eip155:8453/slip44:60",
+  "network": "eip155:8453",
+  "standard": "native",
+  "contract": null,
+  "decimals": 18,
+  "symbol": "ETH",
+  "name": "Ether",
+  "sweepThreshold": "500000000000000"
+}

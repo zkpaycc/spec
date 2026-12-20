@@ -1,0 +1,25 @@
+{
+  "caip2": "eip155:8453",
+  "family": "eip155",
+  "networkRef": "0x2105",
+  "name": "Base",
+  "testnet": false,
+  "rpcUrl": "https://mainnet.base.org",
+  "finality": {
+    "kind": "tag",
+    "value": "safe",
+    "reorgWindow": 64
+  },
+  "capabilities": {
+    "eip7708Logs": null,
+    "eip8037Rules": false,
+    "nickProxy": "present"
+  },
+  "explorers": [
+    {
+      "base": "https://basescan.org",
+      "tx": "/tx/{hash}",
+      "address": "/address/{address}"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.zkpay.cc/registry/schema/snapshot.json",
+  "title": "zkpay Canonical Registry Snapshot",
+  "description": "Top-level shape of the RFC 8785 (JCS) canonical snapshot.json whose sha256 is pinned at every hop (D-97, D-155, ARCH-02). Excludes wallet registries and public RPC URLs.",
+  "type": "object",
+  "required": [
+    "specRef",
+    "networks",
+    "assets",
+    "schemeDeployments",
+    "webhookSigners"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "specRef": {
+      "type": "object",
+      "required": ["tag", "commit"],
+      "additionalProperties": false,
+      "properties": {
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "networks": {
+      "type": "array",
+      "items": {
+        "$ref": "network.json"
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "asset.json"
+      }
+    },
+    "schemeDeployments": {
+      "type": "array",
+      "items": {
+        "$ref": "scheme-deployment.json"
+      }
+    },
+    "webhookSigners": {
+      "type": "array",
+      "items": {
+        "$ref": "webhook-signer.json"
+      }
+    }
+  }
+}
