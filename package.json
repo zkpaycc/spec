@@ -10,10 +10,11 @@
   },
   "scripts": {
     "check:tsconfigs": "node scripts/check-tsconfigs.ts",
+    "check:registries": "node scripts/check-registries.mjs",
     "schemes:validate": "node scripts/validate-schemes.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "node scripts/check-registries.mjs && vitest run"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
