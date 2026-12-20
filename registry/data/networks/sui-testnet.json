@@ -1,0 +1,24 @@
+{
+  "caip2": "sui:testnet",
+  "family": "sui",
+  "networkRef": "0x4c78adac",
+  "name": "Sui Testnet",
+  "testnet": true,
+  "finality": {
+    "kind": "checkpoint",
+    "value": null,
+    "reorgWindow": 32
+  },
+  "capabilities": {},
+  "explorers": [
+    {
+      "base": "https://suiscan.xyz/testnet",
+      "tx": "/tx/{hash}",
+      "address": "/account/{address}"
+    }
+  ],
+  "sources": {
+    "finality": "https://docs.sui.io/concepts/sui-architecture/transaction-lifecycle",
+    "networkRef": "Verified via suix_getChainIdentifier in registry/probes/launch-networks.json"
+  }
+}

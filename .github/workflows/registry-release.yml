@@ -1,0 +1,110 @@
+name: Registry Release
+
+on:
+  push:
+    tags:
+      - 'registry-v*'
+
+permissions: read-all
+
+jobs:
+  release-snapshot:
+    name: Build canonical snapshot and open ts-sdk PR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build canonical JCS snapshot
+        id: build
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          DATA_DIR="registry/data"
+          if [ -z "$(find registry/data/networks -name '*.json' 2>/dev/null)" ]; then
+            DATA_DIR="registry/fixtures/valid"
+          fi
+          mkdir -p .release
+          pnpm registry:build-snapshot --tag "$TAG_NAME" --commit "$COMMIT_SHA" --data "$DATA_DIR" --out .release
+          SHA256="$(tr -d '\n' < .release/snapshot.sha256)"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "data_dir=$DATA_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release with snapshot.json and snapshot.sha256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+          SHA256: ${{ steps.build.outputs.sha256 }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" .release/snapshot.json .release/snapshot.sha256 --clobber
+          else
+            PRERELEASE_FLAG=""
+            case "$TAG_NAME" in
+              *-*) PRERELEASE_FLAG="--prerelease" ;;
+            esac
+            gh release create "$TAG_NAME" .release/snapshot.json .release/snapshot.sha256 \
+              --title "$TAG_NAME" \
+              --notes "Canonical RFC 8785 (JCS) registry snapshot for $TAG_NAME. SHA-256: \`$SHA256\`" \
+              $PRERELEASE_FLAG
+          fi
+
+      - name: Mint zkpay-registry-bot installation token for ts-sdk
+        if: ${{ vars.REGISTRY_BOT_APP_ID != '' || secrets.REGISTRY_BOT_APP_ID != '' }}
+        id: bot-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.REGISTRY_BOT_APP_ID }}
+          private-key: ${{ secrets.REGISTRY_BOT_PRIVATE_KEY }}
+          owner: zkpaycc
+          repositories: ts-sdk
+
+      - name: Open snapshot bump PR in zkpaycc/ts-sdk
+        if: ${{ steps.bot-token.outputs.token != '' }}
+        env:
+          BOT_TOKEN: ${{ steps.bot-token.outputs.token }}
+          TAG_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          SHA256: ${{ steps.build.outputs.sha256 }}
+          DATA_DIR: ${{ steps.build.outputs.data_dir }}
+        run: |
+          git clone "https://x-access-token:${BOT_TOKEN}@github.com/zkpaycc/ts-sdk.git" .ts-sdk
+          cd .ts-sdk
+          BRANCH="chore/registry-${TAG_NAME}"
+          git checkout -b "$BRANCH"
+          cp ../.release/snapshot.json packages/registry/snapshot.json
+          node -e '
+            const fs = require("node:fs");
+            const ref = { tag: process.env.TAG_NAME, commit: process.env.COMMIT_SHA, sha256: process.env.SHA256 };
+            if (process.env.DATA_DIR !== "registry/data") ref.dataDir = process.env.DATA_DIR;
+            fs.writeFileSync("packages/registry/spec-ref.json", JSON.stringify(ref));
+          '
+          cat > ".changeset/registry-${TAG_NAME}.md" <<EOF
+          ---
+          "@zkpay/registry": patch
+          "@zkpay/sdk": patch
+          "zkpay-recover": patch
+          ---
+
+          Update bundled registry snapshot to ${TAG_NAME} (\`${SHA256}\`).
+          EOF
+          git config user.name "zkpay-registry-bot[bot]"
+          git config user.email "zkpay-registry-bot[bot]@users.noreply.github.com"
+          git add packages/registry/snapshot.json packages/registry/spec-ref.json ".changeset/registry-${TAG_NAME}.md"
+          git commit -m "chore(registry): update snapshot to ${TAG_NAME}"
+          git push -u origin "$BRANCH"
+          GH_TOKEN="$BOT_TOKEN" gh pr create \
+            --title "chore(registry): update snapshot to ${TAG_NAME}" \
+            --body "Automated registry snapshot update from \`zkpaycc/spec@${TAG_NAME}\` (\`${COMMIT_SHA}\`).\n\n- \`SNAPSHOT_SHA256\`: \`${SHA256}\`"

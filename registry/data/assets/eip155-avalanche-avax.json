@@ -1,0 +1,11 @@
+{
+  "id": "eip155:43114/slip44:60",
+  "network": "eip155:43114",
+  "standard": "native",
+  "contract": null,
+  "decimals": 18,
+  "symbol": "AVAX",
+  "name": "Avalanche",
+  "sweepThreshold": "TBD-EVM-08",
+  "costInputs": "TBD-EVM-08"
+}

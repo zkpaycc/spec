@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-20T00:00:00Z",
+  "networks": {
+    "eip155:1": [
+      "https://ethereum-rpc.publicnode.com",
+      "https://eth.llamarpc.com",
+      "https://1rpc.io/eth"
+    ],
+    "eip155:8453": [
+      "https://mainnet.base.org",
+      "https://base-rpc.publicnode.com",
+      "https://1rpc.io/base"
+    ],
+    "eip155:42161": [
+      "https://arb1.arbitrum.io/rpc",
+      "https://arbitrum-one-rpc.publicnode.com",
+      "https://1rpc.io/arb"
+    ],
+    "eip155:10": [
+      "https://mainnet.optimism.io",
+      "https://optimism-rpc.publicnode.com",
+      "https://1rpc.io/op"
+    ],
+    "eip155:137": [
+      "https://polygon-bor-rpc.publicnode.com",
+      "https://1rpc.io/matic"
+    ],
+    "eip155:56": [
+      "https://bsc-rpc.publicnode.com",
+      "https://bsc-dataseed.bnbchain.org",
+      "https://1rpc.io/bnb"
+    ],
+    "eip155:43114": [
+      "https://api.avax.network/ext/bc/C/rpc",
+      "https://avalanche-c-chain-rpc.publicnode.com"
+    ],
+    "eip155:59144": [
+      "https://rpc.linea.build",
+      "https://linea-rpc.publicnode.com"
+    ],
+    "eip155:534352": [
+      "https://rpc.scroll.io",
+      "https://scroll-rpc.publicnode.com"
+    ],
+    "eip155:100": [
+      "https://rpc.gnosischain.com",
+      "https://gnosis-rpc.publicnode.com"
+    ],
+    "eip155:5000": [
+      "https://rpc.mantle.xyz",
+      "https://mantle-rpc.publicnode.com"
+    ],
+    "eip155:146": [
+      "https://rpc.soniclabs.com",
+      "https://sonic-rpc.publicnode.com"
+    ],
+    "eip155:204": [
+      "https://opbnb-mainnet-rpc.bnbchain.org",
+      "https://opbnb-rpc.publicnode.com"
+    ],
+    "eip155:42220": [
+      "https://forno.celo.org",
+      "https://celo-rpc.publicnode.com"
+    ],
+    "eip155:11155111": [
+      "https://ethereum-sepolia-rpc.publicnode.com",
+      "https://1rpc.io/sepolia"
+    ],
+    "eip155:84532": [
+      "https://sepolia.base.org",
+      "https://base-sepolia-rpc.publicnode.com"
+    ],
+    "eip155:97": [
+      "https://bsc-testnet-rpc.publicnode.com",
+      "https://data-seed-prebsc-1-s1.bnbchain.org:8545"
+    ],
+    "eip155:421614": [
+      "https://sepolia-rollup.arbitrum.io/rpc",
+      "https://arbitrum-sepolia-rpc.publicnode.com"
+    ],
+    "eip155:11155420": [
+      "https://sepolia.optimism.io",
+      "https://optimism-sepolia-rpc.publicnode.com"
+    ],
+    "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp": [
+      "https://api.mainnet-beta.solana.com",
+      "https://solana-rpc.publicnode.com"
+    ],
+    "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1": [
+      "https://api.devnet.solana.com",
+      "https://solana-devnet-rpc.publicnode.com"
+    ],
+    "sui:mainnet": [
+      "https://graphql.mainnet.sui.io/graphql",
+      "https://sui-grpc.publicnode.com:443"
+    ],
+    "sui:testnet": [
+      "https://graphql.testnet.sui.io/graphql",
+      "https://sui-testnet-grpc.publicnode.com:443"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "eip155:97/slip44:60",
+  "network": "eip155:97",
+  "standard": "native",
+  "contract": null,
+  "decimals": 18,
+  "symbol": "tBNB",
+  "name": "Testnet BNB",
+  "sweepThreshold": "TBD-EVM-08",
+  "costInputs": "TBD-EVM-08"
+}

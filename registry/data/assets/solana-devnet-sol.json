@@ -1,0 +1,11 @@
+{
+  "id": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1/slip44:501",
+  "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+  "standard": "native",
+  "contract": null,
+  "decimals": 9,
+  "symbol": "SOL",
+  "name": "Solana",
+  "sweepThreshold": "TBD-SOL-06",
+  "costInputs": "TBD-SOL-06"
+}

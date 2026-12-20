@@ -149,15 +149,19 @@ export function checkNetworkRefCaip2Consistency(
       });
     }
   } else if (network.family === 'tron') {
-    if (bytes.length !== 4) {
+    if (bytes.length === 0 || bytes.length > 32 || bytes[0] === 0) {
       failures.push({
         file,
         pointer: `${basePointer}/networkRef`,
-        message: `tron networkRef must be exactly 4 bytes (got ${String(bytes.length)})`,
+        message: 'tron networkRef must be a minimal big-endian positive chain ID (1..32 bytes, no leading 0x00)',
       });
       return failures;
     }
-    const expected = `tron:${network.networkRef}`;
+    let chainId = 0n;
+    for (const byte of bytes) {
+      chainId = (chainId << 8n) | BigInt(byte);
+    }
+    const expected = `tron:${chainId.toString(10)}`;
     if (network.caip2 !== expected) {
       failures.push({
         file,

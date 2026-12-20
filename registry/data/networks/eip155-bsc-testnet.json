@@ -1,0 +1,30 @@
+{
+  "caip2": "eip155:97",
+  "family": "eip155",
+  "networkRef": "0x61",
+  "name": "BNB Smart Chain Testnet",
+  "testnet": true,
+  "launchable": true,
+  "finality": {
+    "kind": "tag",
+    "value": "finalized",
+    "reorgWindow": 30
+  },
+  "capabilities": {
+    "eip7708Logs": null,
+    "traceApi": "TBD-OPS-09",
+    "eip8037Rules": false,
+    "nickProxy": "present"
+  },
+  "explorers": [
+    {
+      "base": "https://testnet.bscscan.com",
+      "tx": "/tx/{hash}",
+      "address": "/address/{address}"
+    }
+  ],
+  "sources": {
+    "finality": "https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/",
+    "capabilities": "Verified read-only by registry/scripts/probe-network.ts (registry/probes/launch-networks.json)"
+  }
+}
