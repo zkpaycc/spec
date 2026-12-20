@@ -1,0 +1,543 @@
+{
+  "fileVersion": 1,
+  "fee_bps": 50,
+  "fee_rounding": "ceil",
+  "scenarios": [
+    {
+      "name": "rebasing-shortfall",
+      "description": "Base 1000000 where a rebasing token moves 994999 instead of 995000 on the merchant leg; fee leg pays min(5000, remaining) = 5000 and 1 unit stays in the deposit for the next sweep.",
+      "applies_to": [
+        "eip155.erc20",
+        "tron.trc20"
+      ],
+      "base": "1000000",
+      "expected": {
+        "eip155.erc20": {
+          "merchant_received": "994999",
+          "treasury_received": "5000",
+          "deposit_left": "1",
+          "event": "Swept",
+          "fee_to": "treasury"
+        },
+        "tron.trc20": {
+          "merchant_received": "994999",
+          "treasury_received": "5000",
+          "deposit_left": "1",
+          "event": "Swept",
+          "fee_to": "treasury"
+        }
+      }
+    },
+    {
+      "name": "fee-on-transfer",
+      "description": "Base 1000000 with a 1% transfer tax (or 100 bps Token-2022 TransferFeeConfig). Deposit balance drops by 995000 on the merchant leg (destination receives 985050 after 1% tax) and by 5000 on the fee leg (treasury receives 4950 after 1% tax).",
+      "applies_to": [
+        "eip155.erc20",
+        "tron.trc20",
+        "solana.token"
+      ],
+      "base": "1000000",
+      "expected": {
+        "eip155.erc20": {
+          "merchant_received": "985050",
+          "treasury_received": "4950",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "treasury"
+        },
+        "tron.trc20": {
+          "merchant_received": "985050",
+          "treasury_received": "4950",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "treasury"
+        },
+        "solana.token": {
+          "merchant_received": "985050",
+          "treasury_received": "4950",
+          "deposit_left": "0",
+          "event": "zkpay.swept",
+          "fee_to": "treasury"
+        }
+      }
+    },
+    {
+      "name": "merchant-refused",
+      "description": "Merchant leg is refused (reverts, destination blacklisted/frozen, destination below rent, or unregistered NEP-141 recipient). Nothing moves on that asset, fee is 0, full base stays in deposit, and deferred outcome is recorded.",
+      "applies_to": [
+        "eip155.native",
+        "eip155.erc20",
+        "tron.native",
+        "tron.trc10",
+        "tron.trc20",
+        "solana.native",
+        "solana.token",
+        "tvm.native",
+        "tvm.jetton",
+        "sui.coin",
+        "near.native",
+        "near.nep141"
+      ],
+      "base": "1000000",
+      "expected": {
+        "eip155.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": "PayoutDeferred",
+          "fee_to": "deposit"
+        },
+        "eip155.erc20": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": "PayoutDeferred",
+          "fee_to": "deposit"
+        },
+        "tron.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": "PayoutDeferred",
+          "fee_to": "deposit"
+        },
+        "tron.trc10": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": "PayoutDeferred",
+          "fee_to": "deposit"
+        },
+        "tron.trc20": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": "PayoutDeferred",
+          "fee_to": "deposit"
+        },
+        "solana.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": "zkpay.deferred",
+          "fee_to": "deposit",
+          "note": "Checked deferral (DestinationBelowRent); unchecked CPI failures abort the tx with no log and identical zero movement."
+        },
+        "solana.token": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": "zkpay.deferred",
+          "fee_to": "deposit",
+          "note": "Checked deferral (DepositAtaFrozen or DestinationFrozen); unchecked CPI failures abort the tx with no log and identical zero movement."
+        },
+        "tvm.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": null,
+          "fee_to": "deposit",
+          "note": "Merchant action phase fails (no +2 flag), so neither leg leaves and sweepable balance remains in deposit above NATIVE_RESERVE."
+        },
+        "tvm.jetton": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": null,
+          "fee_to": "deposit",
+          "note": "Jetton transfer fails/bounces at wallet without debiting the merchant share."
+        },
+        "sui.coin": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": null,
+          "fee_to": "deposit",
+          "note": "Transaction aborts atomically; monitor maps failed sweep to deferred outcome."
+        },
+        "near.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": "payout_deferred",
+          "fee_to": "deposit"
+        },
+        "near.nep141": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1000000",
+          "event": "payout_deferred",
+          "fee_to": "deposit"
+        }
+      }
+    },
+    {
+      "name": "fee-refused",
+      "description": "Treasury cannot receive the fee leg (reverting treasury, frozen/missing treasury ATA, FreezeList-frozen Sui treasury, sub-forward-fee TON message, or unregistered NEAR treasury). Synchronous families waive the fee to destination; asynchronous families leave the fee in the deposit.",
+      "applies_to": [
+        "eip155.native",
+        "eip155.erc20",
+        "tron.native",
+        "tron.trc10",
+        "tron.trc20",
+        "solana.native",
+        "solana.token",
+        "tvm.native",
+        "tvm.jetton",
+        "sui.coin",
+        "near.native",
+        "near.nep141"
+      ],
+      "base": "1000000",
+      "expected": {
+        "eip155.native": {
+          "merchant_received": "1000000",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "destination"
+        },
+        "eip155.erc20": {
+          "merchant_received": "1000000",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "destination"
+        },
+        "tron.native": {
+          "merchant_received": "1000000",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "destination"
+        },
+        "tron.trc10": {
+          "merchant_received": "1000000",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "destination"
+        },
+        "tron.trc20": {
+          "merchant_received": "1000000",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "destination"
+        },
+        "solana.native": {
+          "merchant_received": "1000000",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": "zkpay.swept",
+          "fee_to": "destination"
+        },
+        "solana.token": {
+          "merchant_received": "1000000",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": "zkpay.swept",
+          "fee_to": "destination"
+        },
+        "tvm.native": {
+          "merchant_received": "928333",
+          "treasury_received": "0",
+          "deposit_left": "5000",
+          "event": null,
+          "fee_to": "deposit",
+          "note": "On-chain message value at basechain config param 25 empty-body forward fee 66667 nanograms (995000 - 66667 = 928333); fee leg (5000 < 66667) is skipped by mode 0+2 and remains above NATIVE_RESERVE. TON tests compute the exact forward fee from getMsgForwardPrices(BASECHAIN)."
+        },
+        "tvm.jetton": {
+          "merchant_received": "995000",
+          "treasury_received": "0",
+          "deposit_left": "5000",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "sui.coin": {
+          "merchant_received": "1000000",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "destination",
+          "note": "When TREASURY is frozen under FreezeList (0xcf, D-157), sui/1 waives the fee and transfers the full amount to destination."
+        },
+        "near.native": {
+          "merchant_received": "995000",
+          "treasury_received": "0",
+          "deposit_left": "5000",
+          "event": "swept",
+          "fee_to": "deposit",
+          "note": "Async fee receipt fails and refunds 5000 to the deposit; if the callback itself detects insufficient balance above reserve, it logs swept and fee_unpaid."
+        },
+        "near.nep141": {
+          "merchant_received": "995000",
+          "treasury_received": "0",
+          "deposit_left": "5000",
+          "event": "swept",
+          "fee_to": "deposit",
+          "note": "Async fee ft_transfer fails (e.g. unregistered treasury) and 5000 remains in the deposit for the next sweep."
+        }
+      }
+    },
+    {
+      "name": "two-assets-one-reverting",
+      "description": "In a single multi-asset sweep call holding a healthy asset (base 1000000) alongside a reverting second asset, the healthy asset sweeps normally with its fee while the reverting asset is deferred independently (I-6).",
+      "applies_to": [
+        "eip155.native",
+        "eip155.erc20",
+        "tron.native",
+        "tron.trc10",
+        "tron.trc20"
+      ],
+      "base": "1000000",
+      "expected": {
+        "eip155.native": {
+          "merchant_received": "995000",
+          "treasury_received": "5000",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "treasury"
+        },
+        "eip155.erc20": {
+          "merchant_received": "995000",
+          "treasury_received": "5000",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "treasury"
+        },
+        "tron.native": {
+          "merchant_received": "995000",
+          "treasury_received": "5000",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "treasury"
+        },
+        "tron.trc10": {
+          "merchant_received": "995000",
+          "treasury_received": "5000",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "treasury"
+        },
+        "tron.trc20": {
+          "merchant_received": "995000",
+          "treasury_received": "5000",
+          "deposit_left": "0",
+          "event": "Swept",
+          "fee_to": "treasury"
+        }
+      }
+    },
+    {
+      "name": "zero-merchant",
+      "description": "Base 1 yields ceil fee = 1 and merchant = 0. Under D-139, nothing moves, nothing is logged, it is not a deferral, and the 1 unit waits in the deposit for the next payment.",
+      "applies_to": [
+        "eip155.native",
+        "eip155.erc20",
+        "tron.native",
+        "tron.trc10",
+        "tron.trc20",
+        "solana.native",
+        "solana.token",
+        "tvm.native",
+        "tvm.jetton",
+        "sui.coin",
+        "near.native",
+        "near.nep141"
+      ],
+      "base": "1",
+      "expected": {
+        "eip155.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "eip155.erc20": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tron.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tron.trc10": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tron.trc20": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "solana.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "solana.token": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tvm.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tvm.jetton": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "sui.coin": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "near.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "near.nep141": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "1",
+          "event": null,
+          "fee_to": "deposit"
+        }
+      }
+    },
+    {
+      "name": "base-zero",
+      "description": "Base 0. Nothing moves, nothing is logged, and the call returns cleanly.",
+      "applies_to": [
+        "eip155.native",
+        "eip155.erc20",
+        "tron.native",
+        "tron.trc10",
+        "tron.trc20",
+        "solana.native",
+        "solana.token",
+        "tvm.native",
+        "tvm.jetton",
+        "sui.coin",
+        "near.native",
+        "near.nep141"
+      ],
+      "base": "0",
+      "expected": {
+        "eip155.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "eip155.erc20": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tron.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tron.trc10": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tron.trc20": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "solana.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "solana.token": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tvm.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "tvm.jetton": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "sui.coin": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "near.native": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        },
+        "near.nep141": {
+          "merchant_received": "0",
+          "treasury_received": "0",
+          "deposit_left": "0",
+          "event": null,
+          "fee_to": "deposit"
+        }
+      }
+    }
+  ]
+}
