@@ -16,7 +16,14 @@
     "presigned_tx": "0xf8a58085174876e800830186a08080b853604580600e600039806000f350fe7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe03601600081602082378035828234f58015156039578182fd5b8082525050506014600cf31ba02222222222222222222222222222222222222222222222222222222222222222a02222222222222222222222222222222222222222222222222222222222222222",
     "funding_wei": "10000000000000000"
   },
-  "artifacts": [],
+  "artifacts": [
+    {
+      "name": "deposit.runtime",
+      "sha256": "d7b33072492b1211dd3c9bf4e3d7a67a59883f78517a376435c66160893237f0",
+      "native_hash": "keccak256:0x0091c0a700a6fe8edf53b19d02811e64b63ddc7bafbd34e577392de733bd1bc8",
+      "bytes": 51
+    }
+  ],
   "build": {
     "compiler": "solc",
     "version": "0.9.x",
@@ -25,7 +32,7 @@
   },
   "fee_bps": 50,
   "fee_rounding": "ceil",
-  "plain_send_gas_floor": null,
+  "plain_send_gas_floor": 21015,
   "fee_gas": null,
   "fee_overhead": null,
   "treasury": null,
