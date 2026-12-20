@@ -12,6 +12,7 @@
     "check:tsconfigs": "node scripts/check-tsconfigs.ts",
     "check:registries": "node scripts/check-registries.mjs",
     "check:fee-vectors": "node vectors/fee/reference.ts",
+    "registry:validate": "node scripts/validate-registry.ts",
     "schemes:validate": "node scripts/validate-schemes.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

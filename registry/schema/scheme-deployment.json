@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.zkpay.cc/registry/schema/scheme-deployment.json",
+  "title": "zkpay Registry Scheme Deployment Entry",
+  "description": "Records one scheme deployment on one network (ARCH-02). TBD-<task id> placeholders are permitted only while status is 'planned'.",
+  "type": "object",
+  "required": [
+    "caip2",
+    "scheme",
+    "status",
+    "anchor",
+    "deployTx",
+    "deployBlock",
+    "treasury"
+  ],
+  "propertyNames": {
+    "not": {
+      "pattern": "(^|[_-])([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[pP][aA][sS][sS][wW][oO][rR][dD]|[mM][nN][eE][mM][oO][nN][iI][cC]|[kK][eE][yY]|[bB][eE][aA][rR][eE][rR])($|[_-])|[rR][pP][cC][uU][rR][lL]|[aA][pP][iI][kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][kK][eE][yY]"
+    }
+  },
+  "properties": {
+    "caip2": {
+      "type": "string",
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,64}$"
+    },
+    "scheme": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+/[0-9]+$"
+    },
+    "status": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Open string deployment lifecycle status (D-170). Known statuses: planned, active, issuance-closed, recovery-only.",
+      "examples": ["planned", "active", "issuance-closed", "recovery-only"]
+    },
+    "anchor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deployTx": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deployBlock": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        { "$ref": "#/$defs/tbdPlaceholder" }
+      ]
+    },
+    "treasury": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "const": "planned" }
+        }
+      },
+      "then": true,
+      "else": {
+        "type": "object",
+        "properties": {
+          "anchor": {
+            "not": { "$ref": "#/$defs/tbdPlaceholder" }
+          },
+          "deployTx": {
+            "not": { "$ref": "#/$defs/tbdPlaceholder" }
+          },
+          "deployBlock": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "treasury": {
+            "not": { "$ref": "#/$defs/tbdPlaceholder" }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "tbdPlaceholder": {
+      "type": "string",
+      "pattern": "^TBD-[A-Z]+-[0-9]{2}$"
+    }
+  }
+}

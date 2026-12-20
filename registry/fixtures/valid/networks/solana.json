@@ -1,0 +1,20 @@
+{
+  "caip2": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+  "family": "solana",
+  "networkRef": "0x45296998a6f8e2a784db5d9f95e18fc23f70441a1039446801089879b08c7ef0",
+  "name": "Solana Mainnet",
+  "testnet": false,
+  "finality": {
+    "kind": "commitment",
+    "value": "finalized",
+    "reorgWindow": 64
+  },
+  "capabilities": {},
+  "explorers": [
+    {
+      "base": "https://solscan.io",
+      "tx": "/tx/{hash}",
+      "address": "/account/{address}"
+    }
+  ]
+}

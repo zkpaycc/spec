@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.zkpay.cc/registry/schema/webhook-signer.json",
+  "title": "zkpay Registry Webhook Signer Entry",
+  "description": "Public operator signing address used for offline EIP-712 webhook signature verification (D-61, ARCH-02). Never contains private keys or secrets.",
+  "type": "object",
+  "required": ["address", "environment", "status"],
+  "propertyNames": {
+    "not": {
+      "pattern": "(^|[_-])([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[pP][aA][sS][sS][wW][oO][rR][dD]|[mM][nN][eE][mM][oO][nN][iI][cC]|[kK][eE][yY]|[bB][eE][aA][rR][eE][rR])($|[_-])|[rR][pP][cC][uU][rR][lL]|[aA][pP][iI][kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][kK][eE][yY]"
+    }
+  },
+  "properties": {
+    "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{40}$",
+      "description": "Public Ethereum-format signing address of the zkpay webhook operator."
+    },
+    "environment": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Open string environment identifier (e.g. production, staging, testnet).",
+      "examples": ["production", "staging", "testnet"]
+    },
+    "status": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Open string signer lifecycle status (known: active, retiring, retired).",
+      "examples": ["active", "retiring", "retired"]
+    },
+    "validFrom": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validUntil": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "format": "date-time" }
+      ]
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": true
+}

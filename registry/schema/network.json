@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.zkpay.cc/registry/schema/network.json",
+  "title": "zkpay Registry Network Entry",
+  "description": "Describes one blockchain network in the canonical zkpay registry (ARCH-02, D-97, D-170). Never contains RPC URLs or secrets.",
+  "type": "object",
+  "required": [
+    "caip2",
+    "family",
+    "networkRef",
+    "name",
+    "testnet",
+    "finality",
+    "capabilities",
+    "explorers"
+  ],
+  "propertyNames": {
+    "not": {
+      "pattern": "(^|[_-])([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[pP][aA][sS][sS][wW][oO][rR][dD]|[mM][nN][eE][mM][oO][nN][iI][cC]|[kK][eE][yY]|[bB][eE][aA][rR][eE][rR])($|[_-])|[rR][pP][cC][uU][rR][lL]|[aA][pP][iI][kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][kK][eE][yY]"
+    }
+  },
+  "properties": {
+    "caip2": {
+      "type": "string",
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,64}$",
+      "description": "CAIP-2 network identifier (or documented zkpay spelling where no ChainAgnostic namespace exists). Must be consistent with networkRef for pure-function families (eip155, tron, solana, tvm, near)."
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Open string family identifier (D-170). Known launch and planned families: eip155, tron, solana, tvm, sui, near.",
+      "examples": ["eip155", "tron", "solana", "tvm", "sui", "near"]
+    },
+    "networkRef": {
+      "type": "string",
+      "pattern": "^0x([0-9a-f]{2})+$",
+      "description": "Exact lowercase hex bytes of the network ref as encoded inside a format 0x02 payment ID payload (D-15)."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "testnet": {
+      "type": "boolean"
+    },
+    "launchable": {
+      "type": "boolean",
+      "description": "Optional explicit launchability flag; set false on EVM chains where nickProxy is blocked (D-81)."
+    },
+    "finality": {
+      "type": "object",
+      "required": ["kind", "value", "reorgWindow"],
+      "propertyNames": {
+        "not": {
+          "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
+        }
+      },
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Open finality model kind (D-170). Known kinds defined in docs/05-backend/monitor.md ('Finality policy'): tag, depth, solidified, commitment, masterchain, checkpoint, final; or TBD-<task id>.",
+          "examples": [
+            "tag",
+            "depth",
+            "solidified",
+            "commitment",
+            "masterchain",
+            "checkpoint",
+            "final"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 },
+            { "type": "integer", "minimum": 0 },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ],
+          "description": "Kind-specific finality threshold (e.g. 'finalized' or 'safe' for tag, confirmation depth integer for depth, 'finalized' for commitment, null where implicit)."
+        },
+        "reorgWindow": {
+          "oneOf": [
+            { "type": "integer", "minimum": 1 },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ],
+          "description": "Positive integer number of tip blocks/slots whose hashes the monitor retains for reorg detection."
+        }
+      },
+      "additionalProperties": true
+    },
+    "capabilities": {
+      "type": "object",
+      "description": "Open map of chain capability flags affecting monitor, sweeper, or deploy code paths (D-81, D-82, D-83). Future families may add flags without a schema version bump.",
+      "propertyNames": {
+        "not": {
+          "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
+        }
+      },
+      "properties": {
+        "eip7708Logs": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "integer", "minimum": 0 },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ],
+          "description": "Block height at which EIP-7708 system-address native Transfer logs activated, or null if inactive."
+        },
+        "traceApi": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "boolean" },
+            { "type": "string", "minLength": 1 },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ],
+          "description": "Available trace method ('debug_traceBlockByNumber', 'trace_block'), null if unavailable, or TBD placeholder."
+        },
+        "eip8037Rules": {
+          "oneOf": [
+            { "type": "boolean" },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ],
+          "description": "Whether EIP-8037 state creation gas rules are active on this network (D-81, D-82)."
+        },
+        "nickProxy": {
+          "oneOf": [
+            { "type": "string", "enum": ["present", "installable", "blocked"] },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ],
+          "description": "Status of Nick's deterministic deployer 0x4e59...956C on EVM networks (D-81)."
+        }
+      },
+      "additionalProperties": true
+    },
+    "explorers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/explorer"
+      }
+    },
+    "fees": {
+      "type": "object",
+      "description": "Optional per-network fee model metadata (e.g. eip1559, l1FeeMethod populated by EVM-08).",
+      "propertyNames": {
+        "not": {
+          "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
+        }
+      },
+      "additionalProperties": true
+    },
+    "schemes": {
+      "type": "object",
+      "description": "Optional per-scheme network cost inputs (e.g. schemes['eip155/1'].sweepGas populated by EVM-08).",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+/[0-9]+$"
+      },
+      "additionalProperties": true
+    },
+    "sources": {
+      "type": "object",
+      "description": "Optional provenance notes and documentation URLs backing finality and capability readings (ARCH-03).",
+      "propertyNames": {
+        "not": {
+          "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "tbdPlaceholder": {
+      "type": "string",
+      "pattern": "^TBD-[A-Z]+-[0-9]{2}$"
+    },
+    "explorer": {
+      "type": "object",
+      "required": ["base", "tx", "address"],
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s]+$"
+        },
+        "tx": {
+          "type": "string",
+          "pattern": "^/[^{}]*\\{hash\\}[^{}]*$",
+          "description": "Path template starting with '/' containing exactly one {hash} placeholder."
+        },
+        "address": {
+          "type": "string",
+          "pattern": "^/[^{}]*\\{address\\}[^{}]*$",
+          "description": "Path template starting with '/' containing exactly one {address} placeholder."
+        }
+      }
+    }
+  }
+}

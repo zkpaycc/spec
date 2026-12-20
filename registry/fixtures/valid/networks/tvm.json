@@ -1,0 +1,20 @@
+{
+  "caip2": "tvm:-239",
+  "family": "tvm",
+  "networkRef": "0xffffff11",
+  "name": "TON Mainnet",
+  "testnet": false,
+  "finality": {
+    "kind": "masterchain",
+    "value": 1,
+    "reorgWindow": 16
+  },
+  "capabilities": {},
+  "explorers": [
+    {
+      "base": "https://tonviewer.com",
+      "tx": "/transaction/{hash}",
+      "address": "/{address}"
+    }
+  ]
+}
