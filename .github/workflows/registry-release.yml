@@ -7,14 +7,76 @@ on:
 
 permissions: read-all
 
+concurrency:
+  group: registry-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  verify-tag-and-ci:
+    name: Verify signed tag, main ancestry, and green CI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require cryptographically signed and GitHub-verified annotated tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          OBJ_TYPE="$(git cat-file -t "refs/tags/$TAG_NAME")"
+          if [ "$OBJ_TYPE" != "tag" ]; then
+            echo "ERROR: tag $TAG_NAME is not an annotated tag (type=$OBJ_TYPE); lightweight tags cannot be signed" >&2
+            exit 1
+          fi
+          TAG_SHA="$(git rev-parse "refs/tags/$TAG_NAME")"
+          VERIFIED="$(gh api "repos/$REPO/git/tags/$TAG_SHA" --jq '.verification.verified')"
+          REASON="$(gh api "repos/$REPO/git/tags/$TAG_SHA" --jq '.verification.reason')"
+          if [ "$VERIFIED" != "true" ]; then
+            echo "ERROR: tag $TAG_NAME signature is not verified by GitHub (reason=$REASON)" >&2
+            exit 1
+          fi
+          echo "OK: tag $TAG_NAME is signed and verified ($REASON)"
+
+      - name: Require tagged commit to be an ancestor of origin/main
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          if ! git merge-base --is-ancestor "$COMMIT_SHA" "refs/remotes/origin/main"; then
+            echo "ERROR: commit $COMMIT_SHA is not reachable from origin/main" >&2
+            exit 1
+          fi
+          echo "OK: commit $COMMIT_SHA is on origin/main"
+
+      - name: Require passing CI workflow on tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          SUCCESS_COUNT="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$COMMIT_SHA&status=completed" \
+            --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')"
+          if [ "${SUCCESS_COUNT:-0}" -lt 1 ]; then
+            echo "ERROR: CI workflow (ci.yml) has no passing run on commit $COMMIT_SHA" >&2
+            exit 1
+          fi
+          echo "OK: CI workflow passed on commit $COMMIT_SHA"
+
   release-snapshot:
     name: Build canonical snapshot and open ts-sdk PR
+    needs: verify-tag-and-ci
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
@@ -24,7 +86,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Build canonical JCS snapshot
         id: build
@@ -41,6 +103,13 @@ jobs:
           SHA256="$(tr -d '\n' < .release/snapshot.sha256)"
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
           echo "data_dir=$DATA_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Attest build provenance for canonical snapshot
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            .release/snapshot.json
+            .release/snapshot.sha256
 
       - name: Publish GitHub Release with snapshot.json and snapshot.sha256
         env:

@@ -22,7 +22,7 @@
     "near_sdk": "5.32.1",
     "cargo_near_host": "0.24.0",
     "cargo_near_image": "0.22.0",
-    "image": "sourcescan/cargo-near:0.22.0-rust-1.99.1@sha256:c9655eaf7436b90c87ea8b25739f91063032c5c30ba24cfeafe72c142943b5bb"
+    "image": "sourcescan/cargo-near:0.22.0-rust-1.99.1"
   },
   "fee_bps": 50,
   "fee_rounding": "ceil",

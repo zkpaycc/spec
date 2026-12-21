@@ -427,4 +427,35 @@ describe('contracts release SHA-256 verification', () => {
     );
     expect(zeroSuiTreasury.length).toBeGreaterThan(0);
   });
+
+  it('requires explicit version-tagged container images and rejects @sha256 digests, :latest, and untagged refs', () => {
+    const frozenSol = loadSchemeRecord(path.join(VALID_FIXTURES_DIR, 'solana-1-frozen.json'));
+    const frozenNear = loadSchemeRecord(path.join(VALID_FIXTURES_DIR, 'near-1-frozen.json'));
+
+    for (const badImage of [
+      'solanafoundation/solana-verifiable-build@sha256:12fd4c0a0790f0fc41ef74b0cdb6bccc167ba6137eb1adb749bac649481c86bd',
+      'solanafoundation/solana-verifiable-build:4.3.0@sha256:12fd4c0a0790f0fc41ef74b0cdb6bccc167ba6137eb1adb749bac649481c86bd',
+      'solanafoundation/solana-verifiable-build:latest',
+      'solanafoundation/solana-verifiable-build',
+      'sha256:12fd4c0a0790f0fc41ef74b0cdb6bccc167ba6137eb1adb749bac649481c86bd',
+    ]) {
+      const solFailures = validateSchemeRecord(
+        {
+          ...frozenSol,
+          build: { ...frozenSol.build, verify_image: badImage },
+        },
+        { file: 'solana-bad-image.json', validate },
+      );
+      expect(solFailures.length, `expected solana verify_image "${badImage}" to fail`).toBeGreaterThan(0);
+
+      const nearFailures = validateSchemeRecord(
+        {
+          ...frozenNear,
+          build: { ...frozenNear.build, image: badImage },
+        },
+        { file: 'near-bad-image.json', validate },
+      );
+      expect(nearFailures.length, `expected near image "${badImage}" to fail`).toBeGreaterThan(0);
+    }
+  });
 });

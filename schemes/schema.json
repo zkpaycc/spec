@@ -428,12 +428,12 @@
           "treasury": { "$ref": "#/$defs/nullableNonEmptyString" },
           "build": {
             "type": "object",
-            "required": ["agave", "pinocchio", "verify_image_digest"],
+            "required": ["agave", "pinocchio", "verify_image"],
             "additionalProperties": false,
             "properties": {
               "agave": { "type": "string", "minLength": 1 },
               "pinocchio": { "type": "string", "minLength": 1 },
-              "verify_image_digest": { "$ref": "#/$defs/nullableDigestRef" }
+              "verify_image": { "$ref": "#/$defs/nullableVersionedImageRef" }
             }
           }
         },
@@ -457,7 +457,7 @@
                 "build": {
                   "type": "object",
                   "properties": {
-                    "verify_image_digest": { "$ref": "#/$defs/digestRef" }
+                    "verify_image": { "$ref": "#/$defs/versionedImageRef" }
                   }
                 }
               }
@@ -668,7 +668,7 @@
               "near_sdk": { "type": "string", "minLength": 1 },
               "cargo_near_host": { "type": "string", "minLength": 1 },
               "cargo_near_image": { "type": "string", "minLength": 1 },
-              "image": { "$ref": "#/$defs/pinnedImageRef" }
+              "image": { "$ref": "#/$defs/versionedImageRef" }
             }
           }
         },
@@ -788,19 +788,24 @@
         { "$ref": "#/$defs/hexCommit" }
       ]
     },
-    "digestRef": {
+    "versionedImageRef": {
       "type": "string",
-      "pattern": "^(.+@)?sha256:[0-9a-f]{64}$"
-    },
-    "nullableDigestRef": {
-      "oneOf": [
-        { "type": "null" },
-        { "$ref": "#/$defs/digestRef" }
+      "allOf": [
+        {
+          "pattern": "^[a-z0-9][a-z0-9._-]*(?::[0-9]+)?(?:/[a-z0-9][a-z0-9._-]*)*:[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$"
+        },
+        {
+          "not": {
+            "pattern": "(^sha256:|:latest$|@)"
+          }
+        }
       ]
     },
-    "pinnedImageRef": {
-      "type": "string",
-      "pattern": "^.+@sha256:[0-9a-f]{64}$"
+    "nullableVersionedImageRef": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/versionedImageRef" }
+      ]
     },
     "kebabSlug": {
       "type": "string",

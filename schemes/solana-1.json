@@ -11,7 +11,7 @@
   "build": {
     "agave": "4.3.0",
     "pinocchio": "0.12.0",
-    "verify_image_digest": null
+    "verify_image": null
   },
   "program_hash": null,
   "fee_bps": 50,

@@ -18,7 +18,7 @@
   "build": {
     "agave": "4.3.0",
     "pinocchio": "0.12.0",
-    "verify_image_digest": "ellipsislabs/solana:4.3.0@sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    "verify_image": "solanafoundation/solana-verifiable-build:4.3.0"
   },
   "program_hash": "2222222222222222222222222222222222222222222222222222222222222222",
   "fee_bps": 50,
