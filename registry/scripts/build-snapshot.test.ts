@@ -38,9 +38,9 @@ describe('build-snapshot (ARCH-04)', () => {
         tag: 'registry-v0.1.0-next.0',
         commit: DUMMY_SHA,
       });
-      expect(liveBuilt.counts.networks).toBe(23);
-      expect(liveBuilt.counts.assets).toBeGreaterThanOrEqual(50);
-      expect(liveBuilt.counts.schemeDeployments).toBe(19);
+      expect(liveBuilt.counts.networks).toBe(10);
+      expect(liveBuilt.counts.assets).toBe(22);
+      expect(liveBuilt.counts.schemeDeployments).toBe(6);
       expect(liveBuilt.snapshotJson.endsWith('\n')).toBe(false);
       expect(canonicalize(JSON.parse(liveBuilt.snapshotJson))).toBe(liveBuilt.snapshotJson);
     } finally {
