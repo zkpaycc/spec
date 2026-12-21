@@ -126,9 +126,9 @@ For all six families with fixed encodings (`eip155`, `tron`, `solana`, `tvm`, `s
 | --- | --- | --- | --- | --- |
 | `eip155` | Minimal BE uint, 1..32 bytes (chain ID) | 20 B factory address | 20 B address, not all zero | 20 B ERC-20 contract address, not all zero |
 | `tron` | Minimal BE uint, 1..32 bytes (chain ID) | 20 B factory address (VM form, no `0x41`) | 20 B address (VM form), not all zero | 20 B TRC-20 address (not all zero), OR `0x10` + minimal BE uint (1..8 bytes, TRC-10 ID) |
-| `solana` | 32 B genesis hash | 32 B program ID | 32 B owner pubkey | 1 B token program (`0x00` or `0x01`) + 32 B mint |
-| `tvm` | 4 B signed int32 BE global ID | 32 B forwarder code cell hash | 32 B basechain (workchain 0) account ID; no bound memo | 32 B basechain jetton master account ID |
-| `sui` | 4 B chain identifier (first 4 bytes of genesis checkpoint digest) | 32 B Registry object ID | 32 B address | Canonical UTF-8 Move coin type (not native SUI) |
+| `solana` | 32 B genesis hash | 32 B program ID | 32 B owner pubkey, not all zero | 1 B token program (`0x00` or `0x01`) + 32 B mint, mint not all zero |
+| `tvm` | 4 B signed int32 BE global ID | 32 B forwarder code cell hash | 32 B basechain (workchain 0) account ID, not all zero; no bound memo | 32 B basechain jetton master account ID, not all zero |
+| `sui` | 4 B chain identifier (first 4 bytes of genesis checkpoint digest) | 32 B Registry object ID | 32 B address, not all zero | Canonical UTF-8 Move coin type (not native SUI) |
 | `near` | 1..32 B ASCII `[a-z0-9-]` network name | 32 B global contract code hash (SHA-256 of wasm) | 2..64 B UTF-8 NEAR account ID | 2..64 B UTF-8 NEP-141 account ID |
 
 ### 2.1 Known network refs
@@ -168,18 +168,18 @@ For all six families with fixed encodings (`eip155`, `tron`, `solana`, `tvm`, `s
 - **`solana`**:
   - `network ref` MUST be the full 32-byte genesis hash (`F-solana-1`). Other SVM chains sharing the Solana runtime and PDA derivation use family `0x03` with their own 32-byte genesis hash.
   - `anchor` MUST be the 32-byte program ID (`F-solana-2`).
-  - `destination` MUST be the 32-byte owner wallet public key, never a token account or ATA (`F-solana-3`).
-  - `asset` (when present) MUST be exactly 33 bytes: byte 0 MUST be `0x00` (SPL Token, `TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`) or `0x01` (Token-2022, `TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`), followed by the 32-byte mint address. Any other byte 0 or length MUST be rejected (`F-solana-4`).
+  - `destination` MUST be the 32-byte owner wallet public key (never a token account or ATA) and MUST NOT be all `0x00` bytes (`11111111111111111111111111111111`, System Program) (`F-solana-3`).
+  - `asset` (when present) MUST be exactly 33 bytes: byte 0 MUST be `0x00` (SPL Token, `TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`) or `0x01` (Token-2022, `TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`), followed by the 32-byte mint address which MUST NOT be all `0x00` bytes. Any other byte 0, all-zero mint, or length MUST be rejected (`F-solana-4`).
 - **`tvm`**:
   - `network ref` MUST be a 4-byte big-endian signed `int32` (`F-tvm-1`).
   - `anchor` MUST be the 32-byte forwarder code cell hash (`F-tvm-2`).
-  - `destination` MUST be exactly 32 bytes representing the basechain (workchain `0`) account ID, with no bound memo (`F-tvm-3`).
-  - `asset` (when present) MUST be the 32-byte basechain jetton master account ID (`F-tvm-4`).
+  - `destination` MUST be exactly 32 bytes representing the basechain (workchain `0`) account ID, MUST NOT be all `0x00` bytes, and carries no bound memo (`F-tvm-3`).
+  - `asset` (when present) MUST be the 32-byte basechain jetton master account ID and MUST NOT be all `0x00` bytes (`F-tvm-4`).
 - **`sui`**:
   - `network ref` MUST be the 4-byte chain identifier (`F-sui-1`).
   - `anchor` MUST be the 32-byte Registry object ID (`F-sui-2`).
-  - `destination` MUST be the 32-byte Sui address (`F-sui-3`).
-  - `asset` (when present) MUST be a valid UTF-8 Move struct tag in the exact canonical form produced by `normalizeStructTag` from `@mysten/sui` `3.2.0`: every package/object address (including inside generic type arguments) MUST be `0x` followed by exactly 64 lowercase hexadecimal digits; generic type arguments MUST be separated by `,` with no surrounding whitespace; module and struct identifiers MUST preserve their exact case; primitive type arguments such as `vector<u8>` MUST appear in canonical lowercase Move syntax; and the native SUI coin type `0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI` MUST NOT appear in the asset term (native SUI is represented by omitting term `0x01`) (`F-sui-4`).
+  - `destination` MUST be the 32-byte Sui address and MUST NOT be all `0x00` bytes (`@0x0`) (`F-sui-3`).
+  - `asset` (when present) MUST be a valid UTF-8 Move struct tag in the exact canonical form produced by `normalizeStructTag` from `@mysten/sui` `3.2.0`: every package/object address (including inside generic type arguments) MUST be `0x` followed by exactly 64 lowercase hexadecimal digits; generic type arguments MUST be separated by `,` with no surrounding whitespace; module and struct identifiers MUST preserve their exact case; primitive type arguments such as `vector<u8>` MUST appear in canonical lowercase Move syntax; and the native SUI coin type `0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI` MUST NOT appear in the asset term (native SUI is represented by omitting term `0x01`) (`F-sui-4`). For `sui/1` payment IDs, callers pass the bare Move coin type `T` (e.g. `0xdba3...::usdc::USDC`), not the `0x2::coin::Coin<T>` wrapper.
   - Reference `F-sui-4` normalization examples verified against `@mysten/sui` `3.2.0`:
     1. Input: `0xabc::pool::LP<0x2::sui::SUI, 0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC>`
        Canonical: `0x0000000000000000000000000000000000000000000000000000000000000abc::pool::LP<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI,0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC>`
@@ -260,15 +260,15 @@ These rules apply when the decoder knows the family (`F-*-1`) or the family and 
 | `F-tron-4` | `asset` | Either exactly 20 bytes not all `0x00` (TRC-20), or `0x10` followed by a minimal non-zero BE uint of 1 to 8 bytes (TRC-10). | `ID_TERM_VALUE` |
 | `F-solana-1` | `network ref` | Exactly 32 bytes. | `ID_NETWORK` |
 | `F-solana-2` | `anchor` | Exactly 32 bytes. | `ID_ANCHOR` |
-| `F-solana-3` | `destination` | Exactly 32 bytes. | `ID_DESTINATION` |
-| `F-solana-4` | `asset` | Exactly 33 bytes; byte 0 MUST be `0x00` or `0x01`. | `ID_TERM_VALUE` |
+| `F-solana-3` | `destination` | Exactly 32 bytes; MUST NOT be all `0x00`. | `ID_DESTINATION` |
+| `F-solana-4` | `asset` | Exactly 33 bytes; byte 0 MUST be `0x00` or `0x01`, and bytes 1..32 (mint) MUST NOT be all `0x00`. | `ID_TERM_VALUE` |
 | `F-tvm-1` | `network ref` | Exactly 4 bytes (signed int32 BE). | `ID_NETWORK` |
 | `F-tvm-2` | `anchor` | Exactly 32 bytes. | `ID_ANCHOR` |
-| `F-tvm-3` | `destination` | Exactly 32 bytes (workchain 0 account ID; no bound memo). | `ID_DESTINATION` |
-| `F-tvm-4` | `asset` | Exactly 32 bytes. | `ID_TERM_VALUE` |
+| `F-tvm-3` | `destination` | Exactly 32 bytes (workchain 0 account ID; no bound memo); MUST NOT be all `0x00`. | `ID_DESTINATION` |
+| `F-tvm-4` | `asset` | Exactly 32 bytes; MUST NOT be all `0x00`. | `ID_TERM_VALUE` |
 | `F-sui-1` | `network ref` | Exactly 4 bytes. | `ID_NETWORK` |
 | `F-sui-2` | `anchor` | Exactly 32 bytes. | `ID_ANCHOR` |
-| `F-sui-3` | `destination` | Exactly 32 bytes. | `ID_DESTINATION` |
+| `F-sui-3` | `destination` | Exactly 32 bytes; MUST NOT be all `0x00`. | `ID_DESTINATION` |
 | `F-sui-4` | `asset` | Valid UTF-8 canonical Move coin type matching `@mysten/sui` `3.2.0` `normalizeStructTag` (all addresses `0x` + 64 lowercase hex, generic params joined by `,` with no spaces, identifier case preserved); MUST NOT be native SUI (`0x000...0002::sui::SUI`). | `ID_TERM_VALUE` |
 | `F-near-1` | `network ref` | 1 to 32 ASCII bytes matching `[a-z0-9-]+`. | `ID_NETWORK` |
 | `F-near-2` | `anchor` | Exactly 32 bytes. | `ID_ANCHOR` |
@@ -323,8 +323,8 @@ The text encoding of a payment ID payload MUST be bech32m [BIP-350] (checksum co
 | --- | --- | --- | --- |
 | 1 | `T1` | Input length MUST be between `52` and `832` characters inclusive, checked before any decoding work. | `ID_TEXT_LENGTH` |
 | 2 | `T2` | Input MUST be either all lowercase or all uppercase (no mixed ASCII letter case). | `ID_TEXT_CASE` |
-| 3 | `T3` | After lowercasing, split at the last `1`; the HRP before the separator MUST be exactly `zkpay`. | `ID_TEXT_HRP` |
-| 4 | `T4` | Every character after the separator MUST belong to the bech32 alphabet `qpzry9x8gf2tvdw0s3jn54khce6mua7l`. | `ID_TEXT_CHARSET` |
+| 3 | `T3` | After ASCII-only lowercasing (`A`..`Z` to `a`..`z`, never Unicode case folding), split at the last `1`; the HRP before the separator MUST be exactly ASCII `zkpay`. | `ID_TEXT_HRP` |
+| 4 | `T4` | Every character after the separator MUST belong to the ASCII bech32 alphabet `qpzry9x8gf2tvdw0s3jn54khce6mua7l` (non-ASCII look-alikes such as `U+212A` Kelvin sign MUST be rejected). | `ID_TEXT_CHARSET` |
 | 5 | `T5` | The 6-character checksum MUST verify under the bech32m constant (`0x2bc830a3`), unless `T6` matches. | `ID_TEXT_CHECKSUM` |
 | 6 | `T6` | If `T5` fails and the checksum verifies under the original bech32 constant (`1`), the decoder MUST report `T6` instead of `T5`. | `ID_TEXT_BECH32` |
 | 7 | `T7` | Convert the 5-bit data groups (excluding the 6 checksum symbols) to 8-bit bytes: leftover padding bits MUST be fewer than 5 bits and MUST all be `0`. | `ID_TEXT_PADDING` |
@@ -405,7 +405,7 @@ Reference outputs:
 ### A.4 Nonce generation (Informative)
 
 - Random (default): 16 cryptographically secure random bytes (`crypto.getRandomValues`).
-- Order-bound (deterministic, private): `HMAC-SHA256(key = merchant_secret, message = utf8(order_id))[0..16]`, where `merchant_secret` is at least 32 random bytes, used for nothing else, and never transmitted to zkpay.
+- Order-bound (deterministic, private): `HMAC-SHA256(key = merchant_secret, message = utf8(order_id))[0..16]`, where `merchant_secret` is at least 32 random bytes, used for nothing else, and never transmitted to zkpay. Note: reusing the same `(merchant_secret, order_id)` across multiple networks or retries emits the same 16-byte plaintext `nonce`; merchants who want cross-chain or per-attempt unlinkability can include a domain suffix in `order_id` (e.g. `order-1001:eip155:8453`).
 
 Reference vector: for `secret = 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f` and `order_id = "order-1001"`, the nonce is `83e4cc913a2c0be29d6fe1ef28509887`.
 

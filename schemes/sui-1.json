@@ -3,7 +3,7 @@
   "family_code": 5,
   "scheme_byte": 1,
   "status": "draft",
-  "derivation": "derived_object::derive_address(registry, destination || digest)",
+  "derivation": "derived_object::derive_address(registry, bcs(vector<u8>(destination || digest)))",
   "anchor": {
     "kind": "per_network"
   },

@@ -21,7 +21,7 @@
       "name": "deposit.runtime",
       "sha256": "d7b33072492b1211dd3c9bf4e3d7a67a59883f78517a376435c66160893237f0",
       "native_hash": "keccak256:0x0091c0a700a6fe8edf53b19d02811e64b63ddc7bafbd34e577392de733bd1bc8",
-      "bytes": 51
+      "bytes": 102
     }
   ],
   "build": {

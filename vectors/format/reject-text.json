@@ -34,8 +34,24 @@
       }
     },
     {
+      "name": "t3-kelvin-sign-hrp",
+      "id": "zKpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusquua06c",
+      "expect": {
+        "code": "ID_TEXT_HRP",
+        "rule": "T3"
+      }
+    },
+    {
       "name": "t4-invalid-charset-b",
       "id": "zkpay1qgqsbq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusquua06c",
+      "expect": {
+        "code": "ID_TEXT_CHARSET",
+        "rule": "T4"
+      }
+    },
+    {
+      "name": "t4-kelvin-sign-data",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09Klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusquua06c",
       "expect": {
         "code": "ID_TEXT_CHARSET",
         "rule": "T4"

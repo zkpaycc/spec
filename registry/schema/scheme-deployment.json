@@ -37,6 +37,11 @@
       "type": "string",
       "minLength": 1
     },
+    "packageId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional published package ID when distinct from anchor (e.g. sui/1 where anchor is the shared Registry object ID and packageId is the immutable Move package ID)."
+    },
     "deployTx": {
       "type": "string",
       "minLength": 1
@@ -66,6 +71,9 @@
         "type": "object",
         "properties": {
           "anchor": {
+            "not": { "$ref": "#/$defs/tbdPlaceholder" }
+          },
+          "packageId": {
             "not": { "$ref": "#/$defs/tbdPlaceholder" }
           },
           "deployTx": {

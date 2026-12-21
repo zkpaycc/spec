@@ -392,4 +392,39 @@ describe('contracts release SHA-256 verification', () => {
     expect(parsed.entries.get('deposit.runtime')).toBe(validHash);
     expect(parsed.errors).toHaveLength(1);
   });
+
+  it('rejects all-zero treasury and anchor values on frozen schemes', () => {
+    const frozenEvm = loadSchemeRecord(path.join(VALID_FIXTURES_DIR, 'eip155-1-frozen.json'));
+    const zeroEvmTreasury = validateSchemeRecord(
+      { ...frozenEvm, treasury: '0x0000000000000000000000000000000000000000' },
+      { file: 'eip155-zero-treasury.json', validate },
+    );
+    expect(zeroEvmTreasury.length).toBeGreaterThan(0);
+
+    const zeroEvmAnchor = validateSchemeRecord(
+      {
+        ...frozenEvm,
+        anchor: {
+          ...frozenEvm.anchor,
+          value: '0x0000000000000000000000000000000000000000',
+        },
+      },
+      { file: 'eip155-zero-anchor.json', validate },
+    );
+    expect(zeroEvmAnchor.length).toBeGreaterThan(0);
+
+    const frozenSol = loadSchemeRecord(path.join(VALID_FIXTURES_DIR, 'solana-1-frozen.json'));
+    const zeroSolTreasury = validateSchemeRecord(
+      { ...frozenSol, treasury: '11111111111111111111111111111111' },
+      { file: 'solana-zero-treasury.json', validate },
+    );
+    expect(zeroSolTreasury.length).toBeGreaterThan(0);
+
+    const frozenSui = loadSchemeRecord(path.join(VALID_FIXTURES_DIR, 'sui-1-frozen.json'));
+    const zeroSuiTreasury = validateSchemeRecord(
+      { ...frozenSui, treasury: `0x${'0'.repeat(64)}` },
+      { file: 'sui-zero-treasury.json', validate },
+    );
+    expect(zeroSuiTreasury.length).toBeGreaterThan(0);
+  });
 });

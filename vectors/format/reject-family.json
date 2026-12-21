@@ -110,9 +110,27 @@
       }
     },
     {
+      "name": "f-solana-3-zero-destination",
+      "payloadHex": "0203012045296998a6f8e2a784db5d9f95e18fc23f70441a1039446801089879b08c7ef020a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a32000000000000000000000000000000000000000000000000000000000000000009f3a6c1e5b7d2048aa61c3f09e4d7b12012100c6fa7af3bedbad3a3d65f36aabc97431b1bbe4c2d2f6e0e47ca60203452f5d61020405f5e10003046955b900",
+      "id": "zkpay1qgpszgz9995e3fhcu2ncfk6an727rr7z8acygxss89zxsqggnpumprr77qs28gar5w368gar5w368gar5w368gar5w368gar5w368gar5w368geqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqf7wnvredh6gzg4fsu8uy7f4a3yqfpqrr057hnhmd66w3avhek427fwscmrwlyctf0dc8y0jnqyq699awkzqsyqh67zqqrq354twgqyc0vxy",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-solana-3"
+      }
+    },
+    {
       "name": "f-solana-4-token-program-0x02",
       "payloadHex": "0203012045296998a6f8e2a784db5d9f95e18fc23f70441a1039446801089879b08c7ef020a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a32033333333333333333333333333333333333333333333333333333333333333339f3a6c1e5b7d2048aa61c3f09e4d7b12012102c6fa7af3bedbad3a3d65f36aabc97431b1bbe4c2d2f6e0e47ca60203452f5d61",
       "id": "zkpay1qgpszgz9995e3fhcu2ncfk6an727rr7z8acygxss89zxsqggnpumprr77qs28gar5w368gar5w368gar5w368gar5w368gar5w368gar5w368geqxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvee7wnvredh6gzg4fsu8uy7f4a3yqfpqtr057hnhmd66w3avhek427fwscmrwlyctf0dc8y0jnqyq699awkzt73hpd",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-solana-4"
+      }
+    },
+    {
+      "name": "f-solana-4-zero-mint",
+      "payloadHex": "0203012045296998a6f8e2a784db5d9f95e18fc23f70441a1039446801089879b08c7ef020a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a32033333333333333333333333333333333333333333333333333333333333333339f3a6c1e5b7d2048aa61c3f09e4d7b120121000000000000000000000000000000000000000000000000000000000000000000",
+      "id": "zkpay1qgpszgz9995e3fhcu2ncfk6an727rr7z8acygxss89zxsqggnpumprr77qs28gar5w368gar5w368gar5w368gar5w368gar5w368gar5w368geqxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvenxvee7wnvredh6gzg4fsu8uy7f4a3yqfpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq60wmdh",
       "expect": {
         "code": "ID_TERM_VALUE",
         "rule": "F-solana-4"
@@ -146,9 +164,27 @@
       }
     },
     {
+      "name": "f-tvm-3-zero-destination",
+      "payloadHex": "02040104ffffff1120a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a42000000000000000000000000000000000000000000000000000000000000000009f3a6c1e5b7d2048aa61c3f09e4d7b120120b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe020405f5e10003046955b900",
+      "id": "zkpay1qgzqzp8llll3zg9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5ssqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqyl8fkpukmaypy25cwr7z0y67cjqystzyafjj6syjskwx0kjyun9r4ht9vkcw9ztavs9zc5dlkdcd3pmlszqszltcgqqvzxj4deqqcu72hj",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-tvm-3"
+      }
+    },
+    {
       "name": "f-tvm-4-asset-31-bytes",
       "payloadHex": "02040104ffffff1120a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a42044444444444444444444444444444444444444444444444444444444444444449f3a6c1e5b7d2048aa61c3f09e4d7b12011fb1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
       "id": "zkpay1qgzqzp8llll3zg9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5ssyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3yl8fkpukmaypy25cwr7z0y67cjqy0mrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmzufwvt8",
+      "expect": {
+        "code": "ID_TERM_VALUE",
+        "rule": "F-tvm-4"
+      }
+    },
+    {
+      "name": "f-tvm-4-zero-asset",
+      "payloadHex": "02040104ffffff1120a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a42044444444444444444444444444444444444444444444444444444444444444449f3a6c1e5b7d2048aa61c3f09e4d7b1201200000000000000000000000000000000000000000000000000000000000000000",
+      "id": "zkpay1qgzqzp8llll3zg9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5jj2ff9y5ssyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3yl8fkpukmaypy25cwr7z0y67cjqysqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq6qw0zy",
       "expect": {
         "code": "ID_TERM_VALUE",
         "rule": "F-tvm-4"
@@ -176,6 +212,15 @@
       "name": "f-sui-3-destination-31-bytes",
       "payloadHex": "0205010435834a8a20a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a51f555555555555555555555555555555555555555555555555555555555555559f3a6c1e5b7d2048aa61c3f09e4d7b12014e3078646261333436373265333063623036356231663933653361623535333138373638666436666566363663313539343263396637636238343665326639303065373a3a757364633a3a55534443020405f5e10003046955b900",
       "id": "zkpay1qgzszpp4sd9g5g995kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95504242424242424242424242424242424242424242424242424t8e6ds09klfqfz4xrslsnexhkyspfcc8serzvyengd3hxfjnxvrrvgcrvdtzx9nrjvm9xdskydf4xvcnsdek8pnxgdnxv4nrvdnrxy6njdpjvvukvdmrvgurgdn9xfnrjvpsv5mn5wn4wdjxxw3624f5gsczqszltcgqqvzxj4deqqcntawp",
+      "expect": {
+        "code": "ID_DESTINATION",
+        "rule": "F-sui-3"
+      }
+    },
+    {
+      "name": "f-sui-3-zero-destination",
+      "payloadHex": "0205010435834a8a20a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a52000000000000000000000000000000000000000000000000000000000000000009f3a6c1e5b7d2048aa61c3f09e4d7b12014e3078646261333436373265333063623036356231663933653361623535333138373638666436666566363663313539343263396637636238343665326639303065373a3a757364633a3a55534443020405f5e10003046955b900",
+      "id": "zkpay1qgzszpp4sd9g5g995kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd95kj6tfd955sqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqyl8fkpukmaypy25cwr7z0y67cjq98rq7ryvfsnxdpkxuex2vesvd3rqd34vgckvwfnv5ekzc34x5enzwphxcuxvepkvejkvd3kvvcn2wf5xf3nje3hvd3rsdpkv5exvwfsxpjnww36w4ekgce68f24x3zrqgzqta0pqqpsg624hyqq7h0yqz",
       "expect": {
         "code": "ID_DESTINATION",
         "rule": "F-sui-3"

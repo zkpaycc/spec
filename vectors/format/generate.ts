@@ -538,6 +538,12 @@ function generateAll(): Record<string, unknown> {
       'F-solana-3',
     ),
     buildRejectFromFields(
+      'f-solana-3-zero-destination',
+      { ...sol, destination: '00'.repeat(32) },
+      'ID_DESTINATION',
+      'F-solana-3',
+    ),
+    buildRejectFromFields(
       'f-solana-4-token-program-0x02',
       {
         ...sol,
@@ -545,6 +551,20 @@ function generateAll(): Record<string, unknown> {
           {
             tag: 0x01,
             value: '02c6fa7af3bedbad3a3d65f36aabc97431b1bbe4c2d2f6e0e47ca60203452f5d61',
+          },
+        ],
+      },
+      'ID_TERM_VALUE',
+      'F-solana-4',
+    ),
+    buildRejectFromFields(
+      'f-solana-4-zero-mint',
+      {
+        ...sol,
+        terms: [
+          {
+            tag: 0x01,
+            value: `00${'00'.repeat(32)}`,
           },
         ],
       },
@@ -571,8 +591,20 @@ function generateAll(): Record<string, unknown> {
       'F-tvm-3',
     ),
     buildRejectFromFields(
+      'f-tvm-3-zero-destination',
+      { ...tvm, destination: '00'.repeat(32) },
+      'ID_DESTINATION',
+      'F-tvm-3',
+    ),
+    buildRejectFromFields(
       'f-tvm-4-asset-31-bytes',
       { ...tvm, terms: [{ tag: 0x01, value: 'b1'.repeat(31) }] },
+      'ID_TERM_VALUE',
+      'F-tvm-4',
+    ),
+    buildRejectFromFields(
+      'f-tvm-4-zero-asset',
+      { ...tvm, terms: [{ tag: 0x01, value: '00'.repeat(32) }] },
       'ID_TERM_VALUE',
       'F-tvm-4',
     ),
@@ -592,6 +624,12 @@ function generateAll(): Record<string, unknown> {
     buildRejectFromFields(
       'f-sui-3-destination-31-bytes',
       { ...sui, destination: '55'.repeat(31) },
+      'ID_DESTINATION',
+      'F-sui-3',
+    ),
+    buildRejectFromFields(
+      'f-sui-3-zero-destination',
+      { ...sui, destination: '00'.repeat(32) },
       'ID_DESTINATION',
       'F-sui-3',
     ),
@@ -702,8 +740,22 @@ function generateAll(): Record<string, unknown> {
       expect: { code: 'ID_TEXT_HRP', rule: 'T3' },
     },
     {
+      name: 't3-kelvin-sign-hrp',
+      id: `z\u212Apay1${eipSampleId.slice(6)}`,
+      expect: { code: 'ID_TEXT_HRP', rule: 'T3' },
+    },
+    {
       name: 't4-invalid-charset-b',
       id: `${eipSampleId.slice(0, 10)}b${eipSampleId.slice(11)}`,
+      expect: { code: 'ID_TEXT_CHARSET', rule: 'T4' },
+    },
+    {
+      name: 't4-kelvin-sign-data',
+      id: (() => {
+        const idx = eipSampleId.indexOf('k', 6);
+        if (idx < 6) throw new Error('Expected lowercase k in eip155 sample data part');
+        return `${eipSampleId.slice(0, idx)}\u212A${eipSampleId.slice(idx + 1)}`;
+      })(),
       expect: { code: 'ID_TEXT_CHARSET', rule: 'T4' },
     },
     {
