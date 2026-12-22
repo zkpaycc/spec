@@ -123,7 +123,9 @@ jobs:
           fi
 
       - name: Run tests
-        run: pnpm test
+        run: |
+          pnpm deposit:validate
+          pnpm test
 
   registry:
     name: Registry

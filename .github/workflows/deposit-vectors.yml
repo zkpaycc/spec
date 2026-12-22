@@ -1,0 +1,92 @@
+name: Deposit Vectors
+
+on:
+  pull_request:
+    paths:
+      - 'vectors/deposit/**'
+      - 'tools/gen-deposit-vectors.ts'
+      - 'tools/validate-deposit-vectors.ts'
+      - 'tools/verify-deposit-proofs.ts'
+      - 'tools/deposit-drivers/**'
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'verify-proofs (read-only) or generate (spends testnet gas)'
+        required: true
+        default: 'verify-proofs'
+        type: choice
+        options:
+          - verify-proofs
+          - generate
+      scheme:
+        description: 'Scheme to regenerate when mode=generate (e.g. eip155/1, solana/1, sui/1)'
+        required: false
+        default: 'eip155/1'
+        type: string
+      network:
+        description: 'CAIP-2 network to regenerate when mode=generate (e.g. eip155:11155111)'
+        required: false
+        default: 'eip155:11155111'
+        type: string
+
+permissions: read-all
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-proofs:
+    name: Verify live deposit proofs and chainRead snapshots
+    if: github.event_name != 'workflow_dispatch' || inputs.mode == 'verify-proofs'
+    runs-on: ubuntu-latest
+    environment: deposit-vectors
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate schema and reference derivations
+        run: pnpm deposit:validate
+
+      - name: Verify provedBy transactions and chainRead values on live testnets
+        env:
+          DEPOSIT_VECTORS_RPC_URLS: ${{ secrets.DEPOSIT_VECTORS_RPC_URLS }}
+        run: pnpm deposit:verify-proofs
+
+  generate:
+    name: Generate testnet deposit vectors (manual dispatch only)
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generate'
+    runs-on: ubuntu-latest
+    environment: deposit-vectors
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run deposit vector generator
+        env:
+          DEPOSIT_VECTORS_RPC_URLS: ${{ secrets.DEPOSIT_VECTORS_RPC_URLS }}
+          DEPOSIT_VECTORS_EVM_KEY: ${{ secrets.DEPOSIT_VECTORS_EVM_KEY }}
+          DEPOSIT_VECTORS_SOLANA_KEY: ${{ secrets.DEPOSIT_VECTORS_SOLANA_KEY }}
+          DEPOSIT_VECTORS_SUI_KEY: ${{ secrets.DEPOSIT_VECTORS_SUI_KEY }}
+          DEPOSIT_VECTORS_SUI_COIN_TYPE: ${{ secrets.DEPOSIT_VECTORS_SUI_COIN_TYPE }}
+        run: pnpm gen:deposit -- --scheme "${{ inputs.scheme }}" --network "${{ inputs.network }}"
