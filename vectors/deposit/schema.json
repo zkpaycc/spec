@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.zkpay.cc/vectors/deposit/schema.json",
+  "title": "zkpay Deposit Golden Vector File",
+  "description": "Pins anchor check outcomes, derived deposit addresses, replayable chainRead fixtures, and live on-chain payment+sweep proofs per scheme and network (TEST-03, fileVersion 1).",
+  "type": "object",
+  "required": ["fileVersion", "scheme", "network", "anchor", "generatedFrom", "cases"],
+  "additionalProperties": false,
+  "properties": {
+    "fileVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "scheme": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+/[0-9]+$"
+    },
+    "network": {
+      "type": "string",
+      "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,64}$"
+    },
+    "anchor": {
+      "type": "string",
+      "pattern": "^0x([0-9a-f]{40}|[0-9a-f]{64})$",
+      "description": "0x-prefixed lowercase hex of the anchor bytes carried in the payment ID (20 bytes for eip155/tron, 32 bytes for solana/sui/tvm/near)."
+    },
+    "generatedFrom": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}\\+[^\\s]+$",
+      "description": "<40-hex spec commit>+<contracts release tag or commit>"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/vectorCase"
+      }
+    }
+  },
+  "$defs": {
+    "hexBytes": {
+      "type": "string",
+      "pattern": "^0x([0-9a-f]{2})+$"
+    },
+    "bytes32Hex": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "anchorCheck": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["verified", "unsupported"]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "unknown-scheme",
+            "anchor-mismatch",
+            "network-mismatch",
+            "not-deployed",
+            "code-mismatch",
+            "upgradeable",
+            "not-immutable"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": { "status": { "const": "verified" } },
+            "required": ["status"]
+          },
+          "then": {
+            "type": "object",
+            "properties": { "reason": false }
+          },
+          "else": {
+            "type": "object",
+            "properties": { "reason": { "type": "string" } },
+            "required": ["reason"]
+          }
+        }
+      ]
+    },
+    "proofEntry": {
+      "type": "object",
+      "required": ["kind", "tx"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["payment", "sweep"]
+        },
+        "tx": {
+          "type": "string",
+          "minLength": 16
+        }
+      }
+    },
+    "vectorCase": {
+      "type": "object",
+      "required": ["name", "id", "network", "digest", "destination", "anchorCheck", "deposit"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^zkpay1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+$"
+        },
+        "network": {
+          "type": "string",
+          "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,64}$"
+        },
+        "digest": {
+          "$ref": "#/$defs/bytes32Hex"
+        },
+        "destination": {
+          "$ref": "#/$defs/hexBytes"
+        },
+        "anchorCheck": {
+          "$ref": "#/$defs/anchorCheck"
+        },
+        "chainRead": {
+          "type": "object"
+        },
+        "deposit": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 }
+          ]
+        },
+        "extras": {
+          "type": "object"
+        },
+        "provedBy": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/proofEntry"
+          },
+          "contains": {
+            "type": "object",
+            "properties": { "kind": { "const": "sweep" } },
+            "required": ["kind"]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "anchorCheck": {
+                "type": "object",
+                "properties": { "status": { "const": "verified" } },
+                "required": ["status"]
+              }
+            },
+            "required": ["anchorCheck"]
+          },
+          "then": {
+            "type": "object",
+            "required": ["extras", "provedBy"],
+            "properties": {
+              "deposit": { "type": "string", "minLength": 1 },
+              "extras": { "type": "object" },
+              "provedBy": { "type": "array" }
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "deposit": { "type": "null" },
+              "provedBy": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}
