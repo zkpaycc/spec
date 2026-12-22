@@ -7,6 +7,11 @@
   "decimals": 6,
   "symbol": "USDC",
   "name": "USD Coin",
-  "sweepThreshold": "TBD-SOL-06",
-  "costInputs": "TBD-SOL-06"
+  "sweepThreshold": "1000000",
+  "costInputs": {
+    "computeUnitsCreateAta": 31063,
+    "computeUnitsExistingAta": 21982,
+    "baseFeeLamports": 5000,
+    "ataSizeBytes": 165
+  }
 }

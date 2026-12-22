@@ -7,16 +7,28 @@
   "anchor": {
     "kind": "per_network"
   },
-  "artifacts": [],
+  "artifacts": [
+    {
+      "name": "Cargo.lock",
+      "sha256": "9cb74fe59fbafbb4be0981e65f2f0af533791940670d76d6c5a34b8af23a709a",
+      "bytes": 22212
+    },
+    {
+      "name": "zkpay.so",
+      "sha256": "a176c0c5376c04e7e24edce78d7c31b457cbc95cd98a3cc5a9c3987099ac5e7e",
+      "native_hash": "program_hash:f52e6b99d04d417886ac115adebf6af5c5da126c924cea23a176124aaf24a9cb",
+      "bytes": 15880
+    }
+  ],
   "build": {
     "agave": "4.3.0",
     "pinocchio": "0.12.0",
-    "verify_image": null
+    "verify_image": "solanafoundation/solana-verifiable-build:4.3.0"
   },
-  "program_hash": null,
+  "program_hash": "f52e6b99d04d417886ac115adebf6af5c5da126c924cea23a176124aaf24a9cb",
   "fee_bps": 50,
   "fee_rounding": "ceil",
-  "treasury": null,
+  "treasury": "517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr",
   "sweep_abi": [
     "sweep_native: 0x00 || digest[32]",
     "sweep_token: 0x01 || digest[32]"
@@ -29,7 +41,20 @@
     "freeze-authority",
     "zero-merchant-dust"
   ],
-  "deployments": [],
+  "deployments": [
+    {
+      "caip2": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+      "anchor": "GtuVLcrGGWugFDejqroiX5ZH7TZrH4ngTRwbJ4jQyy3a",
+      "deploy_tx": "31DMHUmUoyDDwXHHN99pgqi8wSoWCZ4F9J7wETAaqp5Mfjr7kDoTmJoXSTpNgRtKi5bsVMBJvS6EJG5y5Hn43coG",
+      "deploy_block": 535768070,
+      "treasury": "517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr",
+      "verified_at": "2026-12-22T06:08:00Z",
+      "explorer_verification": [
+        "program-metadata:idl:5d5Y1bkDre6NeaVuaZcMsrQtTVyTtCcmirYgggtSsoFh",
+        "program-metadata:security:GGzydew86foMYNuDyHdFNKiGjZRiW3sLNTu3oPi5fxqp"
+      ]
+    }
+  ],
   "audits": [],
   "pins": [],
   "contracts_release": null,

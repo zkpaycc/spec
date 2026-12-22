@@ -40,7 +40,7 @@ describe('build-snapshot (ARCH-04)', () => {
       });
       expect(liveBuilt.counts.networks).toBe(10);
       expect(liveBuilt.counts.assets).toBe(22);
-      expect(liveBuilt.counts.schemeDeployments).toBe(6);
+      expect(liveBuilt.counts.schemeDeployments).toBe(7);
       expect(liveBuilt.snapshotJson.endsWith('\n')).toBe(false);
       expect(canonicalize(JSON.parse(liveBuilt.snapshotJson))).toBe(liveBuilt.snapshotJson);
     } finally {
