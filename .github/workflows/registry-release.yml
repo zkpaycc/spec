@@ -131,7 +131,7 @@ jobs:
           fi
 
       - name: Mint zkpay-registry-bot installation token for ts-sdk
-        if: ${{ vars.REGISTRY_BOT_APP_ID != '' || secrets.REGISTRY_BOT_APP_ID != '' }}
+        if: ${{ vars.REGISTRY_BOT_APP_ID != '' }}
         id: bot-token
         uses: actions/create-github-app-token@v3.5.0
         with:
