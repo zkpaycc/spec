@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T06:15:00Z",
+  "updatedAt": "2026-12-22T07:15:00Z",
   "networks": {
     "eip155:1": [
       "https://ethereum-rpc.publicnode.com",
@@ -39,11 +39,11 @@
     ],
     "sui:mainnet": [
       "https://graphql.mainnet.sui.io/graphql",
-      "https://sui-grpc.publicnode.com:443"
+      "https://fullnode.mainnet.sui.io:443"
     ],
     "sui:testnet": [
       "https://graphql.testnet.sui.io/graphql",
-      "https://sui-testnet-grpc.publicnode.com:443"
+      "https://fullnode.testnet.sui.io:443"
     ]
   }
 }
