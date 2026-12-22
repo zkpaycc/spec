@@ -16,7 +16,7 @@ jobs:
     name: Verify signed tag, main ancestry, and green CI
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -74,13 +74,13 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: pnpm/action-setup@v6.1.1
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -105,7 +105,7 @@ jobs:
           echo "data_dir=$DATA_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Attest build provenance for canonical snapshot
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        uses: actions/attest-build-provenance@v4.2.2
         with:
           subject-path: |
             .release/snapshot.json
@@ -133,7 +133,7 @@ jobs:
       - name: Mint zkpay-registry-bot installation token for ts-sdk
         if: ${{ vars.REGISTRY_BOT_APP_ID != '' || secrets.REGISTRY_BOT_APP_ID != '' }}
         id: bot-token
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           app-id: ${{ secrets.REGISTRY_BOT_APP_ID }}
           private-key: ${{ secrets.REGISTRY_BOT_PRIVATE_KEY }}
