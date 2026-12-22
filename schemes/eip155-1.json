@@ -6,8 +6,8 @@
   "derivation": "keccak256(0xff || factory || digest || keccak256(DEPOSIT_CREATION_PREFIX || RUNTIME_HEAD || implementation || RUNTIME_MID || destination))[12:]",
   "anchor": {
     "kind": "counterfactual",
-    "value": null,
-    "nick_proxy_salt": null
+    "value": "0x7226662bFF074F0E23B1af96D2c9f101921d3CA6",
+    "nick_proxy_salt": "0x486283cf18b7f99d38f1b1e17765bcd495a5b34f6dd8f67e03f0115d4eef2a9b"
   },
   "nick_proxy": {
     "address": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
@@ -22,20 +22,49 @@
       "sha256": "d7b33072492b1211dd3c9bf4e3d7a67a59883f78517a376435c66160893237f0",
       "native_hash": "keccak256:0x0091c0a700a6fe8edf53b19d02811e64b63ddc7bafbd34e577392de733bd1bc8",
       "bytes": 102
+    },
+    {
+      "name": "factory.initcode",
+      "sha256": "f7254a4ab8842928ebccdb6e372b238615e72e36b5a767ba106023794d1d8d82",
+      "native_hash": "keccak256:0x65108874142ce5dd14c6bfe4744675707e6fc7346a198be9ed5c57a8ecb9f574",
+      "bytes": 9776
+    },
+    {
+      "name": "implementation.initcode",
+      "sha256": "60751e0f7aa20cb1218a73dc350a8afaae81cbcfc62f12836356ff5a7e6b83a2",
+      "native_hash": "keccak256:0x20361128059c936ef47f527ba6b0fa1c131c35c5b1a641a9dfdc7967494134ea",
+      "bytes": 5082
+    },
+    {
+      "name": "factory.runtime",
+      "sha256": "1c4a86e05f994528ac9643086e3db7a31eb66b01d21c7eedbee4ceab29d46c4b",
+      "native_hash": "keccak256:0x4312aa8f45881ef6f5001398300408c625f8ad50e7a7238ceb72f87998bbdf45",
+      "bytes": 4164
+    },
+    {
+      "name": "implementation.runtime",
+      "sha256": "0271f755fac3c8f847398fd8dce843e54cb533307604e85f881fa81f44a1fe35",
+      "native_hash": "keccak256:0x01f883efc241cf82359960bcb51083b0dcafbff1b75c27cdac8620b608706ade",
+      "bytes": 4432
+    },
+    {
+      "name": "standard-input.json",
+      "sha256": "2fb2c7a59947ae8f6f7bf710889cb2e214baebd8422c707d80427c042b596e04",
+      "bytes": 17024
     }
   ],
   "build": {
     "compiler": "solc",
-    "version": "0.9.x",
+    "version": "0.9.0+commit.e1c1dafd",
     "evm_version": "paris",
-    "settings_sha256": null
+    "settings_sha256": "563c18cc108b7a2f40d42ff8dc0e88f0850ef888f006d630ed0f974d70c3203a"
   },
   "fee_bps": 50,
   "fee_rounding": "ceil",
   "plain_send_gas_floor": 21015,
   "fee_gas": 153000,
   "fee_overhead": 23000,
-  "treasury": null,
+  "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
   "sweep_abi": "sweep(address,bytes32,address[]); sweepMany((address,bytes32,address[])[])",
   "modelled_assets": ["native", "erc20"],
   "stranded_kinds": [
@@ -44,7 +73,44 @@
     "issuer-blacklisted",
     "zero-merchant-dust"
   ],
-  "deployments": [],
+  "deployments": [
+    {
+      "caip2": "eip155:11155111",
+      "anchor": "0x7226662bFF074F0E23B1af96D2c9f101921d3CA6",
+      "deploy_tx": "0xab9e96f228d88cbc1c2ada015dc4cfcce9a319aa6dcc66f9a38e15374dba5d80",
+      "deploy_block": 12387450,
+      "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
+      "verified_at": "2026-12-22T05:40:30Z",
+      "explorer_verification": [
+        "sourcify:match:factory",
+        "sourcify:match:implementation"
+      ]
+    },
+    {
+      "caip2": "eip155:84532",
+      "anchor": "0x7226662bFF074F0E23B1af96D2c9f101921d3CA6",
+      "deploy_tx": "0x099c0587fd975ec88596365d7cf2022faaa54688caee865a1a63ce5446c052f5",
+      "deploy_block": 74961532,
+      "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
+      "verified_at": "2026-12-22T05:40:45Z",
+      "explorer_verification": [
+        "sourcify:match:factory",
+        "sourcify:match:implementation"
+      ]
+    },
+    {
+      "caip2": "eip155:97",
+      "anchor": "0x7226662bFF074F0E23B1af96D2c9f101921d3CA6",
+      "deploy_tx": "0x2f545a997bae70843225ceda47faf50153c3b10cde5320641c53209e575d5a1a",
+      "deploy_block": 149905586,
+      "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
+      "verified_at": "2026-12-22T05:41:00Z",
+      "explorer_verification": [
+        "sourcify:match:factory",
+        "sourcify:match:implementation"
+      ]
+    }
+  ],
   "audits": [],
   "pins": [],
   "contracts_release": null,
