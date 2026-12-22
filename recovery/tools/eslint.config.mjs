@@ -10,6 +10,15 @@ export default defineConfig(
   ...tseslint.configs.strictTypeChecked,
   {
     languageOptions: {
+      globals: {
+        BigInt: 'readonly',
+        Int8Array: 'readonly',
+        Map: 'readonly',
+        TextDecoder: 'readonly',
+        Uint8Array: 'readonly',
+        console: 'readonly',
+        process: 'readonly',
+      },
       parserOptions: {
         projectService: {
           allowDefaultProject: ['eslint.config.mjs'],
