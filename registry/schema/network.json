@@ -151,9 +151,56 @@
     },
     "schemes": {
       "type": "object",
-      "description": "Optional per-scheme network cost inputs (e.g. schemes['eip155/1'].sweepGas populated by EVM-08).",
+      "description": "Optional per-scheme network cost inputs (e.g. schemes['eip155/1'].sweepGas populated by EVM-08, schemes['solana/1'].sweepCost populated by SOL-06).",
       "propertyNames": {
         "pattern": "^[a-z0-9]+/[0-9]+$"
+      },
+      "properties": {
+        "eip155/1": {
+          "type": "object",
+          "properties": {
+            "sweepGas": {
+              "type": "object",
+              "required": ["firstSweep", "repeatSweep", "extraAsset", "l1DataBytes"],
+              "additionalProperties": false,
+              "properties": {
+                "firstSweep": { "type": "integer", "minimum": 1 },
+                "repeatSweep": { "type": "integer", "minimum": 1 },
+                "extraAsset": { "type": "integer", "minimum": 1 },
+                "l1DataBytes": { "type": "integer", "minimum": 0 }
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "solana/1": {
+          "type": "object",
+          "properties": {
+            "sweepCost": {
+              "type": "object",
+              "required": [
+                "nativeCu",
+                "classicTokenCreateAtaCu",
+                "classicTokenExistingAtaCu",
+                "token2022CreateAtaCu",
+                "token2022ExistingAtaCu",
+                "classicAtaSizeBytes",
+                "token2022AtaBaseSizeBytes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "nativeCu": { "type": "integer", "minimum": 1 },
+                "classicTokenCreateAtaCu": { "type": "integer", "minimum": 1 },
+                "classicTokenExistingAtaCu": { "type": "integer", "minimum": 1 },
+                "token2022CreateAtaCu": { "type": "integer", "minimum": 1 },
+                "token2022ExistingAtaCu": { "type": "integer", "minimum": 1 },
+                "classicAtaSizeBytes": { "type": "integer", "minimum": 165 },
+                "token2022AtaBaseSizeBytes": { "type": "integer", "minimum": 165 }
+              }
+            }
+          },
+          "additionalProperties": true
+        }
       },
       "additionalProperties": true
     },

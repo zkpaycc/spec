@@ -10,6 +10,19 @@
     "reorgWindow": 64
   },
   "capabilities": {},
+  "schemes": {
+    "solana/1": {
+      "sweepCost": {
+        "nativeCu": 9735,
+        "classicTokenCreateAtaCu": 31063,
+        "classicTokenExistingAtaCu": 21982,
+        "token2022CreateAtaCu": 38839,
+        "token2022ExistingAtaCu": 27347,
+        "classicAtaSizeBytes": 165,
+        "token2022AtaBaseSizeBytes": 170
+      }
+    }
+  },
   "explorers": [
     {
       "base": "https://solscan.io",
@@ -19,6 +32,7 @@
   ],
   "sources": {
     "finality": "https://solana.com/docs/rpc#configuring-state-commitment",
-    "networkRef": "Verified via getGenesisHash in registry/probes/launch-networks.json"
+    "networkRef": "Verified via getGenesisHash in registry/probes/launch-networks.json",
+    "sweepCost": "Measured from live solana/1 devnet sweeps (SOL-06, docs/research/evidence/solana-devnet-rehearsal/RESULTS.md)"
   }
 }

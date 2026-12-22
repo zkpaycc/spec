@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-21T00:00:00Z",
+  "updatedAt": "2026-12-22T06:15:00Z",
   "networks": {
     "eip155:1": [
       "https://ethereum-rpc.publicnode.com",
@@ -34,8 +34,7 @@
       "https://solana-rpc.publicnode.com"
     ],
     "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1": [
-      "https://api.devnet.solana.com",
-      "https://solana-devnet-rpc.publicnode.com"
+      "https://api.devnet.solana.com"
     ],
     "sui:mainnet": [
       "https://graphql.mainnet.sui.io/graphql",
