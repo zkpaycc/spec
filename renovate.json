@@ -1,8 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
-    "helpers:pinGitHubActionDigests"
+    "config:recommended"
   ],
   "lockFileMaintenance": {
     "enabled": true
@@ -21,11 +20,11 @@
       "enabled": false
     },
     {
-      "description": "Pin GitHub Actions to full 40-character commit SHAs",
+      "description": "Keep GitHub Actions pinned to exact version tags without commit SHA digests",
       "matchManagers": [
         "github-actions"
       ],
-      "pinDigests": true
+      "pinDigests": false
     },
     {
       "description": "Group TypeScript side-by-side compiler packages together",
