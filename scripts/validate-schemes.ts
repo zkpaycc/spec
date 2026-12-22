@@ -24,11 +24,15 @@ export interface ArtifactEntry {
 
 export interface DeploymentEntry {
   readonly caip2: string;
-  readonly manifest: string;
+  readonly anchor: string;
+  readonly deploy_tx: string;
+  readonly deploy_block: number;
+  readonly package_id?: string;
+  readonly upgrade_cap_deleted_in?: string;
   readonly treasury?: string;
-  readonly anchor?: string;
   readonly canonical_forwarder?: string;
-  readonly deploy_tx?: string;
+  readonly verified_at?: string;
+  readonly explorer_verification?: readonly string[];
 }
 
 export interface AuditEntry {

@@ -41,7 +41,13 @@
   "deployments": [
     {
       "caip2": "sui:4c78adac",
-      "manifest": "deployments/sui-1/4c78adac.json"
+      "anchor": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "package_id": "0x2222222222222222222222222222222222222222222222222222222222222222",
+      "deploy_tx": "5fM9y7g1vK4n2p8q3r6s9t1u4v7w2x5y8z1a3b6c9d2e",
+      "deploy_block": 100000,
+      "upgrade_cap_deleted_in": "5fM9y7g1vK4n2p8q3r6s9t1u4v7w2x5y8z1a3b6c9d2e",
+      "verified_at": "2027-01-25T00:00:00Z",
+      "explorer_verification": ["sui-verify-source"]
     }
   ],
   "audits": [
