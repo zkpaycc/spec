@@ -16,6 +16,7 @@
     "gen:format": "node vectors/format/generate.ts",
     "registry:build-snapshot": "node registry/scripts/build-snapshot.ts",
     "registry:probe": "node registry/scripts/probe-network.ts",
+    "registry:sync-evm-gas": "node registry/scripts/sync-evm-sweep-gas.ts",
     "registry:validate": "node scripts/validate-registry.ts",
     "schemes:validate": "node scripts/validate-schemes.ts",
     "lint": "eslint .",

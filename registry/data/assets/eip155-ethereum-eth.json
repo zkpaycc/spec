@@ -6,6 +6,13 @@
   "decimals": 18,
   "symbol": "ETH",
   "name": "Ether",
-  "sweepThreshold": "TBD-EVM-08",
-  "costInputs": "TBD-EVM-08"
+  "sweepThreshold": "5000000000000000",
+  "costInputs": {
+    "firstSweepGas": 160600,
+    "repeatSweepGas": 109572,
+    "marginalFirstGas": 105936,
+    "marginalRepeatGas": 57407,
+    "extraAssetGas": 65778,
+    "l1DataBytes": 0
+  }
 }

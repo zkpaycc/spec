@@ -16,6 +16,20 @@
     "eip8037Rules": false,
     "nickProxy": "present"
   },
+  "fees": {
+    "eip1559": false,
+    "l1FeeMethod": "none"
+  },
+  "schemes": {
+    "eip155/1": {
+      "sweepGas": {
+        "firstSweep": 171512,
+        "repeatSweep": 122990,
+        "extraAsset": 60823,
+        "l1DataBytes": 0
+      }
+    }
+  },
   "explorers": [
     {
       "base": "https://bscscan.com",
@@ -25,6 +39,7 @@
   ],
   "sources": {
     "finality": "https://docs.bnbchain.org/bnb-smart-chain/validator/fast-finality/",
-    "capabilities": "Verified read-only by registry/scripts/probe-network.ts (registry/probes/launch-networks.json)"
+    "capabilities": "Verified read-only by registry/scripts/probe-network.ts (registry/probes/launch-networks.json)",
+    "sweepGas": "Measured on pinned fork block 140780371 (default) via contracts/evm/test/fork/SweepGasMeasure.t.sol (registry/probes/evm-08-sweep-gas.json)"
   }
 }

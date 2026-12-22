@@ -6,6 +6,13 @@
   "decimals": 18,
   "symbol": "USDT",
   "name": "Tether USD",
-  "sweepThreshold": "TBD-EVM-08",
-  "costInputs": "TBD-EVM-08"
+  "sweepThreshold": "1000000000000000000",
+  "costInputs": {
+    "firstSweepGas": 161233,
+    "repeatSweepGas": 112710,
+    "marginalFirstGas": 101535,
+    "marginalRepeatGas": 53016,
+    "extraAssetGas": 60823,
+    "l1DataBytes": 0
+  }
 }

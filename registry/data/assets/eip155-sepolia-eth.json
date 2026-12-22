@@ -6,6 +6,13 @@
   "decimals": 18,
   "symbol": "ETH",
   "name": "Sepolia Ether",
-  "sweepThreshold": "TBD-EVM-08",
-  "costInputs": "TBD-EVM-08"
+  "sweepThreshold": "5000000000000000",
+  "costInputs": {
+    "firstSweepGas": 401954,
+    "repeatSweepGas": 276072,
+    "marginalFirstGas": 351990,
+    "marginalRepeatGas": 229007,
+    "extraAssetGas": 169398,
+    "l1DataBytes": 0
+  }
 }

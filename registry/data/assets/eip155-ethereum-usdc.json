@@ -6,6 +6,13 @@
   "decimals": 6,
   "symbol": "USDC",
   "name": "USD Coin",
-  "sweepThreshold": "TBD-EVM-08",
-  "costInputs": "TBD-EVM-08"
+  "sweepThreshold": "10000000",
+  "costInputs": {
+    "firstSweepGas": 176467,
+    "repeatSweepGas": 127945,
+    "marginalFirstGas": 108303,
+    "marginalRepeatGas": 59765,
+    "extraAssetGas": 65778,
+    "l1DataBytes": 0
+  }
 }
