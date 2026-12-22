@@ -6,6 +6,10 @@
   "decimals": 9,
   "symbol": "SOL",
   "name": "Solana",
-  "sweepThreshold": "TBD-SOL-06",
-  "costInputs": "TBD-SOL-06"
+  "sweepThreshold": "2000000",
+  "costInputs": {
+    "computeUnits": 9735,
+    "baseFeeLamports": 5000,
+    "ataSizeBytes": 0
+  }
 }
