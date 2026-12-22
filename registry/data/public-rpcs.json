@@ -34,7 +34,8 @@
       "https://solana-rpc.publicnode.com"
     ],
     "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1": [
-      "https://api.devnet.solana.com"
+      "https://api.devnet.solana.com",
+      "https://solana-devnet.api.onfinality.io/public"
     ],
     "sui:mainnet": [
       "https://graphql.mainnet.sui.io/graphql",

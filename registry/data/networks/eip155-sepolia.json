@@ -16,6 +16,20 @@
     "eip8037Rules": true,
     "nickProxy": "present"
   },
+  "fees": {
+    "eip1559": true,
+    "l1FeeMethod": "none"
+  },
+  "schemes": {
+    "eip155/1": {
+      "sweepGas": {
+        "firstSweep": 540641,
+        "repeatSweep": 276072,
+        "extraAsset": 169398,
+        "l1DataBytes": 0
+      }
+    }
+  },
   "explorers": [
     {
       "base": "https://sepolia.etherscan.io",
@@ -25,6 +39,7 @@
   ],
   "sources": {
     "finality": "https://ethereum.org/en/developers/docs/networks/#sepolia",
-    "capabilities": "Verified read-only by registry/scripts/probe-network.ts (registry/probes/launch-networks.json)"
+    "capabilities": "Verified read-only by registry/scripts/probe-network.ts (registry/probes/launch-networks.json)",
+    "sweepGas": "Measured on pinned fork block 26683977 (amsterdam) via contracts/evm/test/fork/SweepGasMeasure.t.sol (registry/probes/evm-08-sweep-gas.json)"
   }
 }
