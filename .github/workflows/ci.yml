@@ -126,6 +126,7 @@ jobs:
         run: |
           pnpm deposit:validate
           pnpm test
+          python3 -m unittest discover -s vectors/webhooks/samples/python -v
 
   registry:
     name: Registry
