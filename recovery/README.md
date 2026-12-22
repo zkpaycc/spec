@@ -1,3 +1,34 @@
-# Offline recovery runbook
+# Offline Recovery Runbook
 
-Task `CON-05` populates this directory with the offline recovery runbook overview, the zero-dependency Node.js decoder `tools/decode.mjs`, the manual `eip155.md` guide, and stubs for the remaining families. Tasks `CON-07`, `TEST-14`, `TEST-15`, `TEST-16`, `TEST-17`, and `CON-08` complete the per-family guides and recovery drills.
+Every zkpay v2 payment ID (`zkpay1...`) is self-contained. Even if every zkpay server, website, and operator key disappears permanently, anyone holding the payment ID can verify the contract, derive the deposit address, and sweep funds straight to the bound merchant destination.
+
+## What You Need
+
+1. **The payment ID** (`zkpay1...`).
+2. **Any public RPC endpoint** for the target blockchain (no zkpay host or API key required).
+3. **Any funded wallet** on that chain to pay transaction gas. No special permissions exist on any zkpay contract; any account can trigger a sweep and funds can only leave to the destination encoded in the ID (and the fixed 50 bps protocol fee to the scheme treasury).
+
+## Choosing a Recovery Path (Easiest First)
+
+1. **Browser Forward Tool (no install)**: Open the static Explorer mirror (from GitHub Releases or IPFS), paste the payment ID into `/x/<id>`, connect a wallet, verify the anchor check passes, and click **Forward**.
+2. **`zkpay-recover` CLI (one command)**: Run `npx zkpay-recover` or a signed standalone binary from GitHub Releases against any public RPC.
+3. **Block Explorer Write Tab (EVM)**: Paste the decoded `destination`, `digest`, and asset array into the verified factory contract's `sweep` function on Sourcify / Etherscan / Basescan / BscScan.
+4. **Zero-zkpay Developer Path**: Decode with [`tools/decode.mjs`](tools/decode.mjs) (plain Node.js >= 26, zero dependencies) and submit directly with native chain tools (`cast`, `solana`, `sui`).
+
+## Step 1: Decode Any Payment ID
+
+```sh
+node recovery/tools/decode.mjs "<zkpay1...>"
+```
+
+Check the `Scheme:` line (`eip155/1`, `solana/1`, `sui/1`) and follow that family's guide below.
+
+## Where Canonical Contract Bytes Live
+
+Scheme records, artifact hashes, and IPFS CIDs are published in this repository under [`schemes/`](../schemes/) and on every tagged GitHub Release of `zkpaycc/contracts` and `zkpaycc/spec`.
+
+## Family Guides
+
+- **EVM (`eip155/1` — Ethereum, Base, BNB Smart Chain, and EVM testnets)**: [`eip155.md`](eip155.md)
+- **Solana (`solana/1` — Mainnet-beta, Devnet)**: [`solana.md`](solana.md)
+- **Sui (`sui/1` — Mainnet, Testnet)**: [`sui.md`](sui.md)

@@ -173,3 +173,29 @@ jobs:
 
       - name: Lint
         run: pnpm lint
+
+  recovery-links:
+    name: Recovery runbook links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: pnpm/action-setup@v6.1.1
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Enforce recovery host allowlist and local anchors
+        run: pnpm check:recovery-links
+
+      - name: Check external and local links with lychee
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          lycheeVersion: '0.24.2'
+          args: --verbose --no-progress recovery/*.md
+          fail: true

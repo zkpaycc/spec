@@ -10,6 +10,7 @@
   },
   "scripts": {
     "check:tsconfigs": "node scripts/check-tsconfigs.ts",
+    "check:recovery-links": "node scripts/check-recovery-links.ts",
     "check:registries": "node scripts/check-registries.mjs",
     "check:vector-coverage": "node scripts/check-vector-coverage.mjs",
     "check:fee-vectors": "node vectors/fee/reference.ts",
@@ -25,7 +26,7 @@
     "schemes:validate": "node scripts/validate-schemes.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/check-registries.mjs && node scripts/check-vector-coverage.mjs && node vectors/fee/reference.ts && vitest run"
+    "test": "node scripts/check-registries.mjs && node scripts/check-vector-coverage.mjs && node scripts/check-recovery-links.ts && node vectors/fee/reference.ts && vitest run"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

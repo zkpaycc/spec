@@ -3,6 +3,7 @@
   "include": [
     "scripts/**/*.ts",
     "registry/scripts/**/*.ts",
+    "recovery/*.ts",
     "tools/**/*.ts",
     "vectors/**/*.ts",
     "vitest.config.ts"
