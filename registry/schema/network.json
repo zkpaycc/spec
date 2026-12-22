@@ -151,7 +151,7 @@
     },
     "schemes": {
       "type": "object",
-      "description": "Optional per-scheme network cost inputs (e.g. schemes['eip155/1'].sweepGas populated by EVM-08, schemes['solana/1'].sweepCost populated by SOL-06).",
+      "description": "Optional per-scheme network cost inputs (e.g. schemes['eip155/1'].sweepGas populated by EVM-08, schemes['solana/1'].sweepCost populated by SOL-06, schemes['sui/1'].sweepCost populated by SUI-04).",
       "propertyNames": {
         "pattern": "^[a-z0-9]+/[0-9]+$"
       },
@@ -196,6 +196,48 @@
                 "token2022ExistingAtaCu": { "type": "integer", "minimum": 1 },
                 "classicAtaSizeBytes": { "type": "integer", "minimum": 165 },
                 "token2022AtaBaseSizeBytes": { "type": "integer", "minimum": 165 }
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "sui/1": {
+          "type": "object",
+          "properties": {
+            "sweepCost": {
+              "type": "object",
+              "required": [
+                "singleCoinsComputationMist",
+                "singleCoinsStorageMist",
+                "singleCoinsRebateMist",
+                "singleCoinsNetMist",
+                "singleBalanceComputationMist",
+                "singleBalanceStorageMist",
+                "singleBalanceRebateMist",
+                "singleBalanceNetMist",
+                "batch10CoinsNetPerSweepMist",
+                "batch10BalanceNetPerSweepMist",
+                "accumulatorWritesPerCoinsSweep",
+                "accumulatorWritesPerBalanceSweep",
+                "eventsPerSweep",
+                "maxSweepsPerPtb"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "singleCoinsComputationMist": { "type": "integer", "minimum": 1 },
+                "singleCoinsStorageMist": { "type": "integer", "minimum": 0 },
+                "singleCoinsRebateMist": { "type": "integer", "minimum": 0 },
+                "singleCoinsNetMist": { "type": "integer", "minimum": 1 },
+                "singleBalanceComputationMist": { "type": "integer", "minimum": 1 },
+                "singleBalanceStorageMist": { "type": "integer", "minimum": 0 },
+                "singleBalanceRebateMist": { "type": "integer", "minimum": 0 },
+                "singleBalanceNetMist": { "type": "integer", "minimum": 1 },
+                "batch10CoinsNetPerSweepMist": { "type": "integer", "minimum": 1 },
+                "batch10BalanceNetPerSweepMist": { "type": "integer", "minimum": 1 },
+                "accumulatorWritesPerCoinsSweep": { "type": "integer", "minimum": 0 },
+                "accumulatorWritesPerBalanceSweep": { "type": "integer", "minimum": 0 },
+                "eventsPerSweep": { "type": "integer", "minimum": 1 },
+                "maxSweepsPerPtb": { "type": "integer", "minimum": 1, "maximum": 512 }
               }
             }
           },

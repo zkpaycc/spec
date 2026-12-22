@@ -7,15 +7,27 @@
   "anchor": {
     "kind": "per_network"
   },
-  "artifacts": [],
+  "artifacts": [
+    {
+      "name": "Move.lock",
+      "sha256": "c109db8a1de173a05a48ff113f5930f8cefedca067cbaee2714fde20e69842be",
+      "bytes": 944
+    },
+    {
+      "name": "modules.json",
+      "sha256": "d7b87475785a55575b26a249d6f1be9b16756d9360f500629422d564550ae1cd",
+      "native_hash": "sui-package-digest:0xe85bf4c42215b67a8f920731ec43367fc45cd7a165b0546c06baf3b95491a1c5",
+      "bytes": 3246
+    }
+  ],
   "build": {
     "sui_cli": "mainnet-v1.86.1",
-    "framework_rev": null,
-    "move_lock_sha256": null
+    "framework_rev": "2177079a531428cdd05fc726d1fe539ea82ca34c",
+    "move_lock_sha256": "c109db8a1de173a05a48ff113f5930f8cefedca067cbaee2714fde20e69842be"
   },
   "fee_bps": 50,
   "fee_rounding": "ceil",
-  "treasury": null,
+  "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266",
   "sweep_abi": [
     "sweep_coins<T>",
     "sweep_balance<T>"
@@ -26,7 +38,21 @@
     "coin-regulation-frozen",
     "zero-merchant-dust"
   ],
-  "deployments": [],
+  "deployments": [
+    {
+      "caip2": "sui:testnet",
+      "anchor": "0xbf5a499a6e6da3346a46f4d71c93afe0e35a7d6bda16af5cf0b6a33597982f39",
+      "package_id": "0x4b22038dbd6794d3b804ad39d7fd76c3f818a65f54444b04a656cdcda902149a",
+      "deploy_tx": "GJjJyTNBpXZyrEDVS3M4jUgUGHEHBHZGmmnc3YHaoCC5",
+      "upgrade_cap_deleted_in": "GJjJyTNBpXZyrEDVS3M4jUgUGHEHBHZGmmnc3YHaoCC5",
+      "deploy_block": 420731215,
+      "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266",
+      "verified_at": "2026-12-22T07:05:00Z",
+      "explorer_verification": [
+        "sui-verify-source:pass"
+      ]
+    }
+  ],
   "audits": [],
   "pins": [],
   "contracts_release": null,

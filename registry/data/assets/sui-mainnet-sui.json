@@ -6,6 +6,13 @@
   "decimals": 9,
   "symbol": "SUI",
   "name": "Sui",
-  "sweepThreshold": "TBD-SUI-04",
-  "costInputs": "TBD-SUI-04"
+  "sweepThreshold": "600000000",
+  "costInputs": {
+    "singleCoinsNetMist": 1988230,
+    "singleBalanceNetMist": 2976131,
+    "batch10CoinsNetPerSweepMist": 1088112,
+    "batch10BalanceNetPerSweepMist": 2076013,
+    "accumulatorWritesPerBalanceSweep": 1,
+    "maxSweepsPerPtb": 100
+  }
 }

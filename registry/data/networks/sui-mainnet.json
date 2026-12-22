@@ -10,6 +10,26 @@
     "reorgWindow": 32
   },
   "capabilities": {},
+  "schemes": {
+    "sui/1": {
+      "sweepCost": {
+        "singleCoinsComputationMist": 1000000,
+        "singleCoinsStorageMist": 3283200,
+        "singleCoinsRebateMist": 2294970,
+        "singleCoinsNetMist": 1988230,
+        "singleBalanceComputationMist": 1000000,
+        "singleBalanceStorageMist": 3283200,
+        "singleBalanceRebateMist": 1307069,
+        "singleBalanceNetMist": 2976131,
+        "batch10CoinsNetPerSweepMist": 1088112,
+        "batch10BalanceNetPerSweepMist": 2076013,
+        "accumulatorWritesPerCoinsSweep": 0,
+        "accumulatorWritesPerBalanceSweep": 1,
+        "eventsPerSweep": 1,
+        "maxSweepsPerPtb": 100
+      }
+    }
+  },
   "explorers": [
     {
       "base": "https://suiscan.xyz/mainnet",
@@ -19,6 +39,7 @@
   ],
   "sources": {
     "finality": "https://docs.sui.io/concepts/sui-architecture/transaction-lifecycle",
-    "networkRef": "Verified via suix_getChainIdentifier in registry/probes/launch-networks.json"
+    "networkRef": "Verified via GraphQL chainIdentifier (4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S -> 0x35834a8a) in SUI-04",
+    "sweepCost": "Measured from live sui/1 public testnet sweeps on protocol 147 (SUI-04, docs/research/evidence/sui-testnet-gates/RESULTS.md)"
   }
 }

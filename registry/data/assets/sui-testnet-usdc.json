@@ -6,6 +6,14 @@
   "decimals": 6,
   "symbol": "USDC",
   "name": "USD Coin",
-  "sweepThreshold": "TBD-SUI-04",
-  "costInputs": "TBD-SUI-04"
+  "sweepThreshold": "1000000",
+  "costInputs": {
+    "singleCoinsNetMist": 1988230,
+    "singleBalanceNetMist": 2976131,
+    "regulatedCoinStorageMist": 3663200,
+    "batch10CoinsNetPerSweepMist": 1088112,
+    "batch10BalanceNetPerSweepMist": 2076013,
+    "accumulatorWritesPerBalanceSweep": 1,
+    "maxSweepsPerPtb": 100
+  }
 }
