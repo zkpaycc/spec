@@ -1,7 +1,7 @@
 {
   "caip2": "eip155:84532",
   "scheme": "eip155/1",
-  "status": "planned",
+  "status": "active",
   "anchor": "0x7226662bFF074F0E23B1af96D2c9f101921d3CA6",
   "deployTx": "0x099c0587fd975ec88596365d7cf2022faaa54688caee865a1a63ce5446c052f5",
   "deployBlock": 74961532,

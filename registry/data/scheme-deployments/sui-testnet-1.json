@@ -1,7 +1,7 @@
 {
   "caip2": "sui:testnet",
   "scheme": "sui/1",
-  "status": "planned",
+  "status": "active",
   "anchor": "0xbf5a499a6e6da3346a46f4d71c93afe0e35a7d6bda16af5cf0b6a33597982f39",
   "packageId": "0x4b22038dbd6794d3b804ad39d7fd76c3f818a65f54444b04a656cdcda902149a",
   "deployTx": "GJjJyTNBpXZyrEDVS3M4jUgUGHEHBHZGmmnc3YHaoCC5",

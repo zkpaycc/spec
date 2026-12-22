@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "address": "0x1Bb69698281D0c6485354C08D8f65876b48D7C70",
+    "environment": "production",
+    "status": "active",
+    "validFrom": "2026-12-22T11:00:00Z",
+    "validUntil": null,
+    "note": "Unified zkpay.cc Cloud KMS HSM secp256k1 operator & webhook signer (zkpay-518416/us-central1/zkpay-operators/evm-operator-secp256k1/v1)"
+  }
+]
