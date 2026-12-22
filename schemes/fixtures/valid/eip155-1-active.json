@@ -59,11 +59,19 @@
   "deployments": [
     {
       "caip2": "eip155:11155111",
-      "manifest": "deployments/eip155-1/11155111.json"
+      "anchor": "0x1111111111111111111111111111111111111111",
+      "deploy_tx": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "deploy_block": 1000000,
+      "verified_at": "2027-01-15T00:00:00Z",
+      "explorer_verification": ["sourcify"]
     },
     {
       "caip2": "eip155:8453",
-      "manifest": "deployments/eip155-1/8453.json"
+      "anchor": "0x1111111111111111111111111111111111111111",
+      "deploy_tx": "0x2222222222222222222222222222222222222222222222222222222222222222",
+      "deploy_block": 2000000,
+      "verified_at": "2027-01-16T00:00:00Z",
+      "explorer_verification": ["sourcify"]
     }
   ],
   "audits": [

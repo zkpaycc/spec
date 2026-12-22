@@ -140,7 +140,9 @@ describe('semantic consistency checks', () => {
         ...base.deployments,
         {
           caip2: 'eip155:8453',
-          manifest: 'deployments/eip155-1/8453-alt.json',
+          anchor: '0x1111111111111111111111111111111111111111',
+          deploy_tx: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+          deploy_block: 9999999,
         },
       ],
     };
@@ -211,7 +213,12 @@ describe('frozen record immutability rules', () => {
     const mutated: SchemeRecord = {
       ...activeFixture,
       deployments: [
-        { caip2: 'eip155:11155111', manifest: 'deployments/eip155-1/tampered.json' },
+        {
+          caip2: 'eip155:11155111',
+          anchor: '0x1111111111111111111111111111111111111111',
+          deploy_tx: '0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
+          deploy_block: 1000000,
+        },
         ...(activeFixture.deployments[1] !== undefined ? [activeFixture.deployments[1]] : []),
       ],
     };

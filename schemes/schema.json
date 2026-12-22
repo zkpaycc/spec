@@ -840,15 +840,23 @@
     },
     "deployment": {
       "type": "object",
-      "required": ["caip2", "manifest"],
+      "required": ["caip2", "anchor", "deploy_tx", "deploy_block"],
       "additionalProperties": false,
       "properties": {
         "caip2": { "$ref": "#/$defs/caip2" },
-        "manifest": { "type": "string", "minLength": 1 },
-        "treasury": { "type": "string", "minLength": 1 },
         "anchor": { "type": "string", "minLength": 1 },
+        "deploy_tx": { "type": "string", "minLength": 1 },
+        "deploy_block": { "type": "integer", "minimum": 0 },
+        "package_id": { "type": "string", "minLength": 1 },
+        "upgrade_cap_deleted_in": { "type": "string", "minLength": 1 },
+        "treasury": { "type": "string", "minLength": 1 },
         "canonical_forwarder": { "type": "string", "minLength": 1 },
-        "deploy_tx": { "type": "string", "minLength": 1 }
+        "verified_at": { "type": "string", "format": "date-time" },
+        "explorer_verification": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
       }
     },
     "audit": {

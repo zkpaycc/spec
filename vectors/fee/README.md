@@ -11,7 +11,7 @@ This directory holds the shared 0.5% (`50` bps, `ceil`) fee arithmetic vectors a
 
 ## How family test suites consume the vectors
 
-The `contracts` repository vendors `ceil.json` and `legs.json` into `contracts/spec-vectors/fee/` together with `contracts/spec-vectors/PIN` (recording the pinned `spec` commit SHA and the SHA-256 of each vendored file). `contracts` CI re-fetches both files from `zkpaycc/spec` at that pinned commit and fails on any byte or hash difference.
+The `contracts` repository vendors `ceil.json` and `legs.json` into `contracts/spec-vectors/fee/` together with `contracts/spec-vectors/fee/SHA256SUMS`. `contracts` CI verifies `sha256sum -c SHA256SUMS` on every run.
 
 Load the vendored files directly from `contracts/spec-vectors/fee/` (so reproducible contract build containers need zero network access to `spec`). Each family runs the subset that matches its VM integer width and asset kinds:
 
@@ -35,7 +35,7 @@ For every row matching the family's `bits` filter:
 
 ### `legs.json`
 
-For every scenario whose `applies_to` includes a tag owned by the family, map the scenario to a named test in `contracts/<family>/INVARIANTS.md` and assert all five fields of `expected[tag]`:
+For every scenario whose `applies_to` includes a tag owned by the family, map the scenario to a named test in `docs/04-contracts/<family>.md` and assert all five fields of `expected[tag]`:
 
 1. `merchant_received`: exact decimal atomic units received by the destination. (For `tvm.native`, this is the on-chain outgoing message value after subtracting the empty-body message forward fee from basechain config param 25; TON tests compute the exact forward fee from `getMsgForwardPrices(BASECHAIN)` on their test config.)
 2. `treasury_received`: exact decimal atomic units received by the treasury.
