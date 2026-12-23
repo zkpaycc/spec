@@ -9,8 +9,7 @@ This specification defines the binary payload layout, canonical encoding rules, 
 Related documents outside this specification:
 
 - TypeScript types (`IdFields`, `DecodedId`, `IdError`, `ParseResult`) live in `@zkpay/core` (`ts-sdk/packages/core`).
-- Later-family encoding drafts (`aptos`, `starknet`, `stellar`, `cosmwasm`) live in the experimental scheme drafts under `schemes/`.
-- CAIP-2, CAIP-10, and CAIP-19 mappings live in the registry documentation under `registry/`.
+- CAIP-2 and CAIP-19 spellings are listed in [`registry/schema/README.md`](../registry/schema/README.md#caip-spellings).
 - Design rationale and background notes live in the docs repository (`03-payment-id.md`).
 
 Stability rule: Rule IDs (`P1` to `P13`, `F-<family>-<n>`, `T1` to `T7`), family codes (`id/families.csv`), and term tags (`id/terms.csv`) MUST NEVER be renumbered or reused once assigned. Published byte rules MUST NEVER change; only backwards-compatible additions are permitted (see `id/CHANGELOG.md`).

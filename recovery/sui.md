@@ -1,6 +1,6 @@
 # Sui (`sui/1`) Offline Recovery Guide
 
-Follow these five numbered steps to verify a `sui/1` payment ID and sweep both `Coin<T>` objects and SIP-58 address balances without contacting any zkpay host (`TEST-16`).
+Follow these five numbered steps to verify a `sui/1` payment ID and sweep both `Coin<T>` objects and SIP-58 address balances without contacting any zkpay host.
 
 ---
 

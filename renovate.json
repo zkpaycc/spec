@@ -8,10 +8,9 @@
   },
   "packageRules": [
     {
-      "description": "Ignore major updates of Node.js, @types/node, and PostgreSQL images (adopted manually per D-153)",
+      "description": "Ignore major updates of Node.js and @types/node (adopted manually per D-153)",
       "matchPackageNames": [
         "node",
-        "postgres",
         "@types/node"
       ],
       "matchUpdateTypes": [

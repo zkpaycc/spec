@@ -1,6 +1,6 @@
 # Registry schemas
 
-JSON Schema (Draft 2020-12) definitions for the canonical zkpay registry (`D-97`, `D-155`, `D-170`, `ARCH-02`):
+JSON Schema (Draft 2020-12) definitions for the canonical zkpay registry (`D-97`, `D-155`, `D-170`):
 
 - `network.json`: per-network metadata (`caip2`, open `family`, payload `networkRef` hex bytes, `finality` policy with open `kind` and positive `reorgWindow`, open `capabilities`, and `explorers` path templates).
 - `asset.json`: official native and token asset metadata (`id`, `network`, open `standard`, `contract`, `decimals`, `symbol`, `sweepThreshold`, optional `tokenProgram` and `costInputs`).
@@ -17,9 +17,9 @@ Run `pnpm registry:validate` (Ajv 8 `ajv/dist/2020` + `ajv-formats`) to validate
 - Prohibition of RPC URLs and secret/key-like field names anywhere in canonical registry data.
 - Cross-reference integrity and uniqueness within `snapshot.json`.
 
-## ChainAgnostic Namespaces Verification (`ID-07`)
+## CAIP spellings
 
-Checked against `github.com/ChainAgnostic/namespaces` at commit `30e7faf3b61dc96fdf69117be91f330686859aaf` (2026-12-13, verified 2026-12-20):
+Which spellings are published by [ChainAgnostic namespaces](https://github.com/ChainAgnostic/namespaces) and which are zkpay's own.
 
 | Family | Published CAIP-2 | Published CAIP-19 | zkpay spelling used |
 | --- | --- | --- | --- |

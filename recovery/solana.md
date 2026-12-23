@@ -1,6 +1,6 @@
 # Solana (`solana/1`) Offline Recovery Guide
 
-Follow these five numbered steps to verify a `solana/1` payment ID and sweep native SOL, classic SPL Token, or Token-2022 balances without contacting any zkpay host (`TEST-14`).
+Follow these five numbered steps to verify a `solana/1` payment ID and sweep native SOL, classic SPL Token, or Token-2022 balances without contacting any zkpay host.
 
 ---
 

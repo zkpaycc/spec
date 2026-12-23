@@ -25,7 +25,7 @@ Check the `Scheme:` line (`eip155/1`, `solana/1`, `sui/1`) and follow that famil
 
 ## Where Canonical Contract Bytes Live
 
-Scheme records, artifact hashes, and IPFS CIDs are published in this repository under [`schemes/`](../schemes/) and on every tagged GitHub Release of `zkpaycc/contracts` and `zkpaycc/spec`.
+Scheme records, with their artifact hashes and, once frozen, IPFS pins, are in [`schemes/`](../schemes/).
 
 ## Family Guides
 

@@ -94,15 +94,10 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
-          DATA_DIR="registry/data"
-          if [ -z "$(find registry/data/networks -name '*.json' 2>/dev/null)" ]; then
-            DATA_DIR="registry/fixtures/valid"
-          fi
           mkdir -p .release
-          pnpm registry:build-snapshot --tag "$TAG_NAME" --commit "$COMMIT_SHA" --data "$DATA_DIR" --out .release
+          pnpm registry:build-snapshot --tag "$TAG_NAME" --commit "$COMMIT_SHA" --out .release
           SHA256="$(tr -d '\n' < .release/snapshot.sha256)"
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
-          echo "data_dir=$DATA_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Attest build provenance for canonical snapshot
         uses: actions/attest-build-provenance@v4.2.2
@@ -147,7 +142,6 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
           COMMIT_SHA: ${{ github.sha }}
           SHA256: ${{ steps.build.outputs.sha256 }}
-          DATA_DIR: ${{ steps.build.outputs.data_dir }}
         run: |
           git clone "https://x-access-token:${BOT_TOKEN}@github.com/zkpaycc/ts-sdk.git" .ts-sdk
           cd .ts-sdk
@@ -157,7 +151,6 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const ref = { tag: process.env.TAG_NAME, commit: process.env.COMMIT_SHA, sha256: process.env.SHA256 };
-            if (process.env.DATA_DIR !== "registry/data") ref.dataDir = process.env.DATA_DIR;
             fs.writeFileSync("packages/registry/spec-ref.json", JSON.stringify(ref));
           '
           cat > ".changeset/registry-${TAG_NAME}.md" <<EOF
@@ -176,4 +169,8 @@ jobs:
           git push -u origin "$BRANCH"
           GH_TOKEN="$BOT_TOKEN" gh pr create \
             --title "chore(registry): update snapshot to ${TAG_NAME}" \
-            --body "Automated registry snapshot update from \`zkpaycc/spec@${TAG_NAME}\` (\`${COMMIT_SHA}\`).\n\n- \`SNAPSHOT_SHA256\`: \`${SHA256}\`"
+            --body-file - <<EOF
+          Automated registry snapshot update from \`zkpaycc/spec@${TAG_NAME}\` (\`${COMMIT_SHA}\`).
+
+          - \`SNAPSHOT_SHA256\`: \`${SHA256}\`
+          EOF
