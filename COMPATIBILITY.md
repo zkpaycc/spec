@@ -36,7 +36,7 @@ A deprecated API route or field sends the `Deprecation` and `Sunset` headers for
 | Addition | Needs |
 | --- | --- |
 | Family | A code, its `F-<family>` rules in [`id/SPEC.md`](id/SPEC.md), format vectors, and everything a scheme and a network need |
-| Scheme | A record in `schemes/`, deposit vectors, a recovery page or a section in the family's page, and support in `@zkpay/sdk` next to every earlier scheme |
+| Scheme | A record in `schemes/`, deposit vectors, a recovery page or a section in the family's page, and support in the family's `@zkpay/sdk/<x>` adapter next to every earlier scheme. The adapter passes the `@zkpay/core/testing` conformance suite and the deposit vectors |
 | Network | Files in `registry/data/`, checked against the chain with `pnpm registry:probe` |
 | Asset | A file in `registry/data/assets/`, with the contract from the issuer and the decimals from the chain. A token that is not listed still works |
 | Term | A row in `id/terms.csv`, its encoding in `id/SPEC.md`, and valid and rejected vectors |
