@@ -11,14 +11,14 @@ Every zkpay v2 payment ID (`zkpay1...`) is self-contained. Even if every zkpay s
 ## Choosing a Recovery Path (Easiest First)
 
 1. **Browser Forward Tool (no install)**: Open the static Explorer mirror (from GitHub Releases or IPFS), paste the payment ID into `/x/<id>`, connect a wallet, verify the anchor check passes, and click **Forward**.
-2. **`zkpay-recover` CLI (one command)**: Run `npx zkpay-recover` or a signed standalone binary from GitHub Releases against any public RPC.
+2. **`zkpay-recover` CLI (one command)**: Run `npx zkpay-recover` (version 2.1.1 or later) or a signed standalone binary from GitHub Releases against any public RPC.
 3. **Block Explorer Write Tab (EVM)**: Paste the decoded `destination`, `digest`, and asset array into the verified factory contract's `sweep` function on Sourcify / Etherscan / Basescan / BscScan.
-4. **Zero-zkpay Developer Path**: Decode with [`tools/decode.mjs`](tools/decode.mjs) (plain Node.js >= 26, zero dependencies) and submit directly with native chain tools (`cast`, `solana`, `sui`).
+4. **Zero-zkpay Developer Path**: Decode with [`decode.mjs`](decode.mjs) (plain Node.js >= 26, zero dependencies) and submit directly with native chain tools (`cast`, `solana`, `sui`).
 
 ## Step 1: Decode Any Payment ID
 
 ```sh
-node recovery/tools/decode.mjs "<zkpay1...>"
+node recovery/decode.mjs "<zkpay1...>"
 ```
 
 Check the `Scheme:` line (`eip155/1`, `solana/1`, `sui/1`) and follow that family's guide below.
@@ -29,6 +29,6 @@ Scheme records, with their artifact hashes and, once frozen, IPFS pins, are in [
 
 ## Family Guides
 
-- **EVM (`eip155/1` — Ethereum, Base, BNB Smart Chain, and EVM testnets)**: [`eip155.md`](eip155.md)
-- **Solana (`solana/1` — Mainnet-beta, Devnet)**: [`solana.md`](solana.md)
-- **Sui (`sui/1` — Mainnet, Testnet)**: [`sui.md`](sui.md)
+- **EVM (`eip155/1` - Ethereum, Base, BNB Smart Chain, and EVM testnets)**: [`eip155.md`](eip155.md)
+- **Solana (`solana/1` - Mainnet-beta, Devnet)**: [`solana.md`](solana.md)
+- **Sui (`sui/1` - Mainnet, Testnet)**: [`sui.md`](sui.md)

@@ -1,20 +1,19 @@
 # Scheme records
 
-Each `<family>-<n>.json` file in this directory is the normative commitment record for one immutable zkpay contract scheme (`eip155/1`, `solana/1`, `sui/1`, `tvm/1`, `near/1`, `tron/1`, and any future v2 scheme). v1 (`eip155/0`) has no record in v2.
+`<family>-<n>.json` is the record of one contract scheme: how its deposit addresses are derived, what fee it takes, how it was built, the hash of every artifact, and where it is deployed. A wallet or auditor can check the contracts on chain against it.
 
-## Schema and validation
+[`schema.json`](schema.json) defines the fields. A scheme gets a record once its contract exists.
 
-- `schema.json` (JSON Schema Draft 2020-12) defines the shared fields, lifecycle freeze constraints, and per-family extensions.
-- Run `pnpm schemes:validate` to validate all records against `schema.json`, check filename and uniqueness invariants, enforce frozen-record immutability against a base git ref (`--base-ref <ref>`), and compare each record with the GitHub release named in `contracts_release` (`--verify-releases`): the tag must still point to the recorded `commit`, and every file in `artifacts` must match its recorded `sha256` and `bytes`.
-- `artifacts` lists every file in `contracts/artifacts/<family>-<n>/`. Release assets keep the same file names.
-- While a scheme is a draft, `artifacts` can be newer than the testnet contracts. `anchor` and `deployments` keep describing what is deployed until the next testnet deploy updates them.
-- `deploy_tx` and `deploy_block` name the transaction that created the anchor, so no deposit is older. On Sui that is the `create_registry` call. The package is published in an earlier transaction, recorded in `upgrade_cap_deleted_in`.
-- Every entry in `deployments` has a matching file in `registry/data/scheme-deployments/`. `pnpm registry:validate` fails when the anchor, package, deploy transaction, deploy block or treasury differs between the two.
-- Fixtures under `fixtures/valid/` and `fixtures/invalid/` exercise all six family shapes, open future-family extensibility, freeze requirements, and lifecycle immutability rules in `scripts/validate-schemes.test.ts`.
+## Fields that need explaining
 
-## Lifecycle and immutability
+- The fee is `ceil(amount * fee_bps / 10000)`, and the merchant gets the rest. At 50 bps, the fee of every scheme so far, `amount / 200 + (amount % 200 == 0 ? 0 : 1)` gives the same result and cannot overflow.
+- `artifacts` lists every file of the `contracts` release named in `contracts_release`, under the same names.
+- `deploy_tx` and `deploy_block` are the transaction that created the anchor, so no deposit is older. On Sui that is the `create_registry` call, and `upgrade_cap_deleted_in` is the earlier transaction that published the package.
+- `stranded_kinds` are the assets that the contract cannot move out of a deposit address.
+- While a scheme is a draft, `artifacts` can be newer than what is deployed. `anchor` and `deployments` always describe what is deployed.
 
-- Status progression: `draft -> frozen -> active -> issuance-closed -> recovery-only` (or `draft -> abandoned`).
-- A record with status `frozen` or later must set a non-null `frozen_at` timestamp, non-empty `artifacts`, `audits`, and `pins`, a `contracts_release` with its tag and commit, and all family-specific freeze fields (`plain_send_gas_floor`, `fee_gas`, `fee_overhead`, `immutables`, `program_hash`, `merchant_leg_bounce.plus16`, `gas_floors`).
-- A record with status `active` or later must have at least one entry in `deployments`.
-- Once `frozen_at` is set, CI allows only two additive lifecycle updates: appending new entries to `deployments` and advancing `status` forward along `frozen -> active -> issuance-closed -> recovery-only`. Any edit to `artifacts`, `frozen_at`, `audits`, `pins`, `contracts_release`, existing deployments, or any other field fails CI.
+## Status
+
+`draft -> frozen -> active -> issuance-closed -> recovery-only`, or `draft -> abandoned`.
+
+A frozen record needs its artifacts, audits, pins, contracts release, `frozen_at` and the fields of its family, and an `active` one also needs a deployment. From then on only two things may change: `status` moves forward, and `deployments` gets new entries. `pnpm schemes:validate --base-ref <commit>` checks that, and `--verify-releases` compares every artifact with the GitHub release.

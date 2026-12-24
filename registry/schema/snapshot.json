@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://spec.zkpay.cc/registry/schema/snapshot.json",
   "title": "zkpay Canonical Registry Snapshot",
-  "description": "Top-level shape of the RFC 8785 (JCS) canonical snapshot.json whose sha256 is pinned at every hop (D-97, D-155, ARCH-02). Excludes wallet registries and public RPC URLs.",
+  "description": "Top-level shape of the RFC 8785 (JCS) canonical snapshot.json whose sha256 is pinned at every hop. Excludes wallet registries and public RPC URLs.",
   "type": "object",
   "required": [
     "specRef",

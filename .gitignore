@@ -1,11 +1,5 @@
 node_modules/
-dist/
-coverage/
 .env
 .env.*
-!.env.example
+.release/
 .DS_Store
-*.tsbuildinfo
-
-__pycache__/
-*.pyc

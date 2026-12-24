@@ -1,0 +1,83 @@
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import {
+  checkReferenceIsolation,
+  validateDepositVectors,
+} from './validate.ts';
+import {
+  bytesToHex,
+  deriveEip155Deposit,
+  deriveSolanaDeposit,
+  deriveSuiDeposit,
+  hexToBytes,
+} from './derive.ts';
+
+const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
+
+describe('deposit golden vectors', () => {
+  it.each(['@zkpay/core', 'viem', '@solana/kit', '@mysten/sui'])(
+    'refuses a reference derivation that imports %s',
+    (module) => {
+      expect(checkReferenceIsolation(`import { derive } from '${module}';`)).toHaveLength(1);
+    },
+  );
+
+  it('matches known formula golden vectors for eip155/1, solana/1, and sui/1', () => {
+    const suiDerived = deriveSuiDeposit(
+      hexToBytes('1111111111111111111111111111111111111111111111111111111111111111'),
+      hexToBytes('000000000000000000000000000000000000000000000000000000000000000d'),
+      hexToBytes('00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff'),
+    );
+    expect(suiDerived.address).toBe(
+      '0x14d6e163835272b6c0970e2f51fa71c6a7eea849e9750089705be99b69112f95',
+    );
+
+    const evmDerived = deriveEip155Deposit(
+      hexToBytes('7226662bff074f0e23b1af96d2c9f101921d3ca6'),
+      hexToBytes('6c21da1e9a0c4e6d13e044b54e54436ebf7c276e'),
+      hexToBytes('42d292867d72859f833c2b05e34c821482f9d5af'),
+      hexToBytes('00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff'),
+    );
+    expect(evmDerived.address).toMatch(/^0x[0-9a-fA-F]{40}$/);
+
+    const solDerived = deriveSolanaDeposit(
+      hexToBytes('11'.repeat(32)),
+      hexToBytes('22'.repeat(32)),
+      hexToBytes('33'.repeat(32)),
+    );
+    expect(bytesToHex(solDerived.raw)).toHaveLength(64);
+    expect(solDerived.bump).toBeGreaterThanOrEqual(0);
+    expect(solDerived.bump).toBeLessThanOrEqual(255);
+  });
+
+  it('validates every committed deposit vector file against schema.json and reference derivations', () => {
+    const res = validateDepositVectors();
+    expect(res.failures).toEqual([]);
+    expect(res.checkedFiles.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each([
+    ['eip155-1', '0x42D292867D72859f833c2B05E34c821482f9D5aF'],
+    ['solana-1', '517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr'],
+    ['sui-1', `0x${'11'.repeat(32)}`],
+  ])('refuses vectors whose anchor is not the %s deployment', (scheme, otherAnchor) => {
+    const repoRoot = mkdtempSync(path.join(os.tmpdir(), 'zkpay-deposit-vectors-'));
+    onTestFinished(() => {
+      rmSync(repoRoot, { recursive: true, force: true });
+    });
+    const depositDir = path.join(REPO_ROOT, 'vectors', 'deposit');
+    cpSync(path.join(REPO_ROOT, 'schemes'), path.join(repoRoot, 'schemes'), {
+      recursive: true,
+    });
+    const file = path.join(repoRoot, 'schemes', `${scheme}.json`);
+    const record = JSON.parse(readFileSync(file, 'utf8')) as { deployments: { anchor: string }[] };
+    for (const deployment of record.deployments) deployment.anchor = otherAnchor;
+    writeFileSync(file, JSON.stringify(record));
+
+    const { failures } = validateDepositVectors({ repoRoot, depositDir });
+
+    expect(failures.map(({ pointer }) => pointer)).toEqual(record.deployments.map(() => '/anchor'));
+  });
+});

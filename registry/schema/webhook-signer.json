@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://spec.zkpay.cc/registry/schema/webhook-signer.json",
   "title": "zkpay Registry Webhook Signer Entry",
-  "description": "Public operator signing address used for offline EIP-712 webhook signature verification (D-61, ARCH-02). Never contains private keys or secrets.",
+  "description": "Public operator signing address used for offline EIP-712 webhook signature verification. Never contains private keys or secrets.",
   "type": "object",
   "required": ["address", "environment", "status"],
   "propertyNames": {

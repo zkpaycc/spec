@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   {
-    ignores: ['coverage/**', 'dist/**', 'node_modules/**', 'recovery/tools/**'],
+    ignores: ['node_modules/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
@@ -12,16 +12,13 @@ export default defineConfig(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: [
-            'eslint.config.mjs',
-            'scripts/check-registries.mjs',
-            'scripts/check-vector-coverage.mjs',
-          ],
+          allowDefaultProject: ['eslint.config.mjs'],
         },
         tsconfigRootDir: import.meta.dirname,
       },
     },
     rules: {
+      'no-undef': 'off',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/ban-ts-comment': [
         'error',

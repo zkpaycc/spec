@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://spec.zkpay.cc/registry/schema/scheme-deployment.json",
   "title": "zkpay Registry Scheme Deployment Entry",
-  "description": "Records one scheme deployment on one network (ARCH-02). TBD-<task id> placeholders are permitted only while status is 'planned'.",
+  "description": "Records one scheme deployment on one network. TBD-<task id> placeholders are permitted only while status is 'planned'.",
   "type": "object",
   "required": [
     "caip2",
@@ -30,7 +30,7 @@
     "status": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Open string deployment lifecycle status (D-170). Known statuses: planned, active, issuance-closed, recovery-only.",
+      "description": "Open string deployment lifecycle status. Known statuses: planned, active, issuance-closed, recovery-only.",
       "examples": ["planned", "active", "issuance-closed", "recovery-only"]
     },
     "anchor": {

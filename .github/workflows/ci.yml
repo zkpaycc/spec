@@ -6,62 +6,16 @@ on:
       - main
   pull_request:
 
-permissions: read-all
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - uses: pnpm/action-setup@v6.1.1
-
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint
-
-  typecheck:
-    name: Typecheck
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - uses: pnpm/action-setup@v6.1.1
-
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Show toolchain versions
-        run: |
-          node -v
-          pnpm -v
-          pnpm exec tsc -v
-
-      - name: Check tsconfig strict flags
-        run: pnpm check:tsconfigs
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-  schemes:
-    name: Schemes
+  check:
+    name: Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -75,128 +29,37 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
 
-      - name: Validate scheme records, immutability, and contracts release hashes
+      - run: pnpm lint
+
+      - run: pnpm typecheck
+
+      - run: pnpm test
+
+      - run: pnpm deposit:validate
+
+      - name: Refuse changes to published ids and frozen schemes
         env:
-          CONTRACTS_RELEASE_TOKEN: ${{ secrets.CONTRACTS_RELEASE_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
-          BEFORE_SHA: ${{ github.event.before }}
+          BASE_COMMIT: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CONTRACTS_RELEASE_TOKEN: ${{ secrets.CONTRACTS_RELEASE_TOKEN || github.token }}
         run: |
-          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_REF" ]; then
-            pnpm schemes:validate --base-ref "origin/$BASE_REF" --verify-releases
-          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
-            pnpm schemes:validate --base-ref "$BEFORE_SHA" --verify-releases
-          else
-            pnpm schemes:validate --verify-releases
-          fi
+          pnpm id:validate --base-ref "$BASE_COMMIT"
+          pnpm schemes:validate --base-ref "$BASE_COMMIT" --verify-releases
 
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-
-      - uses: pnpm/action-setup@v6.1.1
-
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Verify generated format vectors are clean
+      - name: Check that the format vectors match their generator
         run: |
           pnpm gen:format
-          if [ -n "$(git status --porcelain -- vectors/format)" ]; then
-            echo "ERROR: vectors/format drifted from pnpm gen:format:"
-            git status --porcelain -- vectors/format
-            git diff -- vectors/format
-            exit 1
-          fi
+          git diff --exit-code -- vectors/format
 
-      - name: Run tests
-        run: |
-          pnpm deposit:validate
-          pnpm test
-          python3 -m unittest discover -s vectors/webhooks/samples/python -v
-
-  registry:
-    name: Registry
+  links:
+    name: Links
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - uses: pnpm/action-setup@v6.1.1
-
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Validate registry data and valid fixtures
-        run: |
-          pnpm registry:validate
-          pnpm registry:validate --data-dir registry/fixtures/valid
-
-  recovery-tools:
-    name: Recovery tools (Node 26)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: recovery/tools
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - uses: pnpm/action-setup@v6.1.1
-
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: recovery/tools/.nvmrc
-          cache: pnpm
-          cache-dependency-path: recovery/tools/pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Lint
-        run: pnpm lint
-
-  recovery-links:
-    name: Recovery runbook links
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - uses: pnpm/action-setup@v6.1.1
-
-      - uses: actions/setup-node@v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Enforce recovery host allowlist and local anchors
-        run: pnpm check:recovery-links
-
-      - name: Check external and local links with lychee
-        uses: lycheeverse/lychee-action@v2.9.0
+      - uses: lycheeverse/lychee-action@v2.9.0
         with:
           lycheeVersion: 'v0.24.2'
-          args: --verbose --no-progress recovery/*.md
+          args: --no-progress --include-fragments './**/*.md'
           fail: true

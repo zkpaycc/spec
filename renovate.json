@@ -8,7 +8,7 @@
   },
   "packageRules": [
     {
-      "description": "Ignore major updates of Node.js and @types/node (adopted manually per D-153)",
+      "description": "Ignore major updates of Node.js and @types/node (adopted by hand)",
       "matchPackageNames": [
         "node",
         "@types/node"

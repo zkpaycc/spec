@@ -39,7 +39,7 @@
   ],
   "sources": {
     "finality": "https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/",
-    "capabilities": "Verified read-only by registry/scripts/probe-network.ts (registry/probes/launch-networks.json)",
-    "sweepGas": "Measured on pinned fork block 140780371 (default) via contracts/evm/test/fork/SweepGasMeasure.t.sol (registry/probes/evm-08-sweep-gas.json)"
+    "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
+    "sweepGas": "Measured on pinned fork block 140780371 (default) via contracts/evm/test/fork/SweepGasMeasure.t.sol"
   }
 }
