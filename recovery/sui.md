@@ -9,14 +9,12 @@ Follow these five numbered steps to verify a `sui/1` payment ID and sweep both `
 ### Manual (`decode.mjs`, zero dependencies)
 
 ```sh
-node recovery/tools/decode.mjs "<zkpay1...>" --json
+node recovery/decode.mjs "<zkpay1...>" --json
 ```
 
 Record `networkRef` (4-byte prefix of base58-decoded `chainIdentifier`: `0x35834a8a` mainnet, `0x4c78adac` testnet), `anchor` (32-byte shared `Registry` object ID), `destination` (32-byte merchant address), `digest` (32-byte hex), and any UTF-8 `asset` coin type (absent for native `0x2::sui::SUI`).
 
 ### CLI (`zkpay-recover`)
-
-Requires `zkpay-recover >= 1.0.0-next.0`.
 
 ```sh
 npx zkpay-recover show "<zkpay1...>" --json
@@ -68,8 +66,6 @@ The deposit address is `sui::derived_object::derive_address(registry, bcs(vector
 
 ### CLI (`zkpay-recover`)
 
-Requires `zkpay-recover >= 1.0.0-next.0`.
-
 ```sh
 npx zkpay-recover address "<zkpay1...>" --rpc https://fullnode.mainnet.sui.io:443
 npx zkpay-recover balances "<zkpay1...>" --rpc https://fullnode.mainnet.sui.io:443
@@ -100,8 +96,6 @@ Both sweep functions take the shared `Registry` (`&mut`) and the system `FreezeL
 Open the static Explorer mirror (from GitHub Releases or IPFS), navigate to `/x/<zkpay1...>`, wait for the anchor check to verify the immutable package, connect any Wallet Standard Sui wallet, and click **Forward**.
 
 ### Path B: `zkpay-recover` CLI
-
-Requires `zkpay-recover >= 1.0.0-next.0`.
 
 ```sh
 npx zkpay-recover sweep "<zkpay1...>" \

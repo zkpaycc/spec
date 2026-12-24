@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-Report security vulnerabilities privately to **security@zkpay.cc** or through GitHub Private Vulnerability Reporting on this repository once public.
+Report security vulnerabilities privately to **security@zkpay.cc** or through GitHub private vulnerability reporting on this repository.
 
 Do **not** open public GitHub issues for suspected security vulnerabilities.
 

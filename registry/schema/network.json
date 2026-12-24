@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://spec.zkpay.cc/registry/schema/network.json",
   "title": "zkpay Registry Network Entry",
-  "description": "Describes one blockchain network in the canonical zkpay registry (ARCH-02, D-97, D-170). Never contains RPC URLs or secrets.",
+  "description": "Describes one blockchain network in the canonical zkpay registry. Never contains RPC URLs or secrets.",
   "type": "object",
   "required": [
     "caip2",
@@ -28,13 +28,13 @@
     "family": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Open string family identifier (D-170). Known launch and planned families: eip155, tron, solana, tvm, sui, near.",
+      "description": "Open string family identifier. Known launch and planned families: eip155, tron, solana, tvm, sui, near.",
       "examples": ["eip155", "tron", "solana", "tvm", "sui", "near"]
     },
     "networkRef": {
       "type": "string",
       "pattern": "^0x([0-9a-f]{2})+$",
-      "description": "Exact lowercase hex bytes of the network ref as encoded inside a format 0x02 payment ID payload (D-15)."
+      "description": "Exact lowercase hex bytes of the network ref as encoded inside a format 0x02 payment ID payload."
     },
     "name": {
       "type": "string",
@@ -45,7 +45,7 @@
     },
     "launchable": {
       "type": "boolean",
-      "description": "Optional explicit launchability flag; set false on EVM chains where nickProxy is blocked (D-81)."
+      "description": "Optional explicit launchability flag; set false on EVM chains where nickProxy is blocked."
     },
     "finality": {
       "type": "object",
@@ -59,7 +59,7 @@
         "kind": {
           "type": "string",
           "minLength": 1,
-          "description": "Open finality model kind (D-170). Known kinds defined in docs/05-backend/monitor.md ('Finality policy'): tag, depth, solidified, commitment, masterchain, checkpoint, final; or TBD-<task id>.",
+          "description": "Open finality model kind. Known kinds: tag, depth, solidified, commitment, masterchain, checkpoint, final; or TBD-<task id>.",
           "examples": [
             "tag",
             "depth",
@@ -91,7 +91,7 @@
     },
     "capabilities": {
       "type": "object",
-      "description": "Open map of chain capability flags affecting monitor, sweeper, or deploy code paths (D-81, D-82, D-83). Future families may add flags without a schema version bump.",
+      "description": "Open map of chain capability flags affecting monitor, sweeper, or deploy code paths. Future families may add flags without a schema version bump.",
       "propertyNames": {
         "not": {
           "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
@@ -120,14 +120,14 @@
             { "type": "boolean" },
             { "$ref": "#/$defs/tbdPlaceholder" }
           ],
-          "description": "Whether EIP-8037 state creation gas rules are active on this network (D-81, D-82)."
+          "description": "Whether EIP-8037 state creation gas rules are active on this network."
         },
         "nickProxy": {
           "oneOf": [
             { "type": "string", "enum": ["present", "installable", "blocked"] },
             { "$ref": "#/$defs/tbdPlaceholder" }
           ],
-          "description": "Status of Nick's deterministic deployer 0x4e59...956C on EVM networks (D-81)."
+          "description": "Status of Nick's deterministic deployer 0x4e59...956C on EVM networks."
         }
       },
       "additionalProperties": true
@@ -141,7 +141,7 @@
     },
     "fees": {
       "type": "object",
-      "description": "Optional per-network fee model metadata (e.g. eip1559, l1FeeMethod populated by EVM-08).",
+      "description": "Optional per-network fee model metadata (e.g. eip1559, l1FeeMethod).",
       "propertyNames": {
         "not": {
           "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
@@ -151,7 +151,7 @@
     },
     "schemes": {
       "type": "object",
-      "description": "Optional per-scheme network cost inputs (e.g. schemes['eip155/1'].sweepGas populated by EVM-08, schemes['solana/1'].sweepCost populated by SOL-06, schemes['sui/1'].sweepCost populated by SUI-04).",
+      "description": "Optional per-scheme network cost inputs (e.g. schemes['eip155/1'].sweepGas, schemes['solana/1'].sweepCost, schemes['sui/1'].sweepCost).",
       "propertyNames": {
         "pattern": "^[a-z0-9]+/[0-9]+$"
       },
@@ -248,7 +248,7 @@
     },
     "sources": {
       "type": "object",
-      "description": "Optional provenance notes and documentation URLs backing finality and capability readings (ARCH-03).",
+      "description": "Optional provenance notes and documentation URLs backing finality and capability readings.",
       "propertyNames": {
         "not": {
           "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"

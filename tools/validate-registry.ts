@@ -1,0 +1,526 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
+import addFormatsModule from 'ajv-formats';
+import { checkSchemeDeployments } from './check-scheme-deployments.ts';
+
+export type RegistryEntryKind =
+  | 'network'
+  | 'asset'
+  | 'scheme-deployment'
+  | 'webhook-signer'
+  | 'snapshot'
+  | 'public-rpcs';
+
+export interface RegistryValidationFailure {
+  readonly file: string;
+  readonly pointer: string;
+  readonly message: string;
+}
+
+export interface RegistryValidationResult {
+  readonly checkedFiles: readonly string[];
+  readonly failures: readonly RegistryValidationFailure[];
+}
+
+interface NetworkShape {
+  readonly caip2: string;
+  readonly family: string;
+  readonly networkRef: string;
+}
+
+interface AssetShape {
+  readonly id: string;
+  readonly network: string;
+}
+
+interface SchemeDeploymentShape {
+  readonly caip2: string;
+  readonly scheme: string;
+  readonly status: string;
+}
+
+interface WebhookSignerShape {
+  readonly address: string;
+  readonly environment: string;
+}
+
+interface SnapshotShape {
+  readonly networks: readonly NetworkShape[];
+  readonly assets: readonly AssetShape[];
+  readonly schemeDeployments: readonly SchemeDeploymentShape[];
+  readonly webhookSigners: readonly WebhookSignerShape[];
+}
+
+const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const FORBIDDEN_KEY_RE =
+  /(^|[_-])(rpc|endpoint|secret|password|mnemonic|key|bearer)($|[_-])|rpcurl|apikey|privatekey|authtoken|accesstoken/i;
+const WS_URL_RE = /^wss?:\/\//i;
+const HTTP_URL_RE = /^https?:\/\//i;
+const ALLOWED_URL_ANCESTOR_KEYS = new Set(['explorers', 'sources', 'logo']);
+
+const REPO_ROOT = path.resolve(import.meta.dirname, '..');
+
+function encodeBase58(bytes: Uint8Array): string {
+  let leadingZeros = 0;
+  for (const byte of bytes) {
+    if (byte === 0) {
+      leadingZeros += 1;
+    } else {
+      break;
+    }
+  }
+
+  let value = 0n;
+  for (const byte of bytes) {
+    value = (value << 8n) | BigInt(byte);
+  }
+
+  let encoded = '';
+  while (value > 0n) {
+    const rem = Number(value % 58n);
+    encoded = (BASE58_ALPHABET[rem] ?? '') + encoded;
+    value /= 58n;
+  }
+
+  return '1'.repeat(leadingZeros) + encoded;
+}
+
+function hexToBytes(hexWithPrefix: string): Uint8Array | null {
+  if (!/^0x([0-9a-f]{2})+$/.test(hexWithPrefix)) {
+    return null;
+  }
+  const body = hexWithPrefix.slice(2);
+  const out = new Uint8Array(body.length / 2);
+  for (let i = 0; i < out.length; i += 1) {
+    out[i] = Number.parseInt(body.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function checkNetworkRefCaip2Consistency(
+  network: NetworkShape,
+  file: string,
+  basePointer: string,
+): RegistryValidationFailure[] {
+  const failures: RegistryValidationFailure[] = [];
+  const bytes = hexToBytes(network.networkRef);
+  if (bytes === null) {
+    return failures;
+  }
+
+  const pointer = `${basePointer}/caip2`;
+
+  if (network.family === 'eip155') {
+    if (bytes.length > 8 || bytes[0] === 0) {
+      failures.push({
+        file,
+        pointer: `${basePointer}/networkRef`,
+        message: 'eip155 networkRef must be a minimal big-endian positive chain ID (no leading 0x00 byte, 1..8 bytes)',
+      });
+      return failures;
+    }
+    let chainId = 0n;
+    for (const byte of bytes) {
+      chainId = (chainId << 8n) | BigInt(byte);
+    }
+    const expected = `eip155:${chainId.toString(10)}`;
+    if (network.caip2 !== expected) {
+      failures.push({
+        file,
+        pointer,
+        message: `eip155 caip2 "${network.caip2}" disagrees with networkRef ${network.networkRef} (expected "${expected}")`,
+      });
+    }
+  } else if (network.family === 'tron') {
+    if (bytes.length === 0 || bytes.length > 32 || bytes[0] === 0) {
+      failures.push({
+        file,
+        pointer: `${basePointer}/networkRef`,
+        message: 'tron networkRef must be a minimal big-endian positive chain ID (1..32 bytes, no leading 0x00)',
+      });
+      return failures;
+    }
+    let chainId = 0n;
+    for (const byte of bytes) {
+      chainId = (chainId << 8n) | BigInt(byte);
+    }
+    const expected = `tron:${chainId.toString(10)}`;
+    if (network.caip2 !== expected) {
+      failures.push({
+        file,
+        pointer,
+        message: `tron caip2 "${network.caip2}" disagrees with networkRef ${network.networkRef} (expected "${expected}")`,
+      });
+    }
+  } else if (network.family === 'solana') {
+    if (bytes.length !== 32) {
+      failures.push({
+        file,
+        pointer: `${basePointer}/networkRef`,
+        message: `solana networkRef must be the 32-byte genesis hash (got ${String(bytes.length)} bytes)`,
+      });
+      return failures;
+    }
+    const expected = `solana:${encodeBase58(bytes).slice(0, 32)}`;
+    if (network.caip2 !== expected) {
+      failures.push({
+        file,
+        pointer,
+        message: `solana caip2 "${network.caip2}" disagrees with networkRef ${network.networkRef} (expected "${expected}")`,
+      });
+    }
+  } else if (network.family === 'tvm') {
+    if (bytes.length !== 4) {
+      failures.push({
+        file,
+        pointer: `${basePointer}/networkRef`,
+        message: `tvm networkRef must be a 4-byte signed int32 global ID (got ${String(bytes.length)} bytes)`,
+      });
+      return failures;
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const globalId = view.getInt32(0, false);
+    const expected = `tvm:${String(globalId)}`;
+    if (network.caip2 !== expected) {
+      failures.push({
+        file,
+        pointer,
+        message: `tvm caip2 "${network.caip2}" disagrees with networkRef ${network.networkRef} (expected "${expected}")`,
+      });
+    }
+  } else if (network.family === 'sui') {
+    if (bytes.length !== 4) {
+      failures.push({
+        file,
+        pointer: `${basePointer}/networkRef`,
+        message: `sui networkRef must be a 4-byte chain identifier (got ${String(bytes.length)} bytes)`,
+      });
+    }
+    if (!/^sui:[a-z0-9-]+$/.test(network.caip2)) {
+      failures.push({
+        file,
+        pointer,
+        message: `sui caip2 "${network.caip2}" must match ^sui:[a-z0-9-]+$`,
+      });
+    }
+  } else if (network.family === 'near') {
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    if (!/^[a-z0-9-]+$/.test(decoded)) {
+      failures.push({
+        file,
+        pointer: `${basePointer}/networkRef`,
+        message: `near networkRef must encode lowercase ASCII [a-z0-9-]+ (decoded "${decoded}")`,
+      });
+      return failures;
+    }
+    const expected = `near:${decoded}`;
+    if (network.caip2 !== expected) {
+      failures.push({
+        file,
+        pointer,
+        message: `near caip2 "${network.caip2}" disagrees with networkRef ${network.networkRef} (expected "${expected}")`,
+      });
+    }
+  }
+
+  return failures;
+}
+
+function scanForbiddenRpcOrSecrets(
+  value: unknown,
+  file: string,
+  pointer: string,
+  insideAllowedUrlField: boolean,
+): RegistryValidationFailure[] {
+  const failures: RegistryValidationFailure[] = [];
+
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i += 1) {
+      failures.push(
+        ...scanForbiddenRpcOrSecrets(
+          value[i],
+          file,
+          `${pointer}/${String(i)}`,
+          insideAllowedUrlField,
+        ),
+      );
+    }
+    return failures;
+  }
+
+  if (value !== null && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+      const childPointer = `${pointer}/${key}`;
+      if (FORBIDDEN_KEY_RE.test(key)) {
+        failures.push({
+          file,
+          pointer: childPointer,
+          message: `Forbidden RPC or secret-like field name "${key}" in canonical registry data`,
+        });
+      }
+      const nextAllowed = insideAllowedUrlField || ALLOWED_URL_ANCESTOR_KEYS.has(key);
+      failures.push(...scanForbiddenRpcOrSecrets(child, file, childPointer, nextAllowed));
+    }
+    return failures;
+  }
+
+  if (typeof value === 'string') {
+    if (WS_URL_RE.test(value)) {
+      failures.push({
+        file,
+        pointer: pointer.length > 0 ? pointer : '/',
+        message: `WebSocket RPC URL "${value}" is forbidden in canonical registry data`,
+      });
+    } else if (HTTP_URL_RE.test(value) && !insideAllowedUrlField) {
+      failures.push({
+        file,
+        pointer: pointer.length > 0 ? pointer : '/',
+        message: `URL "${value}" is forbidden outside explorers, logo, or sources (RPC URLs belong in public-rpcs.json)`,
+      });
+    }
+  }
+
+  return failures;
+}
+
+function formatAjvErrors(errors: readonly ErrorObject[] | null | undefined, file: string): RegistryValidationFailure[] {
+  if (errors === null || errors === undefined) {
+    return [];
+  }
+  return errors.map((err) => {
+    const pointer = err.instancePath.length > 0 ? err.instancePath : '/';
+    let message = err.message ?? err.keyword;
+    if (err.keyword === 'additionalProperties') {
+      const prop = (err.params as { additionalProperty?: string }).additionalProperty;
+      if (prop !== undefined) {
+        message = `must NOT have additional property "${prop}"`;
+      }
+    } else if (err.keyword === 'propertyNames') {
+      const prop = (err.params as { propertyName?: string }).propertyName;
+      if (prop !== undefined) {
+        message = `property name "${prop}" is not allowed (RPC URLs and key/secret fields are forbidden)`;
+      }
+    }
+    return { file, pointer, message };
+  });
+}
+
+export interface RegistryValidatorBundle {
+  readonly validate: (kind: RegistryEntryKind, data: unknown, fileLabel: string) => RegistryValidationFailure[];
+}
+
+export function createRegistryValidators(): RegistryValidatorBundle {
+  const dir = path.join(REPO_ROOT, 'registry', 'schema');
+  const ajv = new Ajv2020({
+    strict: true,
+    allErrors: true,
+    verbose: false,
+  });
+  addFormatsModule.default(ajv);
+
+  const schemaFiles: readonly { kind: RegistryEntryKind; filename: string }[] = [
+    { kind: 'network', filename: 'network.json' },
+    { kind: 'asset', filename: 'asset.json' },
+    { kind: 'scheme-deployment', filename: 'scheme-deployment.json' },
+    { kind: 'webhook-signer', filename: 'webhook-signer.json' },
+    { kind: 'snapshot', filename: 'snapshot.json' },
+    { kind: 'public-rpcs', filename: 'public-rpcs.json' },
+  ];
+
+  const loaded = new Map<RegistryEntryKind, Record<string, unknown>>();
+  for (const entry of schemaFiles) {
+    const fullPath = path.join(dir, entry.filename);
+    const schemaObj = JSON.parse(readFileSync(fullPath, 'utf8')) as Record<string, unknown>;
+    loaded.set(entry.kind, schemaObj);
+    if (entry.kind !== 'snapshot') {
+      ajv.addSchema(schemaObj);
+    }
+  }
+
+  const compiled = new Map<RegistryEntryKind, ValidateFunction>();
+  for (const entry of schemaFiles) {
+    const schemaObj = loaded.get(entry.kind);
+    if (schemaObj === undefined) {
+      throw new Error(`Missing schema for ${entry.kind}`);
+    }
+    const id = schemaObj['$id'];
+    const validator =
+      entry.kind === 'snapshot'
+        ? ajv.compile(schemaObj)
+        : typeof id === 'string'
+          ? ajv.getSchema(id)
+          : undefined;
+    if (validator === undefined) {
+      throw new Error(`Failed to compile schema ${entry.filename}`);
+    }
+    compiled.set(entry.kind, validator);
+  }
+
+  function validateSnapshotCrossRefs(snapshot: SnapshotShape, file: string): RegistryValidationFailure[] {
+    const failures: RegistryValidationFailure[] = [];
+    const seenNetworks = new Set<string>();
+    for (let i = 0; i < snapshot.networks.length; i += 1) {
+      const net = snapshot.networks[i];
+      if (net === undefined) continue;
+      if (seenNetworks.has(net.caip2)) {
+        failures.push({
+          file,
+          pointer: `/networks/${String(i)}/caip2`,
+          message: `Duplicate network caip2 "${net.caip2}"`,
+        });
+      }
+      seenNetworks.add(net.caip2);
+      failures.push(...checkNetworkRefCaip2Consistency(net, file, `/networks/${String(i)}`));
+    }
+
+    const seenAssets = new Set<string>();
+    for (let i = 0; i < snapshot.assets.length; i += 1) {
+      const asset = snapshot.assets[i];
+      if (asset === undefined) continue;
+      if (seenAssets.has(asset.id)) {
+        failures.push({
+          file,
+          pointer: `/assets/${String(i)}/id`,
+          message: `Duplicate asset id "${asset.id}"`,
+        });
+      }
+      seenAssets.add(asset.id);
+      if (!seenNetworks.has(asset.network)) {
+        failures.push({
+          file,
+          pointer: `/assets/${String(i)}/network`,
+          message: `Asset references unknown network "${asset.network}"`,
+        });
+      }
+    }
+
+    const seenDeployments = new Set<string>();
+    for (let i = 0; i < snapshot.schemeDeployments.length; i += 1) {
+      const dep = snapshot.schemeDeployments[i];
+      if (dep === undefined) continue;
+      const key = `${dep.caip2}#${dep.scheme}`;
+      if (seenDeployments.has(key)) {
+        failures.push({
+          file,
+          pointer: `/schemeDeployments/${String(i)}`,
+          message: `Duplicate schemeDeployment for "${key}"`,
+        });
+      }
+      seenDeployments.add(key);
+      if (!seenNetworks.has(dep.caip2)) {
+        failures.push({
+          file,
+          pointer: `/schemeDeployments/${String(i)}/caip2`,
+          message: `schemeDeployment references unknown network "${dep.caip2}"`,
+        });
+      }
+    }
+
+    const seenSigners = new Set<string>();
+    for (let i = 0; i < snapshot.webhookSigners.length; i += 1) {
+      const signer = snapshot.webhookSigners[i];
+      if (signer === undefined) continue;
+      const key = `${signer.environment}#${signer.address.toLowerCase()}`;
+      if (seenSigners.has(key)) {
+        failures.push({
+          file,
+          pointer: `/webhookSigners/${String(i)}/address`,
+          message: `Duplicate webhookSigner "${signer.address}" in environment "${signer.environment}"`,
+        });
+      }
+      seenSigners.add(key);
+    }
+
+    return failures;
+  }
+
+  return {
+    validate(kind: RegistryEntryKind, data: unknown, fileLabel: string): RegistryValidationFailure[] {
+      const validator = compiled.get(kind);
+      if (validator === undefined) {
+        return [{ file: fileLabel, pointer: '/', message: `Unknown registry entry kind "${kind}"` }];
+      }
+
+      const failures: RegistryValidationFailure[] = [];
+      const ok = validator(data);
+      if (!ok) {
+        failures.push(...formatAjvErrors(validator.errors, fileLabel));
+      }
+
+      if (kind !== 'public-rpcs') {
+        failures.push(...scanForbiddenRpcOrSecrets(data, fileLabel, '', false));
+      }
+
+      if (ok && kind === 'network') {
+        failures.push(...checkNetworkRefCaip2Consistency(data as NetworkShape, fileLabel, ''));
+      }
+
+      if (ok && kind === 'snapshot') {
+        failures.push(...validateSnapshotCrossRefs(data as SnapshotShape, fileLabel));
+      }
+
+      return failures;
+    },
+  };
+}
+
+function kindOfDataFile(file: string): RegistryEntryKind | null {
+  switch (file.split(path.sep)[0]) {
+    case 'networks':
+      return 'network';
+    case 'assets':
+      return 'asset';
+    case 'scheme-deployments':
+      return 'scheme-deployment';
+    case 'webhook-signers.json':
+      return 'webhook-signer';
+    case 'public-rpcs.json':
+      return 'public-rpcs';
+    default:
+      return null;
+  }
+}
+
+export function validateRegistryDataDir(dataDir: string): RegistryValidationResult {
+  const validators = createRegistryValidators();
+  const checkedFiles = readdirSync(dataDir, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.json'))
+    .sort();
+
+  const failures = checkedFiles.flatMap((file) => {
+    const kind = kindOfDataFile(file);
+    if (kind === null) {
+      return [{ file, pointer: '/', message: 'is not a registry data file' }];
+    }
+    const content: unknown = JSON.parse(readFileSync(path.join(dataDir, file), 'utf8'));
+    if (kind !== 'webhook-signer') return validators.validate(kind, content, file);
+    if (!Array.isArray(content)) return [{ file, pointer: '/', message: 'must be an array' }];
+    return content.flatMap((signer: unknown, index) =>
+      validators
+        .validate(kind, signer, file)
+        .map((failure) => ({ ...failure, pointer: `/${String(index)}${failure.pointer}` })),
+    );
+  });
+
+  return { checkedFiles, failures };
+}
+
+/** Validates the registry data, and then its deployments against the scheme records. */
+export function validateRegistry(repoRoot = REPO_ROOT): RegistryValidationResult {
+  const result = validateRegistryDataDir(path.join(repoRoot, 'registry', 'data'));
+  return result.failures.length > 0
+    ? result
+    : { ...result, failures: checkSchemeDeployments(repoRoot) };
+}
+
+if (import.meta.main) {
+  parseArgs({ options: {} });
+  const { checkedFiles, failures } = validateRegistry();
+  for (const { file, pointer, message } of failures) {
+    console.error(`FAIL ${file} ${pointer}: ${message}`);
+  }
+  if (failures.length > 0) process.exitCode = 1;
+  else console.log(`registry:validate OK (${String(checkedFiles.length)} files)`);
+}

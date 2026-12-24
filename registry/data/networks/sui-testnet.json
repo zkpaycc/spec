@@ -40,6 +40,6 @@
   "sources": {
     "finality": "https://docs.sui.io/concepts/sui-architecture/transaction-lifecycle",
     "networkRef": "Verified via GraphQL chainIdentifier (69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD -> 0x4c78adac)",
-    "sweepCost": "Measured from live sui/1 public testnet sweeps on protocol 147 (zkpaycc/docs research/measurements.md#sui-sweeps-on-testnet)"
+    "sweepCost": "Measured from live sui/1 public testnet sweeps on protocol 147"
   }
 }

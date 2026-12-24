@@ -1,45 +1,35 @@
-# Webhook Receiver Conformance Kit (`WH-06`)
+# Webhook signatures
 
-This directory contains the language-agnostic EIP-712 webhook conformance vectors generated directly from `@app/signing` (`SigningService.signWebhook`), the receiver verification checklist, and CI-tested TypeScript and Python reference receivers.
+`conformance.json` holds signed deliveries that a receiver must accept or refuse, with the expected signer or error. [`schema.json`](schema.json) describes it. JavaScript receivers can call `verifyWebhook` from `@zkpay/sdk`.
 
-## Files
+## Signature
 
-- `conformance.json` (`fileVersion: 1`): 13 signed test vectors covering valid deliveries, key rotation, unknown future signature schemes, tampered bodies, pretty-printed and integer-key re-serialization, stale past/future timestamps, wrong signers, missing headers, `webhook-id` mismatches, and malleable high-`s` signatures.
-- `schema.json`: JSON Schema 2020-12 schema for `conformance.json`.
-- `samples/typescript/`: Strict TypeScript verifier and idempotent order receiver tested in Vitest.
-- `samples/python/`: Zero-dependency Python 3 verifier and thread-safe idempotent order receiver tested with `unittest`.
+Every delivery is signed as EIP-712 typed data:
 
-## Signing Specification
+- Domain: `{ name: "zkpay-webhook", version: "1" }`, with no `chainId` and no `verifyingContract`.
+- Domain separator: `0xbf227c9881f9d52bc197962a733e1795629da224771d47d03ff76c1dda29bd98`.
+- Struct: `Webhook(string id,uint64 timestamp,bytes32 bodyHash)`, type hash `0xf1fdc98c6f62a8b986f32c48eb79d1f46456119dbb3c094d15b1114996334d36`.
+- `bodyHash` is the Keccak-256 of the raw body bytes, not SHA3-256.
+- Header: `webhook-signature: eip712v1,<signer address>,<0x and 65 bytes r, s, v>`. During a key rotation it holds several signatures separated by spaces. A high `s` is refused.
 
-Every delivery attempt is signed with EIP-712 typed data:
+## What a receiver must do
 
-- Domain: `{ name: "zkpay-webhook", version: "1" }` (no `chainId`, no `verifyingContract`)
-- `DOMAIN_SEPARATOR`: `0xbf227c9881f9d52bc197962a733e1795629da224771d47d03ff76c1dda29bd98`
-- `WEBHOOK_TYPEHASH`: `0xf1fdc98c6f62a8b986f32c48eb79d1f46456119dbb3c094d15b1114996334d36`
-- Struct: `Webhook(string id,uint64 timestamp,bytes32 bodyHash)` where `bodyHash = keccak256(rawBodyBytes)` (Keccak-256, not NIST SHA3-256).
-- Header format: `webhook-signature: eip712v1,<eip55Signer>,<0x-65-byte-rsv>` (space-separated list during rotation; strict low-`s` required).
+Verify the delivery:
 
-## Receiver Checklist
+- [ ] Hash the raw request body. Never parse and serialize it first.
+- [ ] Accept only the signers in [`webhook-signers.json`](../../registry/data/webhook-signers.json), pinned in your build. Never fetch them at runtime.
+- [ ] Refuse a timestamp more than 300 seconds from now.
 
-Every production webhook receiver must satisfy all 13 checks:
+Match it to an order:
 
-- [ ] Read the exact raw request body bytes and hash those — never re-serialize a parsed JSON object.
-- [ ] Pin trusted operator signer addresses from `@zkpay/sdk` (`@zkpay/registry`) or static config; never fetch signers at runtime.
-- [ ] Reject timestamps more than 300 seconds from current time (`|now - timestamp| > 300`).
-- [ ] Ignore unknown event types and unknown JSON fields and return `2xx`.
-- [ ] Look up the merchant order by `data.payment.id` returned by your own create/mint call — never by `metadata`, `ref`, or `digest` alone.
-- [ ] Return HTTP `400` and store nothing for an unknown `data.payment.id`.
-- [ ] Compare `network`, `asset`, and `amount` with your own order before fulfilling.
-- [ ] Deduplicate `webhook-id` with a unique constraint; duplicate deliveries are a no-op returning `2xx`.
-- [ ] Ignore payment state updates carrying a strictly lower `payment.sequence` than already applied.
-- [ ] Accept `destination.*` and `webhook.ping` events only when `data.merchant_id` equals your configured merchant ID.
-- [ ] Send `2xx` only after your database transaction commits.
-- [ ] Ensure concurrent duplicate deliveries of the same event produce exactly one stored row.
-- [ ] Never fulfill an order on `payment.seen` (wait for `payment.confirmed`).
+- [ ] Find the order by the `data.payment.id` that your own create call returned, never by `metadata`, `ref` or `digest` alone. Answer an unknown id with `400` and store nothing.
+- [ ] Compare `network`, `asset` and `amount` with the order.
+- [ ] Accept `destination.*` and `webhook.ping` only when `data.merchant_id` is yours.
+- [ ] Fulfil on `payment.confirmed`, never on `payment.seen`.
 
-## Running Samples Locally
+Handle repeats and changes:
 
-```sh
-pnpm test
-python3 -m unittest discover -s vectors/webhooks/samples/python -v
-```
+- [ ] Keep `webhook-id` under a unique constraint, so a repeated or concurrent delivery stores one row and still gets `2xx`.
+- [ ] Ignore a payment update whose `payment.sequence` is lower than the last one applied.
+- [ ] Ignore unknown events and fields, and answer `2xx`.
+- [ ] Answer `2xx` only after your transaction commits.

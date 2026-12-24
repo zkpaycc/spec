@@ -9,14 +9,12 @@ Follow these five numbered steps to verify a `solana/1` payment ID and sweep nat
 ### Manual (`decode.mjs`, zero dependencies)
 
 ```sh
-node recovery/tools/decode.mjs "<zkpay1...>" --json
+node recovery/decode.mjs "<zkpay1...>" --json
 ```
 
 Record `networkRef` (32-byte genesis hash), `anchor` (32-byte `solana/1` program ID), `destination` (32-byte merchant pubkey), `digest` (32-byte PDA seed), and any `asset` term (`0x00 || mint[32]` for SPL Token, `0x01 || mint[32]` for Token-2022).
 
 ### CLI (`zkpay-recover`)
-
-Requires `zkpay-recover >= 1.0.0-next.0`.
 
 ```sh
 npx zkpay-recover show "<zkpay1...>" --json
@@ -50,8 +48,6 @@ The deposit address is the canonical PDA `find_program_address(["zkpay", destina
 
 ### CLI (`zkpay-recover`)
 
-Requires `zkpay-recover >= 1.0.0-next.0`.
-
 ```sh
 npx zkpay-recover address "<zkpay1...>" --rpc "$SOLANA_RPC_URL"
 npx zkpay-recover balances "<zkpay1...>" --rpc "$SOLANA_RPC_URL"
@@ -80,13 +76,11 @@ Open the static Explorer mirror (from GitHub Releases or IPFS), navigate to `/x/
 
 ### Path B: `zkpay-recover` CLI
 
-Requires `zkpay-recover >= 1.0.0-next.0`.
-
 ```sh
 npx zkpay-recover sweep "<zkpay1...>" --rpc "$SOLANA_RPC_URL" --key file:/path/to/fee-payer.json
 ```
 
-This sweeps the deposit's associated token accounts. To sweep another token account whose token owner is the deposit, add `--token-account <address>`, which needs a `zkpay-recover` release after 2.0.0. The mint is the one passed with `--asset`, or else the one in the payment ID.
+This sweeps the deposit's associated token accounts. To sweep another token account whose token owner is the deposit, add `--token-account <address>`. The mint is the one passed with `--asset`, or else the one in the payment ID.
 
 ### Instruction Reference (Manual Program Invocation)
 

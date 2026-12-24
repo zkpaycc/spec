@@ -32,7 +32,7 @@
   ],
   "sources": {
     "finality": "https://solana.com/docs/rpc#configuring-state-commitment",
-    "networkRef": "Verified via getGenesisHash in registry/probes/launch-networks.json",
-    "sweepCost": "Measured from live solana/1 devnet sweeps (zkpaycc/docs research/measurements.md#solana-sweeps-on-devnet)"
+    "networkRef": "Verified via getGenesisHash on 2026-12-20",
+    "sweepCost": "Measured from live solana/1 devnet sweeps"
   }
 }

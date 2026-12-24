@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://spec.zkpay.cc/vectors/deposit/schema.json",
   "title": "zkpay Deposit Golden Vector File",
-  "description": "Pins anchor check outcomes, derived deposit addresses, replayable chainRead fixtures, and live on-chain payment+sweep proofs per scheme and network (TEST-03, fileVersion 1).",
+  "description": "Pins anchor check outcomes, derived deposit addresses, replayable chainRead fixtures, and live on-chain payment+sweep proofs per scheme and network (fileVersion 1).",
   "type": "object",
   "required": ["fileVersion", "scheme", "network", "anchor", "generatedFrom", "cases"],
   "additionalProperties": false,

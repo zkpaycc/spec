@@ -67,13 +67,6 @@
         },
         "nick_proxy_salt": {
           "$ref": "#/$defs/nullableBytes32Hex"
-        },
-        "hash_fn": {
-          "type": "string",
-          "minLength": 1
-        },
-        "per_network": {
-          "type": "boolean"
         }
       }
     },
@@ -113,9 +106,6 @@
           }
         }
       ]
-    },
-    "gas_floors": {
-      "$ref": "#/$defs/gasFloors"
     },
     "modelled_assets": {
       "type": "array",
@@ -334,78 +324,6 @@
       "if": {
         "type": "object",
         "properties": {
-          "scheme": { "type": "string", "pattern": "^tron/[0-9]+$" }
-        },
-        "required": ["scheme"]
-      },
-      "then": {
-        "type": "object",
-        "required": ["treasury", "immutables", "fee_gas", "fee_overhead"],
-        "properties": {
-          "family_code": { "type": "integer", "const": 2 },
-          "anchor": {
-            "type": "object",
-            "required": ["kind"],
-            "additionalProperties": false,
-            "properties": {
-              "kind": { "type": "string", "const": "per_network" }
-            }
-          },
-          "immutables": { "$ref": "#/$defs/nullableSha256Hex" },
-          "fee_gas": { "$ref": "#/$defs/nullableNonNegativeInt" },
-          "fee_overhead": { "$ref": "#/$defs/nullableNonNegativeInt" },
-          "treasury": { "$ref": "#/$defs/nullableEvmAddress" },
-          "build": {
-            "type": "object",
-            "required": ["compiler", "version", "evm_version", "settings_sha256"],
-            "additionalProperties": false,
-            "properties": {
-              "compiler": { "type": "string", "minLength": 1 },
-              "version": { "type": "string", "minLength": 1 },
-              "evm_version": { "type": "string", "minLength": 1 },
-              "settings_sha256": { "$ref": "#/$defs/nullableSha256Hex" },
-              "binary_sha256": {
-                "type": "object",
-                "additionalProperties": { "$ref": "#/$defs/sha256Hex" }
-              }
-            }
-          }
-        },
-        "allOf": [
-          {
-            "if": {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
-                }
-              },
-              "required": ["status"]
-            },
-            "then": {
-              "type": "object",
-              "properties": {
-                "treasury": { "$ref": "#/$defs/nonZeroEvmAddress" },
-                "immutables": { "$ref": "#/$defs/sha256Hex" },
-                "fee_gas": { "type": "integer", "minimum": 1 },
-                "fee_overhead": { "type": "integer", "minimum": 1 },
-                "build": {
-                  "type": "object",
-                  "properties": {
-                    "settings_sha256": { "$ref": "#/$defs/sha256Hex" }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "if": {
-        "type": "object",
-        "properties": {
           "scheme": { "type": "string", "pattern": "^solana/[0-9]+$" }
         },
         "required": ["scheme"]
@@ -458,97 +376,6 @@
                   "type": "object",
                   "properties": {
                     "verify_image": { "$ref": "#/$defs/versionedImageRef" }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "if": {
-        "type": "object",
-        "properties": {
-          "scheme": { "type": "string", "pattern": "^tvm/[0-9]+$" }
-        },
-        "required": ["scheme"]
-      },
-      "then": {
-        "type": "object",
-        "required": ["data_layout", "merchant_leg_bounce"],
-        "not": {
-          "type": "object",
-          "required": ["treasury"]
-        },
-        "properties": {
-          "family_code": { "type": "integer", "const": 4 },
-          "anchor": {
-            "type": "object",
-            "required": ["kind", "hash_fn", "per_network"],
-            "additionalProperties": false,
-            "properties": {
-              "kind": { "type": "string", "const": "artifact_hash" },
-              "hash_fn": { "type": "string", "const": "cell_repr_hash" },
-              "per_network": { "type": "boolean", "const": true }
-            }
-          },
-          "data_layout": { "type": "string", "minLength": 1 },
-          "merchant_leg_bounce": { "$ref": "#/$defs/merchantLegBounce" },
-          "deployments": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": ["treasury", "anchor"],
-              "properties": {
-                "treasury": { "type": "string", "minLength": 1 },
-                "anchor": { "$ref": "#/$defs/sha256Hex" }
-              }
-            }
-          },
-          "build": {
-            "type": "object",
-            "required": [
-              "acton",
-              "tolk",
-              "ton_objects_commit",
-              "supported_version"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "acton": { "type": "string", "minLength": 1 },
-              "tolk": { "type": "string", "minLength": 1 },
-              "ton_objects_commit": { "$ref": "#/$defs/nullableHexCommit" },
-              "supported_version": { "type": "integer", "minimum": 1 }
-            }
-          }
-        },
-        "allOf": [
-          {
-            "if": {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
-                }
-              },
-              "required": ["status"]
-            },
-            "then": {
-              "type": "object",
-              "properties": {
-                "merchant_leg_bounce": {
-                  "type": "object",
-                  "properties": {
-                    "plus16": { "type": "boolean" },
-                    "evidence": { "type": "string", "minLength": 1 }
-                  }
-                },
-                "build": {
-                  "type": "object",
-                  "properties": {
-                    "ton_objects_commit": { "$ref": "#/$defs/hexCommit" }
                   }
                 }
               }
@@ -623,97 +450,9 @@
       "if": {
         "type": "object",
         "properties": {
-          "scheme": { "type": "string", "pattern": "^near/[0-9]+$" }
-        },
-        "required": ["scheme"]
-      },
-      "then": {
-        "type": "object",
-        "required": ["treasury", "gas_floors"],
-        "properties": {
-          "family_code": { "type": "integer", "const": 8 },
-          "anchor": {
-            "type": "object",
-            "required": ["kind", "value"],
-            "additionalProperties": false,
-            "properties": {
-              "kind": { "type": "string", "const": "artifact_hash" },
-              "value": { "$ref": "#/$defs/nullableSha256Hex" }
-            }
-          },
-          "treasury": { "$ref": "#/$defs/nullableSha256Hex" },
-          "gas_floors": {
-            "type": "object",
-            "required": ["native_tgas", "ft_tgas"],
-            "additionalProperties": false,
-            "properties": {
-              "native_tgas": { "$ref": "#/$defs/nullableNonNegativeInt" },
-              "ft_tgas": { "$ref": "#/$defs/nullableNonNegativeInt" }
-            }
-          },
-          "build": {
-            "type": "object",
-            "required": [
-              "compiler",
-              "version",
-              "near_sdk",
-              "cargo_near_host",
-              "cargo_near_image",
-              "image"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "compiler": { "type": "string", "minLength": 1 },
-              "version": { "type": "string", "minLength": 1 },
-              "near_sdk": { "type": "string", "minLength": 1 },
-              "cargo_near_host": { "type": "string", "minLength": 1 },
-              "cargo_near_image": { "type": "string", "minLength": 1 },
-              "image": { "$ref": "#/$defs/versionedImageRef" }
-            }
-          }
-        },
-        "allOf": [
-          {
-            "if": {
-              "type": "object",
-              "properties": {
-                "status": {
-                  "type": "string",
-                  "enum": ["frozen", "active", "issuance-closed", "recovery-only"]
-                }
-              },
-              "required": ["status"]
-            },
-            "then": {
-              "type": "object",
-              "properties": {
-                "anchor": {
-                  "type": "object",
-                  "properties": {
-                    "value": { "$ref": "#/$defs/sha256Hex" }
-                  }
-                },
-                "treasury": { "$ref": "#/$defs/sha256Hex" },
-                "gas_floors": {
-                  "type": "object",
-                  "properties": {
-                    "native_tgas": { "type": "integer", "minimum": 1 },
-                    "ft_tgas": { "type": "integer", "minimum": 1 }
-                  }
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "if": {
-        "type": "object",
-        "properties": {
           "scheme": {
             "type": "string",
-            "pattern": "^(eip155|tron|solana|tvm|sui|near)/[0-9]+$"
+            "pattern": "^(eip155|solana|sui)/[0-9]+$"
           }
         },
         "required": ["scheme"]
@@ -778,16 +517,6 @@
       "type": "string",
       "pattern": "^[0-9a-f]{40}$"
     },
-    "hexCommit": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{7,40}$"
-    },
-    "nullableHexCommit": {
-      "oneOf": [
-        { "type": "null" },
-        { "$ref": "#/$defs/hexCommit" }
-      ]
-    },
     "versionedImageRef": {
       "type": "string",
       "allOf": [
@@ -850,7 +579,6 @@
         "package_id": { "type": "string", "minLength": 1 },
         "upgrade_cap_deleted_in": { "type": "string", "minLength": 1 },
         "treasury": { "type": "string", "minLength": 1 },
-        "canonical_forwarder": { "type": "string", "minLength": 1 },
         "verified_at": { "type": "string", "format": "date-time" },
         "explorer_verification": {
           "type": "array",
@@ -923,24 +651,6 @@
           "pattern": "^[0-9]+$"
         }
       }
-    },
-    "merchantLegBounce": {
-      "type": "object",
-      "required": ["plus16", "evidence"],
-      "additionalProperties": false,
-      "properties": {
-        "plus16": {
-          "oneOf": [
-            { "type": "null" },
-            { "type": "boolean" }
-          ]
-        },
-        "evidence": { "$ref": "#/$defs/nullableNonEmptyString" }
-      }
-    },
-    "gasFloors": {
-      "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/nullableNonNegativeInt" }
     }
   }
 }

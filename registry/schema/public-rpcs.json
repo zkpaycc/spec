@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://spec.zkpay.cc/registry/schema/public-rpcs.json",
   "title": "zkpay Keyless Public Fallback RPC List",
-  "description": "Non-hashed keyless public fallback RPC URL list (excluded from SNAPSHOT_SHA256 per D-170), re-exported as @zkpay/registry/public-rpcs for apps/pay, SDK reader, and zkpay-recover.",
+  "description": "Non-hashed keyless public fallback RPC URL list (excluded from SNAPSHOT_SHA256), re-exported as @zkpay/registry/public-rpcs for apps/pay, SDK reader, and zkpay-recover.",
   "type": "object",
   "required": ["schemaVersion", "networks"],
   "additionalProperties": false,

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://spec.zkpay.cc/registry/schema/asset.json",
   "title": "zkpay Registry Asset Entry",
-  "description": "Describes one officially listed native or token asset on a network (ARCH-02, D-97, D-102, D-140). Never contains RPC URLs or secrets.",
+  "description": "Describes one officially listed native or token asset on a network. Never contains RPC URLs or secrets.",
   "type": "object",
   "required": [
     "id",
@@ -32,7 +32,7 @@
     "standard": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Open string asset standard (D-170). Known standards: native, erc20, trc20, trc10, spl, token-2022, jetton, sui-coin, nep141.",
+      "description": "Open string asset standard. Known standards: native, erc20, trc20, trc10, spl, token-2022, jetton, sui-coin, nep141.",
       "examples": [
         "native",
         "erc20",
@@ -77,14 +77,14 @@
       "not": {
         "pattern": "^data:|[<>]"
       },
-      "description": "HTTPS URL or repo-relative image path; never a data: URI or inline SVG/HTML markup (SDK-17)."
+      "description": "HTTPS URL or repo-relative image path; never a data: URI or inline SVG/HTML markup."
     },
     "sweepThreshold": {
       "oneOf": [
         { "type": "string", "pattern": "^[0-9]+$" },
         { "$ref": "#/$defs/tbdPlaceholder" }
       ],
-      "description": "Minimum base-unit balance worth sweeping, or TBD-<task id> before economics calibration (D-102, D-140)."
+      "description": "Minimum base-unit balance worth sweeping, or TBD-<task id> before economics calibration."
     },
     "costInputs": {
       "oneOf": [
