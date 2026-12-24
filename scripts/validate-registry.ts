@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
+import { checkSchemeDeployments } from './check-scheme-deployments.ts';
 
 export type RegistryEntryKind =
   | 'network'
@@ -592,6 +593,14 @@ export function validateRegistryDataDir(
   return { checkedFiles, failures };
 }
 
+/** Validates the committed registry, and then its deployments against the scheme records. */
+export function validateRegistry(repoRoot = resolveDefaultPaths().repoRoot): RegistryValidationResult {
+  const result = validateRegistryDataDir(path.join(repoRoot, 'registry', 'data'));
+  return result.failures.length > 0
+    ? result
+    : { ...result, failures: checkSchemeDeployments(repoRoot) };
+}
+
 function runCli(): void {
   const args = process.argv.slice(2);
   let dataDirOverride: string | undefined;
@@ -609,7 +618,8 @@ function runCli(): void {
     }
   }
 
-  const result = validateRegistryDataDir(dataDirOverride);
+  const result =
+    dataDirOverride === undefined ? validateRegistry() : validateRegistryDataDir(dataDirOverride);
   if (result.failures.length > 0) {
     for (const f of result.failures) {
       console.error(`FAIL ${f.file} ${f.pointer}: ${f.message}`);

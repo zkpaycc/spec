@@ -129,7 +129,7 @@
           "deposit_left": "1000000",
           "event": "zkpay.deferred",
           "fee_to": "deposit",
-          "note": "Checked deferral (DepositAtaFrozen or DestinationFrozen); unchecked CPI failures abort the tx with no log and identical zero movement."
+          "note": "Checked deferral (DepositTokenAccountFrozen or DestinationFrozen); unchecked CPI failures abort the tx with no log and identical zero movement."
         },
         "tvm.native": {
           "merchant_received": "0",

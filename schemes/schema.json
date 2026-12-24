@@ -889,7 +889,7 @@
     },
     "contractsRelease": {
       "type": "object",
-      "required": ["repo", "tag"],
+      "required": ["repo", "tag", "commit"],
       "additionalProperties": false,
       "properties": {
         "repo": {

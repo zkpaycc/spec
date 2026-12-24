@@ -9,15 +9,15 @@
   },
   "artifacts": [
     {
-      "name": "Move.lock",
-      "sha256": "c109db8a1de173a05a48ff113f5930f8cefedca067cbaee2714fde20e69842be",
-      "bytes": 944
+      "name": "build.json",
+      "sha256": "97dc8b0a88b84b633ebcd0a174eca086f2f540fcb16d103f48408ff49a459674",
+      "bytes": 108
     },
     {
       "name": "modules.json",
-      "sha256": "d7b87475785a55575b26a249d6f1be9b16756d9360f500629422d564550ae1cd",
-      "native_hash": "sui-package-digest:0xe85bf4c42215b67a8f920731ec43367fc45cd7a165b0546c06baf3b95491a1c5",
-      "bytes": 3246
+      "sha256": "771d631cc027ea2ec5af90eecee9bbc297b383502abaa24804f39655e272c203",
+      "native_hash": "sui-package-digest:0x80008c53aee8d63332c707c49aec97d3caa9b08214c6cd2923925d65aa8aed81",
+      "bytes": 3256
     }
   ],
   "build": {
@@ -41,13 +41,13 @@
   "deployments": [
     {
       "caip2": "sui:testnet",
-      "anchor": "0xbf5a499a6e6da3346a46f4d71c93afe0e35a7d6bda16af5cf0b6a33597982f39",
-      "package_id": "0x4b22038dbd6794d3b804ad39d7fd76c3f818a65f54444b04a656cdcda902149a",
-      "deploy_tx": "GJjJyTNBpXZyrEDVS3M4jUgUGHEHBHZGmmnc3YHaoCC5",
-      "upgrade_cap_deleted_in": "GJjJyTNBpXZyrEDVS3M4jUgUGHEHBHZGmmnc3YHaoCC5",
-      "deploy_block": 420731215,
+      "anchor": "0xde1a7eacbcca75e0f76839f32c2294a7a6cce094fd28332002e99ade26677085",
+      "package_id": "0xcee897da1500e2d074dc6561252e54232b4e40cb60b40f2383b588c601aa8f45",
+      "deploy_tx": "DrZ3z3nEhkusLCK2EyEeKNtHr8MZcEjax26JH2FcvfEF",
+      "upgrade_cap_deleted_in": "G84HEkMDauH9xWyuP2bgt4QPQ3efLRkNtFZmuHxrH4De",
+      "deploy_block": 421391070,
       "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266",
-      "verified_at": "2026-12-22T07:05:00Z",
+      "verified_at": "2026-12-24T02:05:00Z",
       "explorer_verification": [
         "sui-verify-source:pass"
       ]

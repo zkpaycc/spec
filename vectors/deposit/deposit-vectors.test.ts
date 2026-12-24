@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import {
   checkReferenceIsolation,
   validateDepositVectors,
@@ -48,5 +51,28 @@ describe('deposit golden vectors (TEST-03)', () => {
     const res = validateDepositVectors();
     expect(res.failures).toEqual([]);
     expect(res.checkedFiles.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it.each([
+    ['eip155-1', '0x42D292867D72859f833c2B05E34c821482f9D5aF'],
+    ['solana-1', '517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr'],
+    ['sui-1', `0x${'11'.repeat(32)}`],
+  ])('refuses vectors whose anchor is not the %s deployment', (scheme, otherAnchor) => {
+    const repoRoot = mkdtempSync(path.join(os.tmpdir(), 'zkpay-deposit-vectors-'));
+    onTestFinished(() => {
+      rmSync(repoRoot, { recursive: true, force: true });
+    });
+    const depositDir = import.meta.dirname;
+    cpSync(path.resolve(depositDir, '../../schemes'), path.join(repoRoot, 'schemes'), {
+      recursive: true,
+    });
+    const file = path.join(repoRoot, 'schemes', `${scheme}.json`);
+    const record = JSON.parse(readFileSync(file, 'utf8')) as { deployments: { anchor: string }[] };
+    for (const deployment of record.deployments) deployment.anchor = otherAnchor;
+    writeFileSync(file, JSON.stringify(record));
+
+    const { failures } = validateDepositVectors({ repoRoot, depositDir });
+
+    expect(failures.map(({ pointer }) => pointer)).toEqual(record.deployments.map(() => '/anchor'));
   });
 });

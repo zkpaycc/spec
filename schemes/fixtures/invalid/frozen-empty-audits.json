@@ -18,9 +18,9 @@
   },
   "artifacts": [
     {
-      "name": "deposit.runtime",
+      "name": "initcode.json",
       "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-      "bytes": 51
+      "bytes": 9797
     }
   ],
   "build": {
@@ -48,7 +48,8 @@
   ],
   "contracts_release": {
     "repo": "zkpaycc/contracts",
-    "tag": "eip155-1-v1.0.0"
+    "tag": "eip155-1",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
   },
   "frozen_at": "2027-01-15T00:00:00Z"
 }

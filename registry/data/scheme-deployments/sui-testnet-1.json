@@ -2,9 +2,9 @@
   "caip2": "sui:testnet",
   "scheme": "sui/1",
   "status": "active",
-  "anchor": "0xbf5a499a6e6da3346a46f4d71c93afe0e35a7d6bda16af5cf0b6a33597982f39",
-  "packageId": "0x4b22038dbd6794d3b804ad39d7fd76c3f818a65f54444b04a656cdcda902149a",
-  "deployTx": "GJjJyTNBpXZyrEDVS3M4jUgUGHEHBHZGmmnc3YHaoCC5",
-  "deployBlock": 420731215,
+  "anchor": "0xde1a7eacbcca75e0f76839f32c2294a7a6cce094fd28332002e99ade26677085",
+  "packageId": "0xcee897da1500e2d074dc6561252e54232b4e40cb60b40f2383b588c601aa8f45",
+  "deployTx": "DrZ3z3nEhkusLCK2EyEeKNtHr8MZcEjax26JH2FcvfEF",
+  "deployBlock": 421391070,
   "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266"
 }

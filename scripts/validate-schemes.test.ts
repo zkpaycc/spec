@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import {
   checkSchemeImmutability,
   createSchemeValidator,
-  parseSha256Sums,
   validateSchemeRecord,
   validateSchemesDirectory,
   verifyContractsRelease,
@@ -72,6 +71,7 @@ describe('invalid scheme fixtures', () => {
     ['frozen-empty-pins.json', '/pins'],
     ['frozen-null-frozen-at.json', '/frozen_at'],
     ['frozen-null-contracts-release.json', '/contracts_release'],
+    ['frozen-release-without-commit.json', '/contracts_release'],
     ['active-empty-deployments.json', '/deployments'],
     ['invalid-stranded-kind.json', '/stranded_kinds/0'],
     ['invalid-scheme-name.json', '/scheme'],
@@ -120,9 +120,9 @@ describe('semantic consistency checks', () => {
       artifacts: [
         ...base.artifacts,
         {
-          name: 'deposit.runtime',
+          name: 'initcode.json',
           sha256: 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff',
-          bytes: 51,
+          bytes: 9797,
         },
       ],
     };
@@ -266,140 +266,102 @@ describe('frozen record immutability rules', () => {
   });
 });
 
-describe('contracts release SHA-256 verification', () => {
-  function sha256(bytes: Uint8Array): string {
-    return createHash('sha256').update(bytes).digest('hex');
-  }
+describe('contracts release verification', () => {
+  const API = 'https://api.example.test/repos/zkpaycc/contracts';
+  const RELEASE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
+  const buildJson = Buffer.from('{"status":"draft"}');
+  const initcodeJson = Buffer.from('{"factory":"0x60806040"}');
+  const releaseAssets: Readonly<Record<string, Uint8Array>> = {
+    'build.json': buildJson,
+    'initcode.json': initcodeJson,
+  };
+  const frozen = loadSchemeRecord(path.join(VALID_FIXTURES_DIR, 'eip155-1-frozen.json'));
+  const record: SchemeRecord = {
+    ...frozen,
+    artifacts: Object.entries(releaseAssets).map(([name, bytes]) => ({
+      name,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      bytes: bytes.byteLength,
+    })),
+    contracts_release: { repo: 'zkpaycc/contracts', tag: 'eip155-1', commit: RELEASE_COMMIT },
+  };
 
-  function makeMockReleaseFetch(assets: ReadonlyMap<string, Uint8Array>): typeof fetch {
-    return (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      const headers = new Headers(init?.headers);
-
-      if (url === 'https://api.example.test/repos/zkpaycc/contracts/releases/tags/eip155-1-v1.0.0') {
-        const assetList = [...assets.keys()].map((name, idx) => ({
-          name,
-          url: `https://api.example.test/repos/zkpaycc/contracts/releases/assets/${String(idx + 1)}`,
-          browser_download_url: `https://downloads.example.test/${name}`,
-        }));
-        return Promise.resolve(
-          new Response(JSON.stringify({ tag_name: 'eip155-1-v1.0.0', assets: assetList }), {
-            status: 200,
-            headers: { 'content-type': 'application/json' },
-          }),
-        );
-      }
-
-      const assetNames = [...assets.keys()];
-      for (let i = 0; i < assetNames.length; i += 1) {
-        const name = assetNames[i];
-        if (
-          name !== undefined &&
-          url === `https://api.example.test/repos/zkpaycc/contracts/releases/assets/${String(i + 1)}`
-        ) {
-          expect(headers.get('accept')).toBe('application/octet-stream');
-          const content = assets.get(name);
-          if (content !== undefined) {
-            return Promise.resolve(new Response(Buffer.from(content), { status: 200 }));
-          }
-        }
-      }
-
-      return Promise.resolve(new Response('Not Found', { status: 404 }));
-    };
-  }
-
-  it('passes when all artifact hashes, byte lengths, and SHA256SUMS match the release', async () => {
-    const factoryBytes = Buffer.from('60806040', 'utf8');
-    const implBytes = Buffer.from('6080604052', 'utf8');
-    const runtimeBytes = Buffer.from('36600557005b', 'utf8');
-    const sumsText = [
-      `${sha256(factoryBytes)}  factory.initcode`,
-      `${sha256(implBytes)}  implementation.initcode`,
-      `${sha256(runtimeBytes)}  deposit.runtime`,
-      '',
-    ].join('\n');
-
-    const frozen = loadSchemeRecord(path.join(VALID_FIXTURES_DIR, 'eip155-1-frozen.json'));
-    const record: SchemeRecord = {
-      ...frozen,
-      artifacts: [
-        { name: 'factory.initcode', sha256: sha256(factoryBytes), bytes: factoryBytes.byteLength },
-        {
-          name: 'implementation.initcode',
-          sha256: sha256(implBytes),
-          bytes: implBytes.byteLength,
-        },
-        { name: 'deposit.runtime', sha256: sha256(runtimeBytes), bytes: runtimeBytes.byteLength },
+  function verifyAgainst(
+    assets: Readonly<Record<string, Uint8Array>>,
+    options: { readonly tagCommit?: string; readonly record?: SchemeRecord } = {},
+  ) {
+    const names = Object.keys(assets);
+    const responses = new Map<string, string | Buffer<ArrayBuffer>>([
+      [
+        `${API}/releases/tags/eip155-1`,
+        JSON.stringify({
+          assets: names.map((name) => ({ name, url: `${API}/releases/assets/${name}` })),
+        }),
       ],
-    };
-
-    const mockAssets = new Map<string, Uint8Array>([
-      ['factory.initcode', factoryBytes],
-      ['implementation.initcode', implBytes],
-      ['deposit.runtime', runtimeBytes],
-      ['SHA256SUMS', Buffer.from(sumsText, 'utf8')],
+      [`${API}/commits/refs/tags/eip155-1`, JSON.stringify({ sha: options.tagCommit ?? RELEASE_COMMIT })],
+      ...names.map(
+        (name): [string, string | Buffer<ArrayBuffer>] => [
+          `${API}/releases/assets/${name}`,
+          Buffer.from(assets[name] ?? []),
+        ],
+      ),
     ]);
-
-    const failures = await verifyContractsRelease(record, 'schemes/eip155-1.json', {
+    const fetchImpl: typeof fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes('/releases/assets/')) {
+        expect(new Headers(init?.headers).get('accept')).toBe('application/octet-stream');
+      }
+      const body = responses.get(url);
+      return Promise.resolve(
+        body === undefined ? new Response('Not Found', { status: 404 }) : new Response(body),
+      );
+    };
+    return verifyContractsRelease(options.record ?? record, 'schemes/eip155-1.json', {
       apiBaseUrl: 'https://api.example.test',
-      fetchImpl: makeMockReleaseFetch(mockAssets),
+      fetchImpl,
     });
+  }
 
-    expect(failures).toEqual([]);
+  it('passes when the tag commit and every recorded file match the release', async () => {
+    expect(await verifyAgainst(releaseAssets)).toEqual([]);
   });
 
-  it('fails when one byte differs in a release asset, an asset is missing, or the release is 404', async () => {
-    const factoryBytes = Buffer.from('60806040', 'utf8');
-    const tamperedFactoryBytes = Buffer.from('60806041', 'utf8');
-
-    const frozen = loadSchemeRecord(path.join(VALID_FIXTURES_DIR, 'eip155-1-frozen.json'));
-    const record: SchemeRecord = {
-      ...frozen,
-      artifacts: [
-        { name: 'factory.initcode', sha256: sha256(factoryBytes), bytes: factoryBytes.byteLength },
-        {
-          name: 'deposit.runtime',
-          sha256: sha256(Buffer.from('36600557005b', 'utf8')),
-          bytes: 12,
-        },
-      ],
-    };
-
-    const tamperedAssets = new Map<string, Uint8Array>([
-      ['factory.initcode', tamperedFactoryBytes],
-    ]);
-
-    const failures = await verifyContractsRelease(record, 'schemes/eip155-1.json', {
-      apiBaseUrl: 'https://api.example.test',
-      fetchImpl: makeMockReleaseFetch(tamperedAssets),
+  it('fails when one byte of a release file differs', async () => {
+    const failures = await verifyAgainst({
+      ...releaseAssets,
+      'initcode.json': Buffer.from('{"factory":"0x60806041"}'),
     });
+    expect(failures.map((f) => f.pointer)).toEqual(['/artifacts/1/sha256']);
+  });
 
-    expect(failures.some((f) => f.pointer === '/artifacts/0/sha256')).toBe(true);
-    expect(failures.some((f) => f.pointer === '/artifacts/1/name')).toBe(true);
+  it('fails when a recorded file is missing from the release', async () => {
+    const failures = await verifyAgainst({ 'build.json': buildJson });
+    expect(failures.map((f) => f.pointer)).toEqual(['/artifacts/1/name']);
+  });
 
-    const missingRelease: SchemeRecord = {
-      ...record,
-      contracts_release: { repo: 'zkpaycc/contracts', tag: 'missing-tag' },
-    };
-    const missingFailures = await verifyContractsRelease(
-      missingRelease,
-      'schemes/eip155-1.json',
-      {
-        apiBaseUrl: 'https://api.example.test',
-        fetchImpl: makeMockReleaseFetch(tamperedAssets),
+  it('fails when the tag points to a different commit', async () => {
+    const failures = await verifyAgainst(releaseAssets, { tagCommit: 'f'.repeat(40) });
+    expect(failures.map((f) => f.pointer)).toEqual(['/contracts_release/commit']);
+  });
+
+  it('fails when the release does not exist', async () => {
+    const failures = await verifyAgainst(releaseAssets, {
+      record: {
+        ...record,
+        contracts_release: {
+          repo: 'zkpaycc/contracts',
+          tag: 'missing-tag',
+          commit: RELEASE_COMMIT,
+        },
       },
-    );
-    expect(missingFailures.some((f) => f.message.includes('HTTP 404'))).toBe(true);
+    });
+    expect(failures.map((f) => f.message)).toEqual([
+      'contracts release zkpaycc/contracts@missing-tag returned HTTP 404',
+    ]);
   });
+});
 
-  it('parses valid SHA256SUMS and rejects malformed lines', () => {
-    const validHash = 'a'.repeat(64);
-    const parsed = parseSha256Sums(`# comment\n${validHash}  deposit.runtime\nbad line\n`);
-    expect(parsed.entries.get('deposit.runtime')).toBe(validHash);
-    expect(parsed.errors).toHaveLength(1);
-  });
-
+describe('frozen field values', () => {
   it('rejects all-zero treasury and anchor values on frozen schemes', () => {
     const frozenEvm = loadSchemeRecord(path.join(VALID_FIXTURES_DIR, 'eip155-1-frozen.json'));
     const zeroEvmTreasury = validateSchemeRecord(

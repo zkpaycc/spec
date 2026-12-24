@@ -51,7 +51,8 @@
   ],
   "contracts_release": {
     "repo": "zkpaycc/contracts",
-    "tag": "tvm-1-v1.0.0"
+    "tag": "tvm-1",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
   },
   "frozen_at": "2027-03-01T00:00:00Z"
 }

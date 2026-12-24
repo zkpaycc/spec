@@ -32,7 +32,6 @@
   "stranded_kinds": [
     "mint-transfer-blocked",
     "non-spl",
-    "non-ata-token-account",
     "freeze-authority",
     "zero-merchant-dust"
   ],
@@ -52,7 +51,8 @@
   ],
   "contracts_release": {
     "repo": "zkpaycc/contracts",
-    "tag": "solana-1-v1.0.0"
+    "tag": "solana-1",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
   },
   "frozen_at": "2027-01-20T00:00:00Z"
 }

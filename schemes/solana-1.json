@@ -9,15 +9,20 @@
   },
   "artifacts": [
     {
-      "name": "Cargo.lock",
-      "sha256": "9cb74fe59fbafbb4be0981e65f2f0af533791940670d76d6c5a34b8af23a709a",
-      "bytes": 22212
+      "name": "build.json",
+      "sha256": "676d27984d21c7234c4b9446e8227c9f936968d6ac456f7f2c88299689f7c75e",
+      "bytes": 193
+    },
+    {
+      "name": "idl.json",
+      "sha256": "09936b08ab4c29abae459cb503707308d835f4bd85153b905b65943c3e36e363",
+      "bytes": 16019
     },
     {
       "name": "zkpay.so",
-      "sha256": "a176c0c5376c04e7e24edce78d7c31b457cbc95cd98a3cc5a9c3987099ac5e7e",
-      "native_hash": "program_hash:f52e6b99d04d417886ac115adebf6af5c5da126c924cea23a176124aaf24a9cb",
-      "bytes": 15880
+      "sha256": "3da350d3b233c56f7dcdfb96bbdef3e9ba4cf1bc469d9b3e6831bf12a2d34d64",
+      "native_hash": "program_hash:425408903455ccf4c90a7fb29bb1fba9979ce3b0872f0066b1c844d4c8e7730c",
+      "bytes": 16432
     }
   ],
   "build": {
@@ -25,7 +30,7 @@
     "pinocchio": "0.12.0",
     "verify_image": "solanafoundation/solana-verifiable-build:4.3.0"
   },
-  "program_hash": "f52e6b99d04d417886ac115adebf6af5c5da126c924cea23a176124aaf24a9cb",
+  "program_hash": "425408903455ccf4c90a7fb29bb1fba9979ce3b0872f0066b1c844d4c8e7730c",
   "fee_bps": 50,
   "fee_rounding": "ceil",
   "treasury": "517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr",
@@ -37,21 +42,20 @@
   "stranded_kinds": [
     "mint-transfer-blocked",
     "non-spl",
-    "non-ata-token-account",
     "freeze-authority",
     "zero-merchant-dust"
   ],
   "deployments": [
     {
       "caip2": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
-      "anchor": "GtuVLcrGGWugFDejqroiX5ZH7TZrH4ngTRwbJ4jQyy3a",
-      "deploy_tx": "31DMHUmUoyDDwXHHN99pgqi8wSoWCZ4F9J7wETAaqp5Mfjr7kDoTmJoXSTpNgRtKi5bsVMBJvS6EJG5y5Hn43coG",
-      "deploy_block": 535768070,
+      "anchor": "4ArHunTVsxCx2EQuw4nZXJrefKqyB78kASWTiLikNT41",
+      "deploy_tx": "s9CUFCjreDAEmSXndjhntU3mtC6apZEou3xHQXb1seetpwVNbaX5QoZ2Xj1MULDytb9GznWzRY7M8PJRYTs1oe7",
+      "deploy_block": 536427994,
       "treasury": "517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr",
-      "verified_at": "2026-12-22T06:08:00Z",
+      "verified_at": "2026-12-24T02:05:00Z",
       "explorer_verification": [
-        "program-metadata:idl:5d5Y1bkDre6NeaVuaZcMsrQtTVyTtCcmirYgggtSsoFh",
-        "program-metadata:security:GGzydew86foMYNuDyHdFNKiGjZRiW3sLNTu3oPi5fxqp"
+        "program-metadata:idl:EWukLxSvuPdX3sZsX5YK882T2hwhG16GqkYgbdr28kjZ",
+        "program-metadata:security:9W1x7XhZ8fWy5CxDm6pi8nFiAf15eiRVe2XA9dLbDBk9"
       ]
     }
   ],

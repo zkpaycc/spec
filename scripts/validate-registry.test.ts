@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import {
   createRegistryValidators,
+  validateRegistry,
   validateRegistryDataDir,
   type RegistryEntryKind,
 } from './validate-registry.ts';
@@ -142,7 +144,22 @@ describe('registry schemas and validator (ARCH-02)', () => {
   }
 
   it('validates the live registry/data directory cleanly', () => {
-    const result = validateRegistryDataDir();
+    const result = validateRegistry();
     expect(result.failures).toEqual([]);
+  });
+
+  it('refuses a registry anchor that differs from the scheme record', () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), 'zkpay-registry-'));
+    onTestFinished(() => {
+      rmSync(root, { recursive: true, force: true });
+    });
+    for (const dir of ['schemes', 'registry/data']) {
+      cpSync(path.join(REPO_ROOT, dir), path.join(root, dir), { recursive: true });
+    }
+    const file = path.join(root, 'registry/data/scheme-deployments/sui-testnet-1.json');
+    const entry = readJson(file) as Record<string, unknown>;
+    writeFileSync(file, JSON.stringify({ ...entry, anchor: `0x${'11'.repeat(32)}` }));
+
+    expect(validateRegistry(root).failures).toMatchObject([{ pointer: '/anchor' }]);
   });
 });

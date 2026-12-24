@@ -41,4 +41,11 @@ DEPOSIT_VECTORS_RPC_URLS='{"eip155:11155111":"..."}' pnpm deposit:verify-proofs
 
 # Regenerate vectors for one scheme+network (spends testnet gas, manual / workflow_dispatch only)
 pnpm gen:deposit -- --scheme eip155/1 --network eip155:11155111
+
+# Run the Sui driver against a local network with throwaway keys (skipped unless both variables are set)
+SUI_BIN=/path/to/sui CONTRACTS_DIR=../contracts pnpm exec vitest run tools/deposit-drivers/sui.localnet.test.ts
 ```
+
+For Sui, `DEPOSIT_VECTORS_RPC_URLS` must name a gRPC full node when generating and a GraphQL endpoint when verifying. The driver also reads the transaction that published the package from the Sui GraphQL URL in `registry/data/public-rpcs.json`, because full nodes prune transactions after about two weeks. Before it spends anything, the Sui driver refuses a Registry whose treasury is not the one in `schemes/sui-1.json`, and a package whose publish transaction does not prove it immutable.
+
+After a redeploy, record the new deployment in `schemes/*.json` and `registry/data/scheme-deployments/*.json`, then regenerate each network that changed. `pnpm registry:validate` fails when the two records differ, and `pnpm deposit:validate` fails while a vector file still has the old anchor.

@@ -86,9 +86,11 @@ Requires `zkpay-recover >= 1.0.0-next.0`.
 npx zkpay-recover sweep "<zkpay1...>" --rpc "$SOLANA_RPC_URL" --key file:/path/to/fee-payer.json
 ```
 
+This sweeps the deposit's associated token accounts. To sweep another token account whose token owner is the deposit, add `--token-account <address>`, which needs a `zkpay-recover` release after 2.0.0. The mint is the one passed with `--asset`, or else the one in the payment ID.
+
 ### Instruction Reference (Manual Program Invocation)
 
 - **Native SOL (`sweep_native`)**: data = `0x00 || digest[32]`; accounts = `[deposit (W), destination (W), treasury (W), SystemProgram (R)]`.
-- **SPL Token / Token-2022 (`sweep_token`)**: data = `0x01 || digest[32]`; accounts = `[sweeper (WS), deposit (R), depositAta (W), mint (R), destination (R), destinationAta (W), treasuryAta (W), tokenProgram (R), AssociatedTokenProgram (R), SystemProgram (R), ...hookExtras (0..20, Token-2022 only)]`.
+- **SPL Token / Token-2022 (`sweep_token`)**: data = `0x01 || digest[32]`; accounts = `[sweeper (WS), deposit (R), depositTokenAccount (W), mint (R), destination (R), destinationAta (W), treasuryAta (W), tokenProgram (R), AssociatedTokenProgram (R), SystemProgram (R), ...hookExtras (0..20, Token-2022 only)]`. `depositTokenAccount` is any token account of the mint whose token owner is the deposit, normally its associated token account. If that account is missing, empty or holds 1 unit, the instruction succeeds without a log and moves nothing.
 
 Confirm transaction logs contain `Program data: emtwYXkuc3dlcHQ=` (`zkpay.swept`) and that `destination` received `base - ceil(base * 50 / 10000)`.

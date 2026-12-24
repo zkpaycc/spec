@@ -14,7 +14,6 @@
     "check:registries": "node scripts/check-registries.mjs",
     "check:vector-coverage": "node scripts/check-vector-coverage.mjs",
     "check:fee-vectors": "node vectors/fee/reference.ts",
-    "deposit:emit-sui": "node tools/emit-sui-deposit-vectors.ts",
     "deposit:validate": "node tools/validate-deposit-vectors.ts",
     "deposit:verify-proofs": "node tools/verify-deposit-proofs.ts",
     "gen:deposit": "node tools/gen-deposit-vectors.ts",

@@ -26,20 +26,38 @@ npx zkpay-recover show "<zkpay1...>" --json
 
 ## Step 2: Run the Anchor Check
 
-Verify all four conditions against a public Sui GraphQL (`https://graphql.mainnet.sui.io/graphql`) or gRPC fullnode (`https://fullnode.mainnet.sui.io:443`) endpoint:
+Verify all five conditions. A public Sui GraphQL endpoint (`https://graphql.mainnet.sui.io/graphql`) answers all of them. A gRPC fullnode (`https://fullnode.mainnet.sui.io:443`) answers all but condition 3 once it has pruned the publish transaction, which takes about two weeks:
 
 1. **Chain identifier**: First 4 bytes of base58-decoded `chainIdentifier` equal `networkRef`.
 2. **Shared Registry**: Object `$ANCHOR` exists, has owner `Shared`, and its Move type is `<PACKAGE_ID>::deposit::Registry`.
-3. **Immutable package (zero live `UpgradeCap`)**: Inspect `<PACKAGE_ID>`'s `previousTransaction` effects — confirm zero surviving `0x2::package::UpgradeCap` objects were created (in single-PTB publish + `0x2::package::make_immutable`, only the immutable package and shared `Registry` are created).
-   - **Pass**: Zero live `UpgradeCap` objects exist.
-   - **Fail**: An active `UpgradeCap` exists. Stop immediately.
+3. **Immutable package**: `<PACKAGE_ID>`'s previous transaction, the one that published it, is exactly two commands: `Publish`, then `0x2::package::make_immutable` on its result. An `UpgradeCap` can be hidden inside another object, so any other shape proves nothing.
+   - **Pass**: Exactly those two commands.
+   - **Fail**: Any other transaction. The package may still be upgradeable. Stop immediately.
+   - **No answer**: An endpoint that does not have the transaction has not failed the check. Ask the GraphQL endpoint or an archive node, and do not sweep until one of them answers.
 4. **Module bytecode parity**: On-chain `deposit` module bytes equal committed `contracts/artifacts/sui-1/modules.json` after substituting `<PACKAGE_ID>` for self-address `0x0`.
    - **Pass**: Exact byte match.
+   - **Fail**: Stop immediately.
+5. **Registry treasury**: The `treasury` field of `$ANCHOR` equals `treasury` in `schemes/sui-1.json`. Anyone can create a `Registry` in the package, and its treasury never changes.
+   - **Pass**: Exact match.
    - **Fail**: Stop immediately.
 
 ```sh
 sui client object "$ANCHOR" --json
 sui client object "$PACKAGE_ID" --json
+```
+
+The first command shows the `Registry` of conditions 2 and 5, the second the module bytes of condition 4. For condition 3, use `https://graphql.testnet.sui.io/graphql` instead on testnet:
+
+```sh
+curl -s https://graphql.mainnet.sui.io/graphql -H 'content-type: application/json' -d @- <<EOF | jq -c '.errors // .data.object.previousTransaction'
+{"query":"{ object(address: \\"$PACKAGE_ID\\") { previousTransaction { digest kind { ... on ProgrammableTransaction { commands(first: 2) { pageInfo { hasNextPage } nodes { __typename ... on MoveCallCommand { function { fullyQualifiedName } arguments { ... on TxResult { cmd } } } } } } } } } }"}
+EOF
+```
+
+The package is immutable only if the answer has these commands, where `cmd` 0 is the result of `Publish`:
+
+```json
+{"pageInfo":{"hasNextPage":false},"nodes":[{"__typename":"PublishCommand"},{"__typename":"MoveCallCommand","function":{"fullyQualifiedName":"0x0000000000000000000000000000000000000000000000000000000000000002::package::make_immutable"},"arguments":[{"cmd":0}]}]}
 ```
 
 ---
@@ -75,7 +93,7 @@ None required. The immutable Move package already lives on-chain at `$PACKAGE_ID
 
 ## Step 5: Send the Sweep
 
-Both sweep functions take the shared `Registry` (`&mut`), the system `FreezeList` (`0xcf`, `&`), and deliver `Coin<T>` payouts to `destination` and `TREASURY` (skipping the fee leg if `TREASURY` is frozen in `0xcf`). `sweep_balance<T>` also takes the system `AccumulatorRoot` (`0xacc`, `&`) and sweeps the entire settled address balance with no amount argument.
+Both sweep functions take the shared `Registry` (`&mut`) and the system `FreezeList` (`0xcf`, `&`), pay `destination` a `Coin<T>` object, and credit the fee to the address balance of the `Registry`'s `treasury` (no fee if that address is frozen in `0xcf`). `sweep_balance<T>` also takes the system `AccumulatorRoot` (`0xacc`, `&`) and sweeps the entire settled address balance with no amount argument.
 
 ### Path A: Explorer Forward Tool (Browser)
 

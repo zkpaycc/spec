@@ -1,6 +1,6 @@
 # Shared Fee and Leg Conformance Vectors (`CON-02`)
 
-This directory holds the shared 0.5% (`50` bps, `ceil`) fee arithmetic vectors and cross-family leg-ordering conformance scenarios that every zkpay v2 contract suite must pass.
+This directory holds the shared 0.5% (`50` bps, `ceil`) fee arithmetic vectors and cross-family leg-ordering conformance scenarios that every zkpay v2 contract must satisfy.
 
 ## Files
 
@@ -9,11 +9,9 @@ This directory holds the shared 0.5% (`50` bps, `ceil`) fee arithmetic vectors a
 - `legs.schema.json`: JSON Schema 2020-12 enforcing the allowed 12 tags, exact 1-to-1 correspondence between `applies_to` and `expected` keys, decimal string amounts, and valid `fee_to` values (`treasury`, `destination`, or `deposit`).
 - `reference.ts`: Overflow-safe TypeScript (`bigint`) reference implementation comparing the multiply-free form `base / 200 + (base % 200 === 0 ? 0 : 1)` against exact `ceil(base * 50 / 10000)` on every row of `ceil.json` and validating `legs.json` against `legs.schema.json`.
 
-## How family test suites consume the vectors
+## Which rows apply to each family
 
-The `contracts` repository vendors `ceil.json` and `legs.json` into `contracts/spec-vectors/fee/` together with `contracts/spec-vectors/fee/SHA256SUMS`. `contracts` CI verifies `sha256sum -c SHA256SUMS` on every run.
-
-Load the vendored files directly from `contracts/spec-vectors/fee/` (so reproducible contract build containers need zero network access to `spec`). Each family runs the subset that matches its VM integer width and asset kinds:
+The `contracts` repository keeps no copy of these files. Its suites check the same boundaries and scenarios with native tests against an independent fee formula. Any other implementation runs the subset that matches its VM integer width and asset kinds:
 
 | Family | `ceil.json` rows | `legs.json` tags | Contract task |
 | --- | --- | --- | --- |
@@ -30,7 +28,7 @@ Load the vendored files directly from `contracts/spec-vectors/fee/` (so reproduc
 For every row matching the family's `bits` filter:
 
 1. Parse `base`, `fee`, and `merchant` into the contract's native unsigned integer type.
-2. Call the contract's actual fee function (the same function executed during sweeps, using the multiply-free form or Tolk's 513-bit `mulDivCeil`).
+2. Call the fee function under test (for a contract, the same function executed during sweeps, using the multiply-free form or Tolk's 513-bit `mulDivCeil`).
 3. Assert `computed_fee == fee` and `base - computed_fee == merchant`.
 
 ### `legs.json`

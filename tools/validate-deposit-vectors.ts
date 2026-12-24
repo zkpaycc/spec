@@ -77,23 +77,31 @@ function formatAjvErr(err: ErrorObject): { pointer: string; message: string } {
   };
 }
 
-interface Eip155SchemeSummary {
-  readonly anchor?: { readonly value?: string | null };
-  readonly deployments?: readonly {
-    readonly caip2: string;
-    readonly anchor: string;
-  }[];
+interface SchemeSummary {
+  readonly implementation?: string | null;
+  readonly deployments: readonly { readonly caip2: string; readonly anchor: string }[];
+}
+
+function readScheme(repoRoot: string, scheme: string): SchemeSummary | undefined {
+  const file = path.join(repoRoot, 'schemes', `${scheme.replace('/', '-')}.json`);
+  if (!fs.existsSync(file)) return undefined;
+  return JSON.parse(fs.readFileSync(file, 'utf8')) as SchemeSummary;
 }
 
 function loadEip155ImplementationHex(repoRoot: string): string {
-  const probePath = path.join(repoRoot, 'schemes', 'eip155-1.json');
-  const raw = JSON.parse(fs.readFileSync(probePath, 'utf8')) as Eip155SchemeSummary & {
-    readonly implementation?: string;
-  };
-  if (typeof raw.implementation === 'string' && /^0x[0-9a-fA-F]{40}$/.test(raw.implementation)) {
-    return strip0x(raw.implementation).toLowerCase();
+  const implementation = readScheme(repoRoot, 'eip155/1')?.implementation;
+  if (typeof implementation === 'string' && /^0x[0-9a-fA-F]{40}$/.test(implementation)) {
+    return strip0x(implementation).toLowerCase();
   }
   return '6c21da1e9a0c4e6d13e044b54e54436ebf7c276e';
+}
+
+function deployedAnchorHex(repoRoot: string, scheme: string, network: string): string | undefined {
+  const anchor = readScheme(repoRoot, scheme)?.deployments.find((d) => d.caip2 === network)?.anchor;
+  if (anchor === undefined) return undefined;
+  return scheme.startsWith('solana/')
+    ? `0x${bytesToHex(decodeBase58(anchor))}`
+    : anchor.toLowerCase();
 }
 
 export function validateDepositVectors(options?: {
@@ -140,6 +148,15 @@ export function validateDepositVectors(options?: {
         file: relFile,
         pointer: '/network',
         message: `filename "${actualName}" does not match network "${parsed.network}" (expected "${expectedName}")`,
+      });
+    }
+
+    const schemeAnchor = deployedAnchorHex(repoRoot, parsed.scheme, parsed.network);
+    if (parsed.anchor !== schemeAnchor) {
+      failures.push({
+        file: relFile,
+        pointer: '/anchor',
+        message: `anchor ${parsed.anchor} is not the ${parsed.scheme} deployment on ${parsed.network} (${schemeAnchor ?? 'none recorded'})`,
       });
     }
 

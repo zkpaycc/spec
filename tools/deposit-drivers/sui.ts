@@ -14,6 +14,8 @@ import {
   strip0x,
 } from '../../vectors/deposit/reference/derive.ts';
 import type { ReferenceTerm } from '../../vectors/format/reference/encode.ts';
+import { decodeRegistryTreasury, isImmutablePublish } from './sui-anchor.ts';
+import { readTransactionCommands } from './sui-publish.ts';
 import type {
   DepositVectorCase,
   DepositVectorFamilyDriver,
@@ -66,6 +68,67 @@ async function waitForSettledBalance(
   throw new Error(`Timed out waiting for Sui settled balance >= ${minAmount.toString(10)} on ${owner}`);
 }
 
+async function readRegistry(
+  grpc: SuiGrpcClient,
+  registryId: string,
+  packageId: string,
+  treasury: string,
+): Promise<Record<string, unknown>> {
+  const { object } = await grpc.getObject({ objectId: registryId, include: { content: true } });
+  const { type, content } = object;
+  const ownerType = object.owner.$kind;
+  if (type !== `${packageId}::deposit::Registry` || ownerType !== 'Shared') {
+    throw new Error(`${registryId} is a ${ownerType} ${type}, not the shared Registry of ${packageId}`);
+  }
+  const registryTreasury = decodeRegistryTreasury(content);
+  if (registryTreasury !== normalizeSuiAddr(treasury)) {
+    throw new Error(`Registry ${registryId} pays the treasury ${registryTreasury}, not ${treasury}`);
+  }
+  return {
+    objectId: registryId,
+    type,
+    ownerType,
+    contentsBase64: Buffer.from(content).toString('base64'),
+  };
+}
+
+function publicGraphqlUrl(repoRoot: string, network: string): string {
+  const { networks } = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, 'registry', 'data', 'public-rpcs.json'), 'utf8'),
+  ) as { readonly networks: Readonly<Record<string, readonly string[]>> };
+  const url = networks[network]?.find((rpc) => rpc.includes('graphql'));
+  if (url === undefined) {
+    throw new Error(`No Sui GraphQL URL found in registry/data/public-rpcs.json for ${network}`);
+  }
+  return url;
+}
+
+async function readImmutablePackage(
+  grpc: SuiGrpcClient,
+  graphqlUrl: string,
+  packageId: string,
+): Promise<Record<string, unknown>> {
+  const { response } = await grpc.ledgerService.getObject({
+    objectId: packageId,
+    readMask: { paths: ['object_id', 'previous_transaction', 'package.modules'] },
+  });
+  const publishDigest = response.object?.previousTransaction;
+  if (publishDigest === undefined) {
+    throw new Error(`Package ${packageId} names no publish transaction`);
+  }
+  if (!isImmutablePublish(await readTransactionCommands(graphqlUrl, publishDigest))) {
+    throw new Error(`Package ${packageId} is not proven immutable by its publish ${publishDigest}`);
+  }
+
+  const modulesBase64: Record<string, string> = {};
+  for (const mod of response.object?.package?.modules ?? []) {
+    if (mod.name !== undefined && mod.contents !== undefined) {
+      modulesBase64[mod.name] = Buffer.from(mod.contents).toString('base64');
+    }
+  }
+  return { packageId, immutable: true, modulesBase64 };
+}
+
 export const suiDriver: DepositVectorFamilyDriver = {
   scheme: 'sui/1',
 
@@ -81,6 +144,7 @@ export const suiDriver: DepositVectorFamilyDriver = {
     const scheme = JSON.parse(
       fs.readFileSync(path.join(ctx.repoRoot, 'schemes', 'sui-1.json'), 'utf8'),
     ) as {
+      readonly treasury: string;
       readonly deployments: readonly {
         readonly caip2: string;
         readonly anchor: string;
@@ -104,33 +168,17 @@ export const suiDriver: DepositVectorFamilyDriver = {
     const chainIdentifier = chainIdRes.chainIdentifier;
     const networkRefHex = bytesToHex(decodeBase58(chainIdentifier).slice(0, 4));
 
-    const regObjRes = await grpc.getObject({ objectId: registryId });
-    const pkgCall = await grpc.ledgerService.getObject({
-      objectId: packageId,
-      readMask: { paths: ['object_id', 'package.storage_id', 'package.modules'] },
-    });
-    const pkgModules: Record<string, string> = {};
-    for (const mod of pkgCall.response.object?.package?.modules ?? []) {
-      if (mod.name !== undefined && mod.contents !== undefined) {
-        pkgModules[mod.name] = Buffer.from(mod.contents).toString('base64');
-      }
-    }
-
     const validChainRead: Record<string, unknown> = {
       chainIdentifier,
       getObject: {
-        [registryId]: {
-          objectId: registryId,
-          type: regObjRes.object.type,
-          ownerType: regObjRes.object.owner.$kind,
-        },
+        [registryId]: await readRegistry(grpc, registryId, packageId, scheme.treasury),
       },
       getPackage: {
-        [packageId]: {
+        [packageId]: await readImmutablePackage(
+          grpc,
+          publicGraphqlUrl(ctx.repoRoot, ctx.network),
           packageId,
-          upgradeCapId: null,
-          modulesBase64: pkgModules,
-        },
+        ),
       },
     };
 
@@ -243,30 +291,15 @@ export const suiDriver: DepositVectorFamilyDriver = {
       }
 
       const fundTx = new Transaction();
-      if (plan.coinType === SUI_TYPE) {
-        const [split] = fundTx.splitCoins(fundTx.gas, [plan.amount]);
-        if (plan.form === 'coin') {
-          fundTx.transferObjects([split], refDerived.address);
-        } else {
-          const bal = fundTx.moveCall({
-            target: '0x2::coin::into_balance',
-            typeArguments: [SUI_TYPE],
-            arguments: [split],
-          });
-          fundTx.moveCall({
-            target: '0x2::balance::send_funds',
-            typeArguments: [SUI_TYPE],
-            arguments: [bal, fundTx.pure.address(refDerived.address)],
-          });
-        }
+      const payment = { type: plan.coinType, balance: plan.amount };
+      if (plan.form === 'coin') {
+        fundTx.transferObjects([fundTx.coin(payment)], refDerived.address);
       } else {
-        const owned = await grpc.listCoins({ owner: payerAddr, coinType: plan.coinType });
-        const srcCoin = owned.objects.find((o) => BigInt(o.balance) >= plan.amount);
-        if (srcCoin === undefined) {
-          throw new Error(`Insufficient balance of ${plan.coinType} on ${payerAddr}`);
-        }
-        const [split] = fundTx.splitCoins(fundTx.object(srcCoin.objectId), [plan.amount]);
-        fundTx.transferObjects([split], refDerived.address);
+        fundTx.moveCall({
+          target: '0x2::balance::send_funds',
+          typeArguments: [plan.coinType],
+          arguments: [fundTx.balance(payment), fundTx.pure.address(refDerived.address)],
+        });
       }
       const payRes = await execSuiTx(grpc, signer, fundTx, `pay-${plan.name}`);
 

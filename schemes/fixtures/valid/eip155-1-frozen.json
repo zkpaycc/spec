@@ -18,22 +18,14 @@
   },
   "artifacts": [
     {
-      "name": "factory.initcode",
+      "name": "build.json",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "native_hash": "keccak256:0x1111111111111111111111111111111111111111111111111111111111111111",
-      "bytes": 1024
+      "bytes": 775
     },
     {
-      "name": "implementation.initcode",
+      "name": "initcode.json",
       "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "native_hash": "keccak256:0x2222222222222222222222222222222222222222222222222222222222222222",
-      "bytes": 2048
-    },
-    {
-      "name": "deposit.runtime",
-      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-      "native_hash": "keccak256:0x3333333333333333333333333333333333333333333333333333333333333333",
-      "bytes": 51
+      "bytes": 9797
     }
   ],
   "build": {
@@ -82,7 +74,7 @@
   ],
   "contracts_release": {
     "repo": "zkpaycc/contracts",
-    "tag": "eip155-1-v1.0.0",
+    "tag": "eip155-1",
     "commit": "0123456789abcdef0123456789abcdef01234567"
   },
   "frozen_at": "2027-01-15T00:00:00Z"

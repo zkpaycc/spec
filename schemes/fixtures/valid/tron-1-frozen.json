@@ -59,7 +59,8 @@
   ],
   "contracts_release": {
     "repo": "zkpaycc/contracts",
-    "tag": "tron-1-v1.0.0"
+    "tag": "tron-1",
+    "commit": "0123456789abcdef0123456789abcdef01234567"
   },
   "frozen_at": "2027-04-01T00:00:00Z"
 }

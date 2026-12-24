@@ -53,7 +53,7 @@ export interface PinEntry {
 export interface ContractsRelease {
   readonly repo: string;
   readonly tag: string;
-  readonly commit?: string;
+  readonly commit: string;
 }
 
 export interface SchemeRecord {
@@ -104,7 +104,6 @@ const FROZEN_STATUS_ORDER: readonly SchemeStatus[] = [
   'recovery-only',
 ];
 
-const SHA256_LINE_RE = /^([0-9a-f]{64}) [ *](.+)$/;
 const GITHUB_API_BASE_URL = 'https://api.github.com';
 
 function resolveDefaultPaths(): { repoRoot: string; schemesDir: string; schemaPath: string } {
@@ -310,35 +309,6 @@ export function checkSchemeImmutability(
   return failures;
 }
 
-export function parseSha256Sums(content: string): {
-  readonly entries: ReadonlyMap<string, string>;
-  readonly errors: readonly string[];
-} {
-  const entries = new Map<string, string>();
-  const errors: string[] = [];
-  const lines = content.split(/\r?\n/);
-
-  for (let idx = 0; idx < lines.length; idx += 1) {
-    const line = lines[idx];
-    if (line === undefined || line.trim().length === 0 || line.startsWith('#')) {
-      continue;
-    }
-    const match = SHA256_LINE_RE.exec(line);
-    if (match === null) {
-      errors.push(`SHA256SUMS line ${String(idx + 1)} is malformed: "${line}"`);
-      continue;
-    }
-    const hash = match[1];
-    const filename = match[2];
-    if (hash === undefined || filename === undefined) {
-      continue;
-    }
-    entries.set(filename, hash);
-  }
-
-  return { entries, errors };
-}
-
 interface GitHubReleaseAsset {
   readonly name: string;
   readonly url?: string;
@@ -346,8 +316,11 @@ interface GitHubReleaseAsset {
 }
 
 interface GitHubReleaseResponse {
-  readonly tag_name?: string;
   readonly assets?: readonly GitHubReleaseAsset[];
+}
+
+interface GitHubCommitResponse {
+  readonly sha?: string;
 }
 
 function buildAuthHeaders(accept: string, token?: string): Record<string, string> {
@@ -389,6 +362,67 @@ async function downloadReleaseAsset(
   return { ok: true, bytes: new Uint8Array(arrayBuffer) };
 }
 
+async function fetchGitHubJson(
+  url: string,
+  label: string,
+  fetchImpl: typeof fetch,
+  token?: string,
+): Promise<{ readonly ok: true; readonly data: unknown } | { readonly ok: false; readonly error: string }> {
+  try {
+    const response = await fetchImpl(url, {
+      headers: buildAuthHeaders('application/vnd.github+json', token),
+    });
+    if (!response.ok) {
+      return { ok: false, error: `${label} returned HTTP ${String(response.status)}` };
+    }
+    return { ok: true, data: await response.json() };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return { ok: false, error: `failed to fetch ${label}: ${message}` };
+  }
+}
+
+async function verifyReleaseArtifact(
+  artifact: ArtifactEntry,
+  assetByName: ReadonlyMap<string, GitHubReleaseAsset>,
+  releaseName: string,
+  fetchImpl: typeof fetch,
+  token?: string,
+): Promise<{ readonly pointer: string; readonly message: string }[]> {
+  const asset = assetByName.get(artifact.name);
+  if (asset === undefined) {
+    return [
+      {
+        pointer: '/name',
+        message: `artifact "${artifact.name}" not found in contracts release ${releaseName}`,
+      },
+    ];
+  }
+
+  const downloaded = await downloadReleaseAsset(asset, fetchImpl, token);
+  if (!downloaded.ok) {
+    return [{ pointer: '', message: downloaded.error }];
+  }
+
+  const failures: { readonly pointer: string; readonly message: string }[] = [];
+  const actualBytes = downloaded.bytes.byteLength;
+  if (actualBytes !== artifact.bytes) {
+    failures.push({
+      pointer: '/bytes',
+      message: `artifact "${artifact.name}" byte size mismatch in ${releaseName}: expected ${String(artifact.bytes)}, got ${String(actualBytes)}`,
+    });
+  }
+
+  const actualSha256 = createHash('sha256').update(downloaded.bytes).digest('hex');
+  if (actualSha256 !== artifact.sha256) {
+    failures.push({
+      pointer: '/sha256',
+      message: `artifact "${artifact.name}" sha256 mismatch in ${releaseName}: expected ${artifact.sha256}, got ${actualSha256}`,
+    });
+  }
+  return failures;
+}
+
 export async function verifyContractsRelease(
   record: SchemeRecord,
   file: string,
@@ -398,126 +432,62 @@ export async function verifyContractsRelease(
     return [];
   }
 
-  const { repo, tag } = record.contracts_release;
+  const { repo, tag, commit } = record.contracts_release;
+  const { fetchImpl = fetch, token } = options;
   const apiBaseUrl = (options.apiBaseUrl ?? GITHUB_API_BASE_URL).replace(/\/+$/, '');
-  const fetchImpl = options.fetchImpl ?? fetch;
-  const token = options.token;
+  const repoUrl = `${apiBaseUrl}/repos/${repo}`;
+  const releaseName = `${repo}@${tag}`;
 
-  const releaseUrl = `${apiBaseUrl}/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`;
-  let response: Response;
-  try {
-    response = await fetchImpl(releaseUrl, {
-      headers: buildAuthHeaders('application/vnd.github+json', token),
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    return [
-      {
-        file,
-        pointer: '/contracts_release',
-        message: `failed to fetch contracts release ${repo}@${tag}: ${message}`,
-      },
-    ];
-  }
-
-  if (!response.ok) {
-    return [
-      {
-        file,
-        pointer: '/contracts_release',
-        message: `contracts release ${repo}@${tag} returned HTTP ${String(response.status)}`,
-      },
-    ];
-  }
-
-  const releaseData = (await response.json()) as GitHubReleaseResponse;
-  const assets = releaseData.assets ?? [];
-  const assetByName = new Map<string, GitHubReleaseAsset>();
-  for (const asset of assets) {
-    assetByName.set(asset.name, asset);
+  const release = await fetchGitHubJson(
+    `${repoUrl}/releases/tags/${encodeURIComponent(tag)}`,
+    `contracts release ${releaseName}`,
+    fetchImpl,
+    token,
+  );
+  if (!release.ok) {
+    return [{ file, pointer: '/contracts_release', message: release.error }];
   }
 
   const failures: ValidationFailure[] = [];
-  const schemeSlug = record.scheme.replace('/', '-');
 
-  let checksumEntries: ReadonlyMap<string, string> | null = null;
-  const sumsAsset =
-    assetByName.get('SHA256SUMS') ?? assetByName.get(`${schemeSlug}-SHA256SUMS`);
-  if (sumsAsset !== undefined) {
-    const downloadedSums = await downloadReleaseAsset(sumsAsset, fetchImpl, token);
-    if (!downloadedSums.ok) {
+  const tagCommit = await fetchGitHubJson(
+    `${repoUrl}/commits/refs/tags/${encodeURIComponent(tag)}`,
+    `commit of tag ${releaseName}`,
+    fetchImpl,
+    token,
+  );
+  if (!tagCommit.ok) {
+    failures.push({ file, pointer: '/contracts_release/commit', message: tagCommit.error });
+  } else {
+    const { sha } = tagCommit.data as GitHubCommitResponse;
+    if (sha !== commit) {
       failures.push({
         file,
-        pointer: '/contracts_release',
-        message: downloadedSums.error,
+        pointer: '/contracts_release/commit',
+        message: `tag ${releaseName} points to ${String(sha)}, but the scheme record names ${commit}`,
       });
-    } else {
-      const parsed = parseSha256Sums(new TextDecoder().decode(downloadedSums.bytes));
-      for (const parseErr of parsed.errors) {
-        failures.push({
-          file,
-          pointer: '/contracts_release',
-          message: parseErr,
-        });
-      }
-      checksumEntries = parsed.entries;
     }
   }
 
-  for (let i = 0; i < record.artifacts.length; i += 1) {
-    const artifact = record.artifacts[i];
-    if (artifact === undefined) {
-      continue;
-    }
-
-    const asset =
-      assetByName.get(artifact.name) ?? assetByName.get(`${schemeSlug}-${artifact.name}`);
-    if (asset === undefined) {
-      failures.push({
+  const { assets = [] } = release.data as GitHubReleaseResponse;
+  const assetByName = new Map(
+    assets.map((asset): [string, GitHubReleaseAsset] => [asset.name, asset]),
+  );
+  for (const [index, artifact] of record.artifacts.entries()) {
+    const artifactFailures = await verifyReleaseArtifact(
+      artifact,
+      assetByName,
+      releaseName,
+      fetchImpl,
+      token,
+    );
+    failures.push(
+      ...artifactFailures.map(({ pointer, message }) => ({
         file,
-        pointer: `/artifacts/${String(i)}/name`,
-        message: `artifact "${artifact.name}" not found in contracts release ${repo}@${tag}`,
-      });
-      continue;
-    }
-
-    const downloaded = await downloadReleaseAsset(asset, fetchImpl, token);
-    if (!downloaded.ok) {
-      failures.push({
-        file,
-        pointer: `/artifacts/${String(i)}`,
-        message: downloaded.error,
-      });
-      continue;
-    }
-
-    if (downloaded.bytes.byteLength !== artifact.bytes) {
-      failures.push({
-        file,
-        pointer: `/artifacts/${String(i)}/bytes`,
-        message: `artifact "${artifact.name}" byte size mismatch in ${repo}@${tag}: expected ${String(artifact.bytes)}, got ${String(downloaded.bytes.byteLength)}`,
-      });
-    }
-
-    const actualSha256 = createHash('sha256').update(downloaded.bytes).digest('hex');
-    if (actualSha256 !== artifact.sha256) {
-      failures.push({
-        file,
-        pointer: `/artifacts/${String(i)}/sha256`,
-        message: `artifact "${artifact.name}" sha256 mismatch in ${repo}@${tag}: expected ${artifact.sha256}, got ${actualSha256}`,
-      });
-    }
-
-    if (checksumEntries !== null) {
-      const sumsHash = checksumEntries.get(artifact.name);
-      if (sumsHash !== undefined && sumsHash !== artifact.sha256) {
-        failures.push({
-          file,
-          pointer: `/artifacts/${String(i)}/sha256`,
-          message: `release SHA256SUMS entry for "${artifact.name}" (${sumsHash}) disagrees with scheme record (${artifact.sha256})`,
-        });
-      }
-    }
+        pointer: `/artifacts/${String(index)}${pointer}`,
+        message,
+      })),
+    );
   }
 
   return failures;

@@ -18,9 +18,9 @@
   },
   "artifacts": [
     {
-      "name": "deposit.runtime",
+      "name": "initcode.json",
       "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-      "bytes": 51
+      "bytes": 9797
     }
   ],
   "build": {
