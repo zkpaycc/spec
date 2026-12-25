@@ -10,8 +10,8 @@ Every zkpay v2 payment ID (`zkpay1...`) is self-contained. Even if every zkpay s
 
 ## Choosing a Recovery Path (Easiest First)
 
-1. **Browser Forward Tool (no install)**: Open the static Explorer mirror (from GitHub Releases or IPFS), paste the payment ID into `/x/<id>`, connect a wallet, verify the anchor check passes, and click **Forward**.
-2. **`zkpay-recover` CLI (one command)**: Run `npx zkpay-recover` (version 2.1.1 or later) or a signed standalone binary from GitHub Releases against any public RPC.
+1. **Browser Forward Tool (no install)**: Open `https://pay.zkpay.cc/x/<id>`, connect a wallet, wait until the contract check passes, and click **Forward**. If that site is gone, build the same page from [`zkpaycc/web`](https://github.com/zkpaycc/web) with `pnpm --filter @zkpay/pay build:mirror` and open it as a file. The page itself needs no zkpay server.
+2. **`zkpay-recover` CLI (one command)**: Run `npx zkpay-recover@latest` against any public RPC. It carries the contract data, checks the RPC's network before it signs, and counts an asset as swept only when the contract recorded the payout.
 3. **Block Explorer Write Tab (EVM)**: Paste the decoded `destination`, `digest`, and asset array into the verified factory contract's `sweep` function on Sourcify / Etherscan / Basescan / BscScan.
 4. **Zero-zkpay Developer Path**: Decode with [`decode.mjs`](decode.mjs) (plain Node.js >= 26, zero dependencies) and submit directly with the chain's own tools. The guides have ready commands for `cast` and `sui`. For Solana, [`solana.md`](solana.md) describes the instructions, and you build the transaction yourself.
 
@@ -23,9 +23,13 @@ node recovery/decode.mjs "<zkpay1...>"
 
 Check the `Scheme:` line (`eip155/1`, `solana/1`, `sui/1`) and follow that family's guide below.
 
-## Where Canonical Contract Bytes Live
+## A Sweep That Pays Nothing
 
-Scheme records, with their artifact hashes and, once frozen, IPFS pins, are in [`schemes/`](../schemes/).
+A sweep transaction can succeed and still leave an asset where it is, because the merchant's address or the token refuses the transfer. Read the event, not only the status: `Swept` means that the asset was paid out, `PayoutDeferred` that all of it stayed in the deposit and no fee was taken. `zkpay-recover` lists such an asset under `unconfirmed` with the reason `payout-deferred` and exits with code 6.
+
+## Where the Contract Data Comes From
+
+The scheme records in [`schemes/`](../schemes/) hold every hash that the guides compare with. The guides take the contract code itself from the chain, so they need no other file.
 
 ## Family Guides
 

@@ -289,7 +289,7 @@ digest = keccak256(payload)
 
 where `keccak256` is the original Keccak-256 hash (padding `0x01`, NOT NIST SHA3-256) computed over the raw canonical payload bytes (NOT over the bech32m text). No extra domain prefix is added because `format` (byte 0) and `family` (byte 1) already domain-separate the payload.
 
-The hexadecimal representation of `digest` (`digestHex`) MUST be 64 lowercase hexadecimal characters with no `0x` prefix.
+The hexadecimal representation of `digest` (`digestHex`) MUST be 64 lowercase hexadecimal characters with no `0x` prefix. The deposit vectors and `recovery/decode.mjs` are the exception: they write every byte string with `0x`, the digest too.
 
 ### 5.2 Payment ref
 
@@ -340,7 +340,7 @@ Applications using `@zkpay/core`'s `parse(input)` trim surrounding whitespace, r
 
 1. Starts with `zkpay1` (case-insensitive): run strict `decodeId` (errors are returned directly).
 2. `http://` or `https://` URL on any host: extract the ID from `/p/<id>`, `/#/p/<id>`, `/P/<ID>`, `/x/<id>`, or `/#/x/<id>` and run step 1 once (no nested URLs). Any other path returns `unknown`.
-3. Chain-native payment URI (`ethereum:`, `solana:`, `ton://`, `tron:`, `sui:`, `near:`): return a `chainRequest` candidate.
+3. Chain-native payment URI (`ethereum:`, `solana:`, `ton://`, `tron:`, `sui:`, `near:`): return a `chainRequest` candidate, but only when the URI names exactly one payee. The candidate has the network when the URI names one.
 4. Transaction hash candidate.
 5. Bare address candidate of any known family.
 6. Payment ref (`XXXXX-XXXXX`) or 64-hex digest: return a server-lookup candidate.

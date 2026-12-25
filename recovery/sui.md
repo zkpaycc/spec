@@ -17,7 +17,7 @@ Record `networkRef` (4-byte prefix of base58-decoded `chainIdentifier`: `0x35834
 ### CLI (`zkpay-recover`)
 
 ```sh
-npx zkpay-recover show "<zkpay1...>" --json
+npx zkpay-recover@latest show "<zkpay1...>" --json
 ```
 
 ---
@@ -32,8 +32,8 @@ Verify all five conditions. A public Sui GraphQL endpoint (`https://graphql.main
    - **Pass**: Exactly those two commands.
    - **Fail**: Any other transaction. The package may still be upgradeable. Stop immediately.
    - **No answer**: An endpoint that does not have the transaction has not failed the check. Ask the GraphQL endpoint or an archive node, and do not sweep until one of them answers.
-4. **Module bytecode parity**: On-chain `deposit` module bytes equal committed `contracts/artifacts/sui-1/modules.json` after substituting `<PACKAGE_ID>` for self-address `0x0`.
-   - **Pass**: Exact byte match.
+4. **Module bytecode parity**: The on-chain `deposit` module, with its own address `<PACKAGE_ID>` replaced by `0x0`, gives the `modules.json` whose SHA-256 is in `artifacts` of `schemes/sui-1.json`. The script below checks it.
+   - **Pass**: Same hash.
    - **Fail**: Stop immediately.
 5. **Registry treasury**: The `treasury` field of `$ANCHOR` equals `treasury` in `schemes/sui-1.json`. Anyone can create a `Registry` in the package, and its treasury never changes.
    - **Pass**: Exact match.
@@ -41,10 +41,39 @@ Verify all five conditions. A public Sui GraphQL endpoint (`https://graphql.main
 
 ```sh
 sui client object "$ANCHOR" --json
-sui client object "$PACKAGE_ID" --json
 ```
 
-The first command shows the `Registry` of conditions 2 and 5, the second the module bytes of condition 4. For condition 3, use `https://graphql.testnet.sui.io/graphql` instead on testnet:
+The first command shows the `Registry` of conditions 2 and 5. For condition 4, run this in a checkout of this repo, on testnet with `https://graphql.testnet.sui.io/graphql`:
+
+```sh
+PACKAGE_ID="$PACKAGE_ID" GRAPHQL_URL=https://graphql.mainnet.sui.io/graphql node --input-type=module <<'EOF'
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+const { artifacts } = JSON.parse(readFileSync('schemes/sui-1.json', 'utf8'));
+const { sha256, native_hash } = artifacts.find(({ name }) => name === 'modules.json');
+const query = `{ object(address: "${process.env.PACKAGE_ID}") { asMovePackage { modules { nodes { bytes } } } } }`;
+const response = await fetch(process.env.GRAPHQL_URL, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ query }),
+});
+const { nodes } = (await response.json()).data.object.asMovePackage.modules;
+
+const ownAddress = process.env.PACKAGE_ID.slice(2).padStart(64, '0');
+const modules = nodes.map(({ bytes }) => {
+  const code = Buffer.from(bytes, 'base64').toString('hex').replaceAll(ownAddress, '0'.repeat(64));
+  return Buffer.from(code, 'hex').toString('base64');
+});
+const dependencies = [1, 2].map((id) => `0x${String(id).padStart(64, '0')}`);
+const digest = [...Buffer.from(native_hash.split(':0x')[1], 'hex')];
+const modulesJson = `${JSON.stringify({ modules, dependencies, digest })}\n`;
+const isSame = createHash('sha256').update(modulesJson).digest('hex') === sha256;
+console.log(isSame ? 'Pass' : 'Fail: another contract');
+EOF
+```
+
+For condition 3, use `https://graphql.testnet.sui.io/graphql` instead on testnet:
 
 ```sh
 curl -s https://graphql.mainnet.sui.io/graphql -H 'content-type: application/json' -d @- <<EOF | jq -c '.errors // .data.object.previousTransaction'
@@ -67,8 +96,8 @@ The deposit address is `sui::derived_object::derive_address(registry, bcs(vector
 ### CLI (`zkpay-recover`)
 
 ```sh
-npx zkpay-recover address "<zkpay1...>" --rpc https://fullnode.mainnet.sui.io:443
-npx zkpay-recover balances "<zkpay1...>" --rpc https://fullnode.mainnet.sui.io:443
+npx zkpay-recover@latest address "<zkpay1...>" --rpc https://fullnode.mainnet.sui.io:443
+npx zkpay-recover@latest balances "<zkpay1...>" --rpc https://fullnode.mainnet.sui.io:443
 ```
 
 ### Manual Simulation Check (`sui client ptb`)
@@ -93,15 +122,17 @@ Both sweep functions take the shared `Registry` (`&mut`) and the system `FreezeL
 
 ### Path A: Explorer Forward Tool (Browser)
 
-Open the static Explorer mirror (from GitHub Releases or IPFS), navigate to `/x/<zkpay1...>`, wait for the anchor check to verify the immutable package, connect any Wallet Standard Sui wallet, and click **Forward**.
+Open `https://pay.zkpay.cc/x/<zkpay1...>` or [your own build of it](README.md#choosing-a-recovery-path-easiest-first), wait for the anchor check to verify the immutable package, connect any Wallet Standard Sui wallet, and click **Forward**.
 
 ### Path B: `zkpay-recover` CLI
 
 ```sh
-npx zkpay-recover sweep "<zkpay1...>" \
+npx zkpay-recover@latest sweep "<zkpay1...>" \
   --rpc https://fullnode.mainnet.sui.io:443 \
   --key file:/path/to/sui-key.txt
 ```
+
+It sends one transaction for each asset, and one more for every further 500 coin objects.
 
 ### Path C: Manual (`sui client ptb`)
 
@@ -129,4 +160,4 @@ sui client ptb \
     coins
 ```
 
-Confirm the transaction emits `<PACKAGE_ID>::deposit::Swept` with `merchant_amount = base - ceil(base * 50 / 10000)` and `fee_amount = ceil(base * 50 / 10000)`.
+A successful transaction can still have paid nothing. Confirm that it emits `<PACKAGE_ID>::deposit::Swept` with `merchant_amount = base - ceil(base * 50 / 10000)` and `fee_amount = ceil(base * 50 / 10000)`.
