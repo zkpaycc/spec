@@ -160,4 +160,4 @@ sui client ptb \
     coins
 ```
 
-A successful transaction can still have paid nothing. Confirm that it emits `<PACKAGE_ID>::deposit::Swept` with `merchant_amount = base - ceil(base * 50 / 10000)` and `fee_amount = ceil(base * 50 / 10000)`.
+A successful transaction can still have moved nothing. Confirm that it emits `<PACKAGE_ID>::deposit::Swept` with `merchant_amount = base - ceil(base * 50 / 10000)` and `fee_amount = ceil(base * 50 / 10000)`.
