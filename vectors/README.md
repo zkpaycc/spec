@@ -4,7 +4,7 @@ Known answers to test an implementation against. They do not come from the SDK, 
 
 | Folder | Tests | Made by |
 | --- | --- | --- |
-| `format/` | Encoding and decoding of ids: valid, rejected and mistyped ids, payment refs, marked groups, the HMAC nonce | `pnpm gen:format`, from an encoder written apart from the SDK |
+| `format/` | Encoding and decoding of ids: valid, rejected and mistyped ids, payment refs and marked groups | `pnpm gen:format`, from an encoder written apart from the SDK |
 | `deposit/` | The anchor check and the deposit address, one file per scheme and network | `pnpm gen:deposit`, which pays and sweeps every payable case on a testnet |
 | [`webhooks/`](webhooks/README.md) | Webhook signatures | The production signer |
 
