@@ -435,6 +435,41 @@
       "expect": "ok"
     },
     {
+      "name": "eip155-lowest-must-understand",
+      "fields": {
+        "family": 1,
+        "scheme": 1,
+        "networkRef": "2105",
+        "anchor": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "destination": "1111111111111111111111111111111111111111",
+        "nonce": "9f3a6c1e5b7d2048aa61c3f09e4d7b12",
+        "terms": [
+          {
+            "tag": 1,
+            "value": "833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+          },
+          {
+            "tag": 2,
+            "value": "05f5e100"
+          },
+          {
+            "tag": 3,
+            "value": "6955b900"
+          },
+          {
+            "tag": 128,
+            "value": "00"
+          }
+        ]
+      },
+      "payloadHex": "02010102210514a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a11411111111111111111111111111111111111111119f3a6c1e5b7d2048aa61c3f09e4d7b120114833589fcd6edb6e08f4c7c32d4f71b54bda02913020405f5e10003046955b900800100",
+      "id": "zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kuspqqpqqwrkps4",
+      "digest": "e723129ea7c9c119551586e8eb3afbc9c808fb1b24c540c9391868e5ade72e2b",
+      "paymentRef": "WWHH5-7N7S7",
+      "payable": false,
+      "expect": "ok"
+    },
+    {
       "name": "eip155-chain-past-uint32",
       "fields": {
         "family": 1,
