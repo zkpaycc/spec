@@ -339,7 +339,7 @@ This appendix is non-normative. It documents recommended application conventions
 Applications using `@zkpay/core`'s `parse(input)` trim surrounding whitespace, reject inputs over 8,192 UTF-8 bytes with `PARSE_INPUT_TOO_LONG` (no rule ID), and strip internal ASCII whitespace (` `, `\t`, `\r`, `\n`) only when the trimmed input begins with `zkpay1` (case-insensitive). Matching proceeds in order:
 
 1. Starts with `zkpay1` (case-insensitive): run strict `decodeId` (errors are returned directly).
-2. `http://` or `https://` URL on any host: extract IDs from `/p/<id>`, `/#/p/<id>`, `/P/<ID>`, `/x/<id>`, `/#/x/<id>`, `/o#<id>,<id>,...`, or `/#/o/<id>,<id>` and run step 1 once (no nested URLs). `/r/<digest>` and `/o/<handle>` return a server-lookup candidate.
+2. `http://` or `https://` URL on any host: extract the ID from `/p/<id>`, `/#/p/<id>`, `/P/<ID>`, `/x/<id>`, or `/#/x/<id>` and run step 1 once (no nested URLs). Any other path returns `unknown`.
 3. Chain-native payment URI (`ethereum:`, `solana:`, `ton://`, `tron:`, `sui:`, `near:`): return a `chainRequest` candidate.
 4. Transaction hash candidate.
 5. Bare address candidate of any known family.
