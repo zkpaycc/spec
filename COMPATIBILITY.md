@@ -2,7 +2,9 @@
 
 Nothing zkpay adds may break a payment id, link, SDK integration or webhook consumer that already exists. An issued id stays payable and sweepable for as long as its chain runs.
 
-This policy starts at payment id format `0x02` and API `/v2`. zkpay v1 is retired, and nothing here reads it.
+This policy covers payment id format `0x02` and API `/v2`. zkpay v1 is retired, and nothing here reads it.
+
+It holds from the first release for mainnets. Until then zkpay runs on testnets only, and the API, the webhooks, the SDK and the testnet contracts can still change.
 
 ## What may change
 
