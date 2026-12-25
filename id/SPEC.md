@@ -402,10 +402,7 @@ Reference outputs:
 
 ### A.4 Nonce generation (Informative)
 
-- Random (default): 16 cryptographically secure random bytes (`crypto.getRandomValues`).
-- Order-bound (deterministic, private): `HMAC-SHA256(key = merchant_secret, message = utf8(order_id))[0..16]`, where `merchant_secret` is at least 32 random bytes, used for nothing else, and never transmitted to zkpay. Note: reusing the same `(merchant_secret, order_id)` across multiple networks or retries emits the same 16-byte plaintext `nonce`; merchants who want cross-chain or per-attempt unlinkability can include a domain suffix in `order_id` (e.g. `order-1001:eip155:8453`).
-
-Reference vector: for `secret = 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f` and `order_id = "order-1001"`, the nonce is `83e4cc913a2c0be29d6fe1ef28509887`.
+Use 16 cryptographically secure random bytes (`crypto.getRandomValues`). A nonce identifies one payment, so never reuse one.
 
 ---
 

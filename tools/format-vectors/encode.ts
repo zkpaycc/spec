@@ -1,5 +1,3 @@
-import { hmac } from '@noble/hashes/hmac.js';
-import { sha256 } from '@noble/hashes/sha2.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import { bech32, bech32m } from 'bech32';
 
@@ -157,9 +155,4 @@ export function markedGroup(addressText: string): { groups: string[]; index: num
   const u =
     (((h[0] ?? 0) << 24) | ((h[1] ?? 0) << 16) | ((h[2] ?? 0) << 8) | (h[3] ?? 0)) >>> 0;
   return { groups, index: 2 + (u % (n - 4)) };
-}
-
-export function hmacOrderNonceHex(secretHex: string, orderId: string): string {
-  const mac = hmac(sha256, hexToBytes(secretHex), new TextEncoder().encode(orderId));
-  return bytesToHex(mac.slice(0, 16));
 }

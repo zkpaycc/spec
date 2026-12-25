@@ -12,7 +12,6 @@ import {
   encodeLegacyBech32Id,
   encodePayloadBytes,
   hexToBytes,
-  hmacOrderNonceHex,
   markedGroup,
   paymentRefFromDigestHex,
   tryDecodeBech32m,
@@ -123,7 +122,6 @@ const EXPECTED_MAX_512_DIGEST =
   'a73d459fe60ef5f2633424c7a88a665c702700f0e2a80b2f13016b488a29153d';
 const EXPECTED_T6_ID =
   'zkpay1qgqszq3pq522rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs3gyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3r8e6ds09klfqfz4xrslsnexhkyspzjpntz0u6mkmdcy0f37r948hrd2tmgpfzvpqgp04uyqqxprf2kusqfqdrl6';
-const EXPECTED_HMAC_NONCE = '83e4cc913a2c0be29d6fe1ef28509887';
 
 function assertEqual(actual: unknown, expected: unknown, label: string): void {
   if (actual !== expected) {
@@ -812,7 +810,7 @@ function generateAll(): Record<string, unknown> {
   assertEqual(totalSubstitutions, 42_501, 'total mistype substitutions');
 
   // -------------------------------------------------------------------------
-  // Digest helpers: payment-ref.json, marked-group.json, hmac-nonce.json
+  // Digest helpers: payment-ref.json and marked-group.json
   // -------------------------------------------------------------------------
   const paymentRefCases = [
     ...familyOrder.map((fam) => {
@@ -855,19 +853,6 @@ function generateAll(): Record<string, unknown> {
     },
   ];
 
-  const secretHex = '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f';
-  const orderId = 'order-1001';
-  const computedNonce = hmacOrderNonceHex(secretHex, orderId);
-  assertEqual(computedNonce, EXPECTED_HMAC_NONCE, 'hmac-nonce');
-  const hmacNonceCases = [
-    {
-      name: 'hmac-order-1001',
-      secretHex,
-      orderId,
-      nonce: computedNonce,
-    },
-  ];
-
   return {
     'valid.json': { fileVersion: 1, cases: validCases },
     'reject-payload.json': { fileVersion: 1, cases: rejectPayloadCases },
@@ -876,7 +861,6 @@ function generateAll(): Record<string, unknown> {
     'mistype.json': { fileVersion: 1, cases: mistypeCases },
     'payment-ref.json': { fileVersion: 1, cases: paymentRefCases },
     'marked-group.json': { fileVersion: 1, cases: markedGroupCases },
-    'hmac-nonce.json': { fileVersion: 1, cases: hmacNonceCases },
   };
 }
 

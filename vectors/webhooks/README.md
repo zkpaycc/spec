@@ -20,10 +20,10 @@ Verify the delivery:
 - [ ] Accept only the signers in [`webhook-signers.json`](../../registry/data/webhook-signers.json), pinned in your build. Never fetch them at runtime.
 - [ ] Refuse a timestamp more than 300 seconds from now.
 
-Match it to an order:
+Match it to a payment you created:
 
-- [ ] Find the order by the `data.payment.id` that your own create call returned, never by `metadata`, `ref` or `digest` alone. Answer an unknown id with `400` and store nothing.
-- [ ] Compare `network`, `asset` and `amount` with the order.
+- [ ] Find your record by the `data.payment.id` that your own create call returned, never by `metadata`, `ref` or `digest` alone. Answer an unknown id with `400` and store nothing.
+- [ ] Compare `network`, `asset` and `amount` with your record. Amounts are in the asset's smallest unit.
 - [ ] Accept `destination.*` and `webhook.ping` only when `data.merchant_id` is yours.
 - [ ] Fulfil on `payment.confirmed`, never on `payment.seen`.
 
