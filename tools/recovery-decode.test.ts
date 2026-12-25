@@ -9,9 +9,11 @@ interface ValidCase {
   readonly id: string;
   readonly digest: string;
   readonly paymentRef: string;
+  readonly payable: boolean;
   readonly fields: Readonly<Record<DecodedField, string>> & {
     readonly family: number;
     readonly scheme: number;
+    readonly terms: readonly { readonly tag: number; readonly value: string }[];
   };
 }
 
@@ -49,7 +51,7 @@ describe('recovery/decode.mjs', () => {
     expect(modules.filter((name) => name?.startsWith('node:') !== true)).toEqual([]);
   });
 
-  it.each(validCases)('decodes $name', ({ id, fields, digest, paymentRef }) => {
+  it.each(validCases)('decodes $name', ({ id, fields, digest, paymentRef, payable }) => {
     expect(decodePaymentId(id)).toMatchObject({
       family: fields.family,
       scheme: fields.scheme,
@@ -57,8 +59,10 @@ describe('recovery/decode.mjs', () => {
       anchor: `0x${fields.anchor}`,
       destination: `0x${fields.destination}`,
       nonce: `0x${fields.nonce}`,
+      terms: fields.terms.map(({ tag, value }) => ({ tag, value: `0x${value}` })),
       digest: `0x${digest}`,
       paymentRef,
+      payable,
     });
   });
 

@@ -344,6 +344,47 @@ function generateAll(): Record<string, unknown> {
   assertEqual(max512.digest, EXPECTED_MAX_512_DIGEST, 'max-512 digest');
   validCases.push(max512);
 
+  const inLaterScheme = (fields: ReferenceFields): ReferenceFields => ({
+    ...fields,
+    scheme: 2,
+    anchor: 'c1'.repeat(33),
+    destination: 'd1',
+    terms: [{ tag: 0x01, value: 'e1' }],
+  });
+  const ofUnknownFamily = (family: number): ReferenceFields => ({
+    ...inLaterScheme(eip),
+    family,
+    scheme: 1,
+    networkRef: '00',
+  });
+
+  for (const [fam, fields] of Object.entries({ eip155: eip, tron, solana: sol, tvm, sui, near })) {
+    validCases.push(
+      buildValidCase(`${fam}-later-scheme`, inLaterScheme(fields)),
+      buildValidCase(`${fam}-zero-anchor`, {
+        ...fields,
+        anchor: '00'.repeat(fields.anchor.length / 2),
+      }),
+    );
+  }
+  validCases.push(
+    buildValidCase('eip155-scheme-255', { ...inLaterScheme(eip), scheme: 0xff }),
+    buildValidCase('eip155-later-scheme-254-byte-anchor', {
+      ...inLaterScheme(eip),
+      anchor: 'c1'.repeat(254),
+    }),
+    buildValidCase('eip155-later-scheme-255-byte-anchor', {
+      ...inLaterScheme(eip),
+      anchor: 'c1'.repeat(255),
+    }),
+    buildValidCase('unknown-family-one-byte', ofUnknownFamily(0xfe)),
+    buildValidCase('unknown-family-escaped', ofUnknownFamily(0x0100)),
+    buildValidCase('eip155-32-byte-chain-id', { ...eip, networkRef: 'ff'.repeat(32) }),
+    buildValidCase('tron-chain-past-uint32', { ...tron, networkRef: '02a15c308d' }),
+    buildValidCase('solana-zero-genesis', { ...sol, networkRef: '00'.repeat(32) }),
+    buildValidCase('near-network-hyphens', { ...near, networkRef: utf8ToHex('-private-net-') }),
+  );
+
   // -------------------------------------------------------------------------
   // reject-payload.json (P1..P7, P11, P12)
   // -------------------------------------------------------------------------
@@ -406,6 +447,13 @@ function generateAll(): Record<string, unknown> {
       'P6',
     ),
     buildRejectFromFields(
+      'p7-empty-network-ref',
+      { ...eip, networkRef: '', terms: [] },
+      'ID_FIELD_EMPTY',
+      'P7',
+    ),
+    buildRejectFromFields('p7-empty-anchor', { ...eip, anchor: '', terms: [] }, 'ID_FIELD_EMPTY', 'P7'),
+    buildRejectFromFields(
       'p7-empty-destination',
       { ...eip, destination: '', terms: [] },
       'ID_FIELD_EMPTY',
@@ -432,6 +480,18 @@ function generateAll(): Record<string, unknown> {
     buildRejectFromFields(
       'p12-empty-asset',
       { ...eip, terms: [{ tag: 0x01, value: '' }] },
+      'ID_TERM_VALUE',
+      'P12',
+    ),
+    buildRejectFromFields(
+      'p12-empty-asset-later-scheme',
+      { ...inLaterScheme(eip), terms: [{ tag: 0x01, value: '' }] },
+      'ID_TERM_VALUE',
+      'P12',
+    ),
+    buildRejectFromFields(
+      'p12-empty-asset-unknown-family',
+      { ...ofUnknownFamily(0xfe), terms: [{ tag: 0x01, value: '' }] },
       'ID_TERM_VALUE',
       'P12',
     ),
@@ -698,6 +758,35 @@ function generateAll(): Record<string, unknown> {
       { ...near, terms: [{ tag: 0x01, value: utf8ToHex('alice-_near') }] },
       'ID_TERM_VALUE',
       'F-near-4',
+    ),
+    buildRejectFromFields(
+      'f-near-1-underscore',
+      { ...near, networkRef: utf8ToHex('private_net') },
+      'ID_NETWORK',
+      'F-near-1',
+    ),
+    buildRejectFromFields(
+      'f-near-1-33-characters',
+      { ...near, networkRef: utf8ToHex('n'.repeat(33)) },
+      'ID_NETWORK',
+      'F-near-1',
+    ),
+    ...(
+      [
+        ['eip155', eip, '0001'],
+        ['tron', tron, '002b6653dc'],
+        ['solana', sol, sol.networkRef.slice(2)],
+        ['tvm', tvm, 'ffff11'],
+        ['sui', sui, '35834a'],
+        ['near', near, utf8ToHex('Mainnet')],
+      ] as const
+    ).map(([fam, fields, networkRef]) =>
+      buildRejectFromFields(
+        `f-${fam}-1-later-scheme`,
+        { ...inLaterScheme(fields), networkRef },
+        'ID_NETWORK',
+        `F-${fam}-1`,
+      ),
     ),
   ];
 

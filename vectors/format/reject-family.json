@@ -297,6 +297,78 @@
         "code": "ID_TERM_VALUE",
         "rule": "F-near-4"
       }
+    },
+    {
+      "name": "f-near-1-underscore",
+      "payloadHex": "0208010b707269766174655f6e657420a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a80d6d65726368616e742e6e6561729f3a6c1e5b7d2048aa61c3f09e4d7b12014031373230383632386638346635643661643333663064613362626265623237666663623339386561633530316133316264366164323031316533363133336131020405f5e10003046955b900",
+      "id": "zkpay1qgyqzzmswf5hvct5v40kuet5yz52329g4z52329g4z52329g4z52329g4z52329g4z52329g4z52srtdv4exx6rpde6zumn9v9ef7wnvredh6gzg4fsu8uy7f4a3yq2qxymnyvpcxcerse3cx3nr2epkv9jrxvmxxpjxzvmzvf3x2c3jxanxvcmzxvunsetpvv6nqvtpxvckyepkv9jryvp3x9jnxd33xvekzvgzqszltcgqqvzxj4deqq4n9043",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-near-1"
+      }
+    },
+    {
+      "name": "f-near-1-33-characters",
+      "payloadHex": "020801216e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e20a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a80d6d65726368616e742e6e6561729f3a6c1e5b7d2048aa61c3f09e4d7b12014031373230383632386638346635643661643333663064613362626265623237666663623339386561633530316133316264366164323031316533363133336131020405f5e10003046955b900",
+      "id": "zkpay1qgyqzgtwdehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehzp29g4z52329g4z52329g4z52329g4z52329g4z52329g4z52329gp4kk2unrdpskuapwdejkzu5l8fkpukmaypy25cwr7z0y67cjq9qrzdejxqurvv3cvcurge34vsmxzepnxdnrqerpxd3xycn9vgerwenxvd3rxwfcv4skxdfsx9snxvtzvsmxzepjxqcnzefnxccnxvmpxypqgp04uyqqxprf2kusqa8f782",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-near-1"
+      }
+    },
+    {
+      "name": "f-eip155-1-later-scheme",
+      "payloadHex": "02010202000121c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c101d19f3a6c1e5b7d2048aa61c3f09e4d7b120101e1",
+      "id": "zkpay1qgqsyqsqqysurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpq8ge7wnvredh6gzg4fsu8uy7f4a3yqgpuy553d0f",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-eip155-1"
+      }
+    },
+    {
+      "name": "f-tron-1-later-scheme",
+      "payloadHex": "02020205002b6653dc21c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c101d19f3a6c1e5b7d2048aa61c3f09e4d7b120101e1",
+      "id": "zkpay1qgpqypgq9dn98hppc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8quzqw3nuaxc8jm05sy32npc0cfuntmzgqsrcgkpzylv",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-tron-1"
+      }
+    },
+    {
+      "name": "f-solana-1-later-scheme",
+      "payloadHex": "0203021f296998a6f8e2a784db5d9f95e18fc23f70441a1039446801089879b08c7ef021c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c101d19f3a6c1e5b7d2048aa61c3f09e4d7b120101e1",
+      "id": "zkpay1qgpsy8efdxv2d78z57zdkhvljhscls3lwpzp5ypeg35qzzyc0xcgclhsy8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qursgp6x0n5mq7td7jqj92v8plp8jd0vfqzq0p72x87e",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-solana-1"
+      }
+    },
+    {
+      "name": "f-tvm-1-later-scheme",
+      "payloadHex": "02040203ffff1121c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c101d19f3a6c1e5b7d2048aa61c3f09e4d7b120101e1",
+      "id": "zkpay1qgzqyqlllugjrswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpcyqar8e6ds09klfqfz4xrslsnexhkyspq8sskfdwvp",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-tvm-1"
+      }
+    },
+    {
+      "name": "f-sui-1-later-scheme",
+      "payloadHex": "0205020335834a21c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c101d19f3a6c1e5b7d2048aa61c3f09e4d7b120101e1",
+      "id": "zkpay1qgzsyqe4sd9zrswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpcyqar8e6ds09klfqfz4xrslsnexhkyspq8ss3y6mec",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-sui-1"
+      }
+    },
+    {
+      "name": "f-near-1-later-scheme",
+      "payloadHex": "020802074d61696e6e657421c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c101d19f3a6c1e5b7d2048aa61c3f09e4d7b120101e1",
+      "id": "zkpay1qgyqyp6dv95kumn9wssurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpq8ge7wnvredh6gzg4fsu8uy7f4a3yqgpuyqafpgl",
+      "expect": {
+        "code": "ID_NETWORK",
+        "rule": "F-near-1"
+      }
     }
   ]
 }

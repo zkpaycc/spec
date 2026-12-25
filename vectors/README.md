@@ -10,7 +10,7 @@ Known answers to test an implementation against. They do not come from the SDK, 
 
 ## Format
 
-Every rejected case names the rule in [`id/SPEC.md`](../id/SPEC.md) it breaks and the error code. A decoder must return that code. `SHA256SUMS` lists the hash of each file.
+Every rejected case names the rule in [`id/SPEC.md`](../id/SPEC.md) it breaks and the error code. A decoder must return that code. The valid cases include ids of schemes and families that nobody knows yet: a decoder must split their fields, and check only the network ref when it knows the family. `SHA256SUMS` lists the hash of each file.
 
 ## Deposit
 

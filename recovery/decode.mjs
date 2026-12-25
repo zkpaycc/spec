@@ -316,66 +316,168 @@ function readField(buf, cursor, allowEmpty = false) {
  * @returns {boolean}
  */
 function isMinimalPositiveUint(bytes, maxLen) {
-  if (bytes.length === 0 || bytes.length > maxLen) return false;
-  if (bytes[0] === 0) return false;
-  return true;
+  return bytes.length > 0 && bytes.length <= maxLen && bytes[0] !== 0;
 }
 
 /**
  * @param {string} text
  * @returns {boolean}
  */
-function isValidNearAccountId(text) {
+function isNearAccountId(text) {
   if (text.length < 2 || text.length > 64) return false;
   return /^(([a-z\d]+[-_])*[a-z\d]+\.)*([a-z\d]+[-_])*[a-z\d]+$/.test(text);
 }
 
+const SUI_COIN = '0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI';
+const MOVE_PRIMITIVE = /(?:bool|u8|u16|u32|u64|u128|u256|address|signer)(?=[,>])/y;
+const MOVE_STRUCT = /0x[0-9a-f]{64}::[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9_]*/y;
+
+/**
+ * @param {string} text
+ * @param {number} start
+ * @returns {number} where the type that begins at `start` ends, or -1 when none does
+ */
+function endOfMoveType(text, start) {
+  MOVE_PRIMITIVE.lastIndex = start;
+  if (MOVE_PRIMITIVE.test(text)) return MOVE_PRIMITIVE.lastIndex;
+  if (text.startsWith('vector<', start)) {
+    const end = endOfMoveType(text, start + 'vector<'.length);
+    return end !== -1 && text[end] === '>' ? end + 1 : -1;
+  }
+  MOVE_STRUCT.lastIndex = start;
+  if (!MOVE_STRUCT.test(text)) return -1;
+  let end = MOVE_STRUCT.lastIndex;
+  if (text[end] !== '<') return end;
+  do {
+    end = endOfMoveType(text, end + 1);
+  } while (end !== -1 && text[end] === ',');
+  return end !== -1 && text[end] === '>' ? end + 1 : -1;
+}
+
 /**
  * @param {string} text
  * @returns {boolean}
  */
-function isValidSuiTypeTag(text) {
-  if (text.length === 0 || text.includes(' ') || text.includes('\t')) return false;
-  if (text === '0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI') {
-    return false;
-  }
-  let pos = 0;
-  /** @returns {boolean} */
-  function parseType() {
-    for (const prim of ['bool', 'u8', 'u16', 'u32', 'u64', 'u128', 'u256', 'address', 'signer']) {
-      if (text.startsWith(prim, pos)) {
-        const end = pos + prim.length;
-        if (end === text.length || text[end] === ',' || text[end] === '>') {
-          pos = end;
-          return true;
-        }
-      }
-    }
-    if (text.startsWith('vector<', pos)) {
-      pos += 7;
-      if (!parseType()) return false;
-      if (text[pos] !== '>') return false;
-      pos += 1;
-      return true;
-    }
-    const m = /^0x[0-9a-f]{64}::[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9_]*/.exec(text.slice(pos));
-    if (m === null) return false;
-    pos += m[0].length;
-    if (text[pos] === '<') {
-      pos += 1;
-      if (!parseType()) return false;
-      while (text[pos] === ',') {
-        pos += 1;
-        if (!parseType()) return false;
-      }
-      if (text[pos] !== '>') return false;
-      pos += 1;
-    }
-    return true;
-  }
-  const structStart = /^0x[0-9a-f]{64}::/.test(text);
-  return structStart && parseType() && pos === text.length;
+function isSuiCoinType(text) {
+  return text.startsWith('0x') && text !== SUI_COIN && endOfMoveType(text, 0) === text.length;
 }
+
+/** @typedef {(bytes: Uint8Array) => boolean} FieldRule */
+
+/** @typedef {{ readonly anchor: FieldRule; readonly destination: FieldRule; readonly asset: FieldRule }} SchemeRules */
+
+/** @typedef {{ readonly networkRef: FieldRule; readonly schemes: ReadonlyMap<number, SchemeRules> }} FamilyRules */
+
+/**
+ * @param {number} length
+ * @returns {FieldRule}
+ */
+function ofLength(length) {
+  return (bytes) => bytes.length === length;
+}
+
+/**
+ * @param {number} length
+ * @returns {FieldRule}
+ */
+function nonZeroOfLength(length) {
+  return (bytes) => bytes.length === length && !isAllZero(bytes);
+}
+
+/**
+ * @param {(text: string) => boolean} isValid
+ * @returns {FieldRule}
+ */
+function asText(isValid) {
+  return (bytes) => {
+    try {
+      return isValid(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes));
+    } catch {
+      return false;
+    }
+  };
+}
+
+/** @type {FieldRule} */
+const isChainNumber = (bytes) => isMinimalPositiveUint(bytes, 32);
+
+/** @type {FieldRule} */
+const isTronToken = (bytes) =>
+  nonZeroOfLength(20)(bytes) || (bytes[0] === 0x10 && isMinimalPositiveUint(bytes.subarray(1), 8));
+
+/** @type {FieldRule} */
+const isSolanaToken = (bytes) =>
+  bytes.length === 33 && (bytes[0] === 0x00 || bytes[0] === 0x01) && !isAllZero(bytes.subarray(1));
+
+/**
+ * The rules F-<family>-1 to F-<family>-4 of id/SPEC.md. The network ref belongs to the family, the
+ * other fields to one scheme of it, so a scheme that is not listed here is only split into fields.
+ *
+ * @type {ReadonlyMap<number, FamilyRules>}
+ */
+const FAMILY_RULES = new Map([
+  [
+    1,
+    {
+      networkRef: isChainNumber,
+      schemes: new Map([
+        [1, { anchor: ofLength(20), destination: nonZeroOfLength(20), asset: nonZeroOfLength(20) }],
+      ]),
+    },
+  ],
+  [
+    2,
+    {
+      networkRef: isChainNumber,
+      schemes: new Map([
+        [1, { anchor: ofLength(20), destination: nonZeroOfLength(20), asset: isTronToken }],
+      ]),
+    },
+  ],
+  [
+    3,
+    {
+      networkRef: ofLength(32),
+      schemes: new Map([
+        [1, { anchor: ofLength(32), destination: nonZeroOfLength(32), asset: isSolanaToken }],
+      ]),
+    },
+  ],
+  [
+    4,
+    {
+      networkRef: ofLength(4),
+      schemes: new Map([
+        [1, { anchor: ofLength(32), destination: nonZeroOfLength(32), asset: nonZeroOfLength(32) }],
+      ]),
+    },
+  ],
+  [
+    5,
+    {
+      networkRef: ofLength(4),
+      schemes: new Map([
+        [1, { anchor: ofLength(32), destination: nonZeroOfLength(32), asset: asText(isSuiCoinType) }],
+      ]),
+    },
+  ],
+  [
+    8,
+    {
+      networkRef: asText((text) => /^[a-z0-9-]{1,32}$/.test(text)),
+      schemes: new Map([
+        [
+          1,
+          {
+            anchor: ofLength(32),
+            destination: asText(isNearAccountId),
+            asset: asText(isNearAccountId),
+          },
+        ],
+      ]),
+    },
+  ],
+]);
 
 /**
  * @typedef {{ readonly tag: number; readonly valueHex: string; readonly bytes: Uint8Array }} DecodedTermInternal
@@ -383,84 +485,24 @@ function isValidSuiTypeTag(text) {
 
 /**
  * @param {number} family
- * @param {Uint8Array} networkRef
- * @param {Uint8Array} anchor
- * @param {Uint8Array} destination
- * @param {readonly DecodedTermInternal[]} terms
+ * @param {number} scheme
+ * @param {{ readonly networkRef: Uint8Array; readonly anchor: Uint8Array; readonly destination: Uint8Array; readonly asset: Uint8Array | undefined }} fields
  * @returns {void}
  */
-function validateFamilyRules(family, networkRef, anchor, destination, terms) {
-  const assetTerm = terms.find((t) => t.tag === 0x01);
-  const td = new TextDecoder('utf-8', { fatal: true });
+function assertFamilyRules(family, scheme, { networkRef, anchor, destination, asset }) {
+  const rules = FAMILY_RULES.get(family);
+  if (rules === undefined) return;
+  const name = FAMILY_NAMES.get(family) ?? String(family);
+  if (!rules.networkRef(networkRef)) throw new DecodeError('ID_NETWORK', `Invalid ${name} network ref`);
 
-  if (family === 1) {
-    if (!isMinimalPositiveUint(networkRef, 32)) throw new DecodeError('ID_NETWORK', 'Invalid eip155 chainId');
-    if (anchor.length !== 20 || isAllZero(anchor)) throw new DecodeError('ID_ANCHOR', 'Invalid eip155 anchor');
-    if (destination.length !== 20 || isAllZero(destination)) throw new DecodeError('ID_DESTINATION', 'Invalid eip155 destination');
-    if (assetTerm !== undefined && (assetTerm.bytes.length !== 20 || isAllZero(assetTerm.bytes))) {
-      throw new DecodeError('ID_TERM_VALUE', 'Invalid eip155 asset');
-    }
-  } else if (family === 2) {
-    if (!isMinimalPositiveUint(networkRef, 4)) throw new DecodeError('ID_NETWORK', 'Invalid tron chainId');
-    if (anchor.length !== 20 || isAllZero(anchor)) throw new DecodeError('ID_ANCHOR', 'Invalid tron anchor');
-    if (destination.length !== 20 || isAllZero(destination)) throw new DecodeError('ID_DESTINATION', 'Invalid tron destination');
-    if (assetTerm !== undefined) {
-      const b = assetTerm.bytes;
-      const validTrc20 = b.length === 20 && !isAllZero(b);
-      const validTrc10 = b.length >= 2 && b.length <= 9 && b[0] === 0x10 && isMinimalPositiveUint(b.slice(1), 8);
-      if (!validTrc20 && !validTrc10) throw new DecodeError('ID_TERM_VALUE', 'Invalid tron asset');
-    }
-  } else if (family === 3) {
-    if (networkRef.length !== 32 || isAllZero(networkRef)) throw new DecodeError('ID_NETWORK', 'Invalid solana genesis');
-    if (anchor.length !== 32 || isAllZero(anchor)) throw new DecodeError('ID_ANCHOR', 'Invalid solana programId');
-    if (destination.length !== 32 || isAllZero(destination)) throw new DecodeError('ID_DESTINATION', 'Invalid solana destination');
-    if (assetTerm !== undefined) {
-      const b = assetTerm.bytes;
-      if (b.length !== 33 || (b[0] !== 0x00 && b[0] !== 0x01) || isAllZero(b.slice(1))) {
-        throw new DecodeError('ID_TERM_VALUE', 'Invalid solana asset');
-      }
-    }
-  } else if (family === 4) {
-    if (networkRef.length !== 4) throw new DecodeError('ID_NETWORK', 'Invalid tvm networkRef');
-    if (anchor.length !== 32 || isAllZero(anchor)) throw new DecodeError('ID_ANCHOR', 'Invalid tvm anchor');
-    if (destination.length !== 32 || isAllZero(destination)) throw new DecodeError('ID_DESTINATION', 'Invalid tvm destination');
-    if (assetTerm !== undefined && (assetTerm.bytes.length !== 32 || isAllZero(assetTerm.bytes))) {
-      throw new DecodeError('ID_TERM_VALUE', 'Invalid tvm jetton master');
-    }
-  } else if (family === 5) {
-    if (networkRef.length !== 4) throw new DecodeError('ID_NETWORK', 'Invalid sui networkRef');
-    if (anchor.length !== 32 || isAllZero(anchor)) throw new DecodeError('ID_ANCHOR', 'Invalid sui registry');
-    if (destination.length !== 32 || isAllZero(destination)) throw new DecodeError('ID_DESTINATION', 'Invalid sui destination');
-    if (assetTerm !== undefined) {
-      let coinType;
-      try {
-        coinType = td.decode(assetTerm.bytes);
-      } catch {
-        throw new DecodeError('ID_TERM_VALUE', 'Invalid UTF-8 in sui coin type');
-      }
-      if (!isValidSuiTypeTag(coinType)) throw new DecodeError('ID_TERM_VALUE', 'Invalid sui coin type');
-    }
-  } else if (family === 8) {
-    let net;
-    let dest;
-    try {
-      net = td.decode(networkRef);
-      dest = td.decode(destination);
-    } catch {
-      throw new DecodeError('ID_NETWORK', 'Invalid UTF-8 in near field');
-    }
-    if (!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(net)) throw new DecodeError('ID_NETWORK', 'Invalid near networkRef');
-    if (anchor.length !== 32 || isAllZero(anchor)) throw new DecodeError('ID_ANCHOR', 'Invalid near anchor');
-    if (!isValidNearAccountId(dest)) throw new DecodeError('ID_DESTINATION', 'Invalid near destination');
-    if (assetTerm !== undefined) {
-      let ft;
-      try {
-        ft = td.decode(assetTerm.bytes);
-      } catch {
-        throw new DecodeError('ID_TERM_VALUE', 'Invalid UTF-8 in near asset');
-      }
-      if (!isValidNearAccountId(ft)) throw new DecodeError('ID_TERM_VALUE', 'Invalid near asset account');
-    }
+  const schemeRules = rules.schemes.get(scheme);
+  if (schemeRules === undefined) return;
+  if (!schemeRules.anchor(anchor)) throw new DecodeError('ID_ANCHOR', `Invalid ${name} anchor`);
+  if (!schemeRules.destination(destination)) {
+    throw new DecodeError('ID_DESTINATION', `Invalid ${name} destination`);
+  }
+  if (asset !== undefined && !schemeRules.asset(asset)) {
+    throw new DecodeError('ID_TERM_VALUE', `Invalid ${name} asset`);
   }
 }
 
@@ -478,6 +520,7 @@ function validateFamilyRules(family, networkRef, anchor, destination, terms) {
  *   readonly payloadHex: string;
  *   readonly digest: string;
  *   readonly paymentRef: string;
+ *   readonly payable: boolean;
  * }} DecodedPaymentId
  */
 
@@ -548,7 +591,8 @@ export function decodePayload(payload) {
     terms.push({ tag, valueHex: `0x${bytesToHex(bytes)}`, bytes });
   }
 
-  validateFamilyRules(family, networkRef, anchor, destination, terms);
+  const asset = terms.find(({ tag }) => tag === 0x01)?.bytes;
+  assertFamilyRules(family, scheme, { networkRef, anchor, destination, asset });
 
   const digestBytes = keccak256(payload);
   let top56 = 0n;
@@ -575,6 +619,7 @@ export function decodePayload(payload) {
     payloadHex: `0x${bytesToHex(payload)}`,
     digest: `0x${bytesToHex(digestBytes)}`,
     paymentRef,
+    payable: terms.every(({ tag }) => tag < 0x80),
   };
 }
 
@@ -612,6 +657,7 @@ function runCli() {
       console.log(`Nonce:        ${out.nonce}`);
       console.log(`Digest:       ${out.digest}`);
       console.log(`Payment Ref:  ${out.paymentRef}`);
+      if (!out.payable) console.log('Payable:      no, a term says that a payer has to know more. Sweeping still works.');
       if (out.terms.length > 0) {
         console.log('Terms:');
         for (const t of out.terms) {
