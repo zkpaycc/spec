@@ -13,7 +13,7 @@ Every zkpay v2 payment ID (`zkpay1...`) is self-contained. Even if every zkpay s
 1. **Browser Forward Tool (no install)**: Open the static Explorer mirror (from GitHub Releases or IPFS), paste the payment ID into `/x/<id>`, connect a wallet, verify the anchor check passes, and click **Forward**.
 2. **`zkpay-recover` CLI (one command)**: Run `npx zkpay-recover` (version 2.1.1 or later) or a signed standalone binary from GitHub Releases against any public RPC.
 3. **Block Explorer Write Tab (EVM)**: Paste the decoded `destination`, `digest`, and asset array into the verified factory contract's `sweep` function on Sourcify / Etherscan / Basescan / BscScan.
-4. **Zero-zkpay Developer Path**: Decode with [`decode.mjs`](decode.mjs) (plain Node.js >= 26, zero dependencies) and submit directly with native chain tools (`cast`, `solana`, `sui`).
+4. **Zero-zkpay Developer Path**: Decode with [`decode.mjs`](decode.mjs) (plain Node.js >= 26, zero dependencies) and submit directly with the chain's own tools. The guides have ready commands for `cast` and `sui`. For Solana, [`solana.md`](solana.md) describes the instructions, and you build the transaction yourself.
 
 ## Step 1: Decode Any Payment ID
 
