@@ -30,6 +30,6 @@ Match it to a payment you created:
 Handle repeats and changes:
 
 - [ ] Keep `webhook-id` under a unique constraint, so a repeated or concurrent delivery stores one row and still gets `2xx`.
-- [ ] Ignore a payment update whose `payment.sequence` is lower than the last one applied.
+- [ ] When you copy the payment's status, ignore one whose `payment.sequence` is lower than the last you applied. Never skip a `payment.confirmed` for that reason: a repeated one can arrive after `payment.forwarded`.
 - [ ] Ignore unknown events and fields, and answer `2xx`.
 - [ ] Answer `2xx` only after your transaction commits.
