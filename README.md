@@ -1,6 +1,8 @@
 # zkpay spec
 
-The public rules and data of zkpay v2. Everything a third party needs to decode a payment id, derive its deposit address, verify the contracts and recover the money without zkpay is here.
+zkpay is software for taking crypto payments. Your customer pays a contract that can only pay you, and zkpay never holds or controls the money.
+
+These are its public rules and data. Everything a third party needs to decode a payment id, derive its deposit address, verify the contracts and recover the money without zkpay is here.
 
 | Folder | Holds |
 | --- | --- |
