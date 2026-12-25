@@ -5,6 +5,7 @@ import path from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
+import { checkEip155Anchor, checkEip155Build, isEip155Record } from './eip155-anchor.ts';
 
 export type SchemeStatus =
   | 'draft'
@@ -213,6 +214,9 @@ export function validateSchemeRecord(
     seenDeployments.add(deployment.caip2);
   }
 
+  if (isEip155Record(record)) {
+    failures.push(...checkEip155Anchor(record).map((mismatch) => ({ file, ...mismatch })));
+  }
   return failures;
 }
 
@@ -367,30 +371,32 @@ async function fetchGitHubJson(
   }
 }
 
+interface ReleasedArtifact {
+  readonly bytes?: Uint8Array;
+  readonly failures: readonly { readonly pointer: string; readonly message: string }[];
+}
+
 async function verifyReleaseArtifact(
   artifact: ArtifactEntry,
   assetByName: ReadonlyMap<string, GitHubReleaseAsset>,
   releaseName: string,
   fetchImpl: typeof fetch,
   token?: string,
-): Promise<{ readonly pointer: string; readonly message: string }[]> {
+): Promise<ReleasedArtifact> {
   const asset = assetByName.get(artifact.name);
   if (asset === undefined) {
-    return [
-      {
-        pointer: '/name',
-        message: `artifact "${artifact.name}" not found in contracts release ${releaseName}`,
-      },
-    ];
+    const message = `artifact "${artifact.name}" not found in contracts release ${releaseName}`;
+    return { failures: [{ pointer: '/name', message }] };
   }
 
   const downloaded = await downloadReleaseAsset(asset, fetchImpl, token);
   if (!downloaded.ok) {
-    return [{ pointer: '', message: downloaded.error }];
+    return { failures: [{ pointer: '', message: downloaded.error }] };
   }
 
+  const { bytes } = downloaded;
   const failures: { readonly pointer: string; readonly message: string }[] = [];
-  const actualBytes = downloaded.bytes.byteLength;
+  const actualBytes = bytes.byteLength;
   if (actualBytes !== artifact.bytes) {
     failures.push({
       pointer: '/bytes',
@@ -398,14 +404,14 @@ async function verifyReleaseArtifact(
     });
   }
 
-  const actualSha256 = createHash('sha256').update(downloaded.bytes).digest('hex');
+  const actualSha256 = createHash('sha256').update(bytes).digest('hex');
   if (actualSha256 !== artifact.sha256) {
     failures.push({
       pointer: '/sha256',
       message: `artifact "${artifact.name}" sha256 mismatch in ${releaseName}: expected ${artifact.sha256}, got ${actualSha256}`,
     });
   }
-  return failures;
+  return { bytes, failures };
 }
 
 export async function verifyContractsRelease(
@@ -459,7 +465,7 @@ export async function verifyContractsRelease(
     assets.map((asset): [string, GitHubReleaseAsset] => [asset.name, asset]),
   );
   for (const [index, artifact] of record.artifacts.entries()) {
-    const artifactFailures = await verifyReleaseArtifact(
+    const { bytes, failures: artifactFailures } = await verifyReleaseArtifact(
       artifact,
       assetByName,
       releaseName,
@@ -473,6 +479,10 @@ export async function verifyContractsRelease(
         message,
       })),
     );
+    if (artifact.name === 'build.json' && bytes !== undefined && isEip155Record(record)) {
+      const mismatches = checkEip155Build(record, new TextDecoder().decode(bytes));
+      failures.push(...mismatches.map((mismatch) => ({ file, ...mismatch })));
+    }
   }
 
   return failures;

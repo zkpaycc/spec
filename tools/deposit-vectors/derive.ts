@@ -17,7 +17,6 @@ import {
   type ReferenceTerm,
 } from '../format-vectors/encode.ts';
 
-export const NICK_PROXY_HEX = '4e59b44847b379578588920ca78fbf26c0b4956c';
 export const SOLANA_ATA_PROGRAM_ID = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
 export const SOLANA_TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 export const SOLANA_TOKEN_2022_PROGRAM_ID = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
