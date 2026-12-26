@@ -257,12 +257,20 @@
           "family_code": { "type": "integer", "const": 1 },
           "anchor": {
             "type": "object",
-            "required": ["kind", "value", "nick_proxy_salt"],
+            "required": [
+              "kind",
+              "value",
+              "nick_proxy_salt",
+              "factory_initcode_hash",
+              "implementation_initcode_hash"
+            ],
             "additionalProperties": false,
             "properties": {
               "kind": { "type": "string", "const": "counterfactual" },
               "value": { "$ref": "#/$defs/nullableEvmAddress" },
-              "nick_proxy_salt": { "$ref": "#/$defs/nullableBytes32Hex" }
+              "nick_proxy_salt": { "$ref": "#/$defs/nullableBytes32Hex" },
+              "factory_initcode_hash": { "$ref": "#/$defs/nullableBytes32Hex" },
+              "implementation_initcode_hash": { "$ref": "#/$defs/nullableBytes32Hex" }
             }
           },
           "nick_proxy": { "$ref": "#/$defs/nickProxy" },
@@ -301,7 +309,9 @@
                   "type": "object",
                   "properties": {
                     "value": { "$ref": "#/$defs/nonZeroEvmAddress" },
-                    "nick_proxy_salt": { "$ref": "#/$defs/bytes32Hex" }
+                    "nick_proxy_salt": { "$ref": "#/$defs/bytes32Hex" },
+                    "factory_initcode_hash": { "$ref": "#/$defs/bytes32Hex" },
+                    "implementation_initcode_hash": { "$ref": "#/$defs/bytes32Hex" }
                   }
                 },
                 "treasury": { "$ref": "#/$defs/nonZeroEvmAddress" },

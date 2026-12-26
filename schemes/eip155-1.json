@@ -7,7 +7,9 @@
   "anchor": {
     "kind": "counterfactual",
     "value": "0x7226662bFF074F0E23B1af96D2c9f101921d3CA6",
-    "nick_proxy_salt": "0x486283cf18b7f99d38f1b1e17765bcd495a5b34f6dd8f67e03f0115d4eef2a9b"
+    "nick_proxy_salt": "0x486283cf18b7f99d38f1b1e17765bcd495a5b34f6dd8f67e03f0115d4eef2a9b",
+    "factory_initcode_hash": "0x65108874142ce5dd14c6bfe4744675707e6fc7346a198be9ed5c57a8ecb9f574",
+    "implementation_initcode_hash": "0x20361128059c936ef47f527ba6b0fa1c131c35c5b1a641a9dfdc7967494134ea"
   },
   "nick_proxy": {
     "address": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
@@ -18,14 +20,39 @@
   },
   "artifacts": [
     {
-      "name": "build.json",
-      "sha256": "d18aac8d0330f5317df7aec0c4a7d3b9cf67a54fb8712ba7e5a4ea380d71516a",
-      "bytes": 775
+      "name": "deposit.runtime",
+      "sha256": "d7b33072492b1211dd3c9bf4e3d7a67a59883f78517a376435c66160893237f0",
+      "native_hash": "keccak256:0x0091c0a700a6fe8edf53b19d02811e64b63ddc7bafbd34e577392de733bd1bc8",
+      "bytes": 102
     },
     {
-      "name": "initcode.json",
-      "sha256": "355610cd0118879e47a64dae48fbf829f3a9f7f64024aa7d833c3e344bc9af47",
-      "bytes": 9811
+      "name": "factory.initcode",
+      "sha256": "f7254a4ab8842928ebccdb6e372b238615e72e36b5a767ba106023794d1d8d82",
+      "native_hash": "keccak256:0x65108874142ce5dd14c6bfe4744675707e6fc7346a198be9ed5c57a8ecb9f574",
+      "bytes": 9776
+    },
+    {
+      "name": "implementation.initcode",
+      "sha256": "60751e0f7aa20cb1218a73dc350a8afaae81cbcfc62f12836356ff5a7e6b83a2",
+      "native_hash": "keccak256:0x20361128059c936ef47f527ba6b0fa1c131c35c5b1a641a9dfdc7967494134ea",
+      "bytes": 5082
+    },
+    {
+      "name": "factory.runtime",
+      "sha256": "1c4a86e05f994528ac9643086e3db7a31eb66b01d21c7eedbee4ceab29d46c4b",
+      "native_hash": "keccak256:0x4312aa8f45881ef6f5001398300408c625f8ad50e7a7238ceb72f87998bbdf45",
+      "bytes": 4164
+    },
+    {
+      "name": "implementation.runtime",
+      "sha256": "0271f755fac3c8f847398fd8dce843e54cb533307604e85f881fa81f44a1fe35",
+      "native_hash": "keccak256:0x01f883efc241cf82359960bcb51083b0dcafbff1b75c27cdac8620b608706ade",
+      "bytes": 4432
+    },
+    {
+      "name": "standard-input.json",
+      "sha256": "2fb2c7a59947ae8f6f7bf710889cb2e214baebd8422c707d80427c042b596e04",
+      "bytes": 17024
     }
   ],
   "build": {

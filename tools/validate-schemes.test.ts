@@ -10,6 +10,7 @@ import {
   validateSchemeRecord,
   validateSchemes,
   verifyContractsRelease,
+  type ArtifactEntry,
   type SchemeRecord,
 } from './validate-schemes.ts';
 
@@ -37,6 +38,7 @@ function pointersOf(record: unknown): string[] {
   return validateSchemeRecord(record, { file: FILE, validate }).map(({ pointer }) => pointer);
 }
 
+const OTHER_FACTORY = `0x${'1'.repeat(40)}`;
 const draftEvm = readRecord('eip155-1.json');
 const frozenEvm = freeze(draftEvm);
 const activeEvm: SchemeRecord = { ...frozenEvm, status: 'active', deployments: draftEvm.deployments };
@@ -64,6 +66,8 @@ describe('validateSchemeRecord', () => {
     ['without a fee gas value', { ...frozenEvm, fee_gas: null }, '/fee_gas'],
     ['with a zero EVM treasury', { ...frozenEvm, treasury: `0x${'0'.repeat(40)}` }, '/treasury'],
     ['with a zero EVM anchor', { ...frozenEvm, anchor: { ...frozenEvm.anchor, value: `0x${'0'.repeat(40)}` } }, '/anchor/value'],
+    ['without the hash of the EVM factory', { ...frozenEvm, anchor: { ...frozenEvm.anchor, factory_initcode_hash: null } }, '/anchor/factory_initcode_hash'],
+    ['without the hash of the EVM implementation', { ...frozenEvm, anchor: { ...frozenEvm.anchor, implementation_initcode_hash: null } }, '/anchor/implementation_initcode_hash'],
     ['with a zero Solana treasury', { ...frozenSolana, treasury: '1'.repeat(32) }, '/treasury'],
     ['with a zero Sui treasury', { ...frozenSui, treasury: `0x${'0'.repeat(64)}` }, '/treasury'],
   ])('refuses a frozen record %s', (_case, record, pointer) => {
@@ -75,7 +79,10 @@ describe('validateSchemeRecord', () => {
     ['a scheme byte that differs from the name', { ...draftEvm, scheme_byte: 2 }, '/scheme_byte'],
     ['a stranded kind that is not kebab-case', { ...draftEvm, stranded_kinds: ['ERC 721'] }, '/stranded_kinds/0'],
     ['a field a known family does not have', { ...draftEvm, unknown: true }, '/'],
-    ['the same artifact twice', { ...draftEvm, artifacts: [...draftEvm.artifacts, ...draftEvm.artifacts] }, '/artifacts/2/name'],
+    ['the same artifact twice', { ...draftEvm, artifacts: [...draftEvm.artifacts, ...draftEvm.artifacts] }, `/artifacts/${String(draftEvm.artifacts.length)}/name`],
+    ['an EVM factory that its creation code does not give', { ...draftEvm, anchor: { ...draftEvm.anchor, factory_initcode_hash: `0x${'1'.repeat(64)}` } }, '/anchor/value'],
+    ['another salt than the EVM factory was deployed with', { ...draftEvm, anchor: { ...draftEvm.anchor, nick_proxy_salt: `0x${'1'.repeat(64)}` } }, '/anchor/value'],
+    ['a deployment of another EVM factory', { ...draftEvm, deployments: draftEvm.deployments.map((d, i) => (i === 1 ? { ...d, anchor: OTHER_FACTORY } : d)) }, '/deployments/1/anchor'],
     ['the same network twice', { ...draftEvm, deployments: [...draftEvm.deployments, ...draftEvm.deployments] }, '/deployments/3/caip2'],
     [
       'a release without its commit',
@@ -95,6 +102,12 @@ describe('validateSchemeRecord', () => {
     const build = { ...frozenSolana.build, verify_image: image };
 
     expect(pointersOf({ ...frozenSolana, build })).toContain('/build/verify_image');
+  });
+
+  it('accepts an EVM draft before its creation code is fixed', () => {
+    const anchor = { kind: 'counterfactual', value: null, nick_proxy_salt: null, factory_initcode_hash: null, implementation_initcode_hash: null };
+
+    expect(pointersOf({ ...draftEvm, anchor, deployments: [] })).toEqual([]);
   });
 
   it('refuses a file name that differs from the scheme', () => {
@@ -185,10 +198,24 @@ describe('validateSchemes', () => {
   });
 });
 
+function describeFile(name: string, bytes: Uint8Array): ArtifactEntry {
+  return { name, sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.byteLength };
+}
+
 describe('contracts release verification', () => {
   const API = 'https://api.example.test/repos/zkpaycc/contracts';
   const RELEASE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
-  const buildJson = Buffer.from('{"status":"draft"}');
+  const { value: factory, nick_proxy_salt: saltFactory } = frozenEvm.anchor;
+  const build = {
+    factory,
+    saltFactory,
+    factoryInitcodeHash: frozenEvm.anchor['factory_initcode_hash'],
+    implementationInitcodeHash: frozenEvm.anchor['implementation_initcode_hash'],
+    treasury: frozenEvm.treasury,
+    feeGas: frozenEvm['fee_gas'],
+    feeOverhead: frozenEvm['fee_overhead'],
+  };
+  const buildJson = Buffer.from(JSON.stringify(build));
   const initcodeJson = Buffer.from('{"factory":"0x60806040"}');
   const releaseAssets: Readonly<Record<string, Uint8Array>> = {
     'build.json': buildJson,
@@ -196,11 +223,7 @@ describe('contracts release verification', () => {
   };
   const record: SchemeRecord = {
     ...frozenEvm,
-    artifacts: Object.entries(releaseAssets).map(([name, bytes]) => ({
-      name,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-      bytes: bytes.byteLength,
-    })),
+    artifacts: Object.entries(releaseAssets).map(([name, bytes]) => describeFile(name, bytes)),
     contracts_release: { repo: 'zkpaycc/contracts', tag: 'eip155-1', commit: RELEASE_COMMIT },
   };
 
@@ -242,6 +265,26 @@ describe('contracts release verification', () => {
 
   it('passes when the tag commit and every recorded file match the release', async () => {
     expect(await verifyAgainst(releaseAssets)).toEqual([]);
+  });
+
+  it.each([
+    ['factory', '/anchor/value'],
+    ['saltFactory', '/anchor/nick_proxy_salt'],
+    ['factoryInitcodeHash', '/anchor/factory_initcode_hash'],
+    ['implementationInitcodeHash', '/anchor/implementation_initcode_hash'],
+    ['treasury', '/treasury'],
+    ['feeGas', '/fee_gas'],
+    ['feeOverhead', '/fee_overhead'],
+  ])('fails when the release was built with another %s', async (field, pointer) => {
+    const otherBuild = Buffer.from(JSON.stringify({ ...build, [field]: 'another' }));
+    const artifacts = record.artifacts.map((artifact) =>
+      artifact.name === 'build.json' ? describeFile('build.json', otherBuild) : artifact,
+    );
+    const failures = await verifyAgainst(
+      { ...releaseAssets, 'build.json': otherBuild },
+      { record: { ...record, artifacts } },
+    );
+    expect(failures.map((f) => f.pointer)).toEqual([pointer]);
   });
 
   it('fails when one byte of a release file differs', async () => {

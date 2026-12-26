@@ -1,7 +1,7 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   checkReferenceIsolation,
   validateDepositVectors,
@@ -58,26 +58,52 @@ describe('deposit golden vectors', () => {
     expect(res.checkedFiles.length).toBeGreaterThanOrEqual(5);
   });
 
-  it.each([
-    ['eip155-1', '0x42D292867D72859f833c2B05E34c821482f9D5aF'],
-    ['solana-1', '517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr'],
-    ['sui-1', `0x${'11'.repeat(32)}`],
-  ])('refuses vectors whose anchor is not the %s deployment', (scheme, otherAnchor) => {
-    const repoRoot = mkdtempSync(path.join(os.tmpdir(), 'zkpay-deposit-vectors-'));
-    onTestFinished(() => {
+  describe('against a changed scheme record', () => {
+    const depositDir = path.join(REPO_ROOT, 'vectors', 'deposit');
+    let repoRoot: string;
+
+    beforeEach(() => {
+      repoRoot = mkdtempSync(path.join(os.tmpdir(), 'zkpay-deposit-vectors-'));
+      cpSync(path.join(REPO_ROOT, 'schemes'), path.join(repoRoot, 'schemes'), { recursive: true });
+    });
+
+    afterEach(() => {
       rmSync(repoRoot, { recursive: true, force: true });
     });
-    const depositDir = path.join(REPO_ROOT, 'vectors', 'deposit');
-    cpSync(path.join(REPO_ROOT, 'schemes'), path.join(repoRoot, 'schemes'), {
-      recursive: true,
+
+    function changeRecord<T>(scheme: string, change: (record: T) => void): T {
+      const file = path.join(repoRoot, 'schemes', `${scheme}.json`);
+      const record = JSON.parse(readFileSync(file, 'utf8')) as T;
+      change(record);
+      writeFileSync(file, JSON.stringify(record));
+      return record;
+    }
+
+    it.each([
+      ['eip155-1', '0x42D292867D72859f833c2B05E34c821482f9D5aF'],
+      ['solana-1', '517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr'],
+      ['sui-1', `0x${'11'.repeat(32)}`],
+    ])('refuses vectors whose anchor is not the %s deployment', (scheme, otherAnchor) => {
+      const { deployments } = changeRecord<{ deployments: { anchor: string }[] }>(scheme, (record) => {
+        for (const deployment of record.deployments) deployment.anchor = otherAnchor;
+      });
+
+      const { failures } = validateDepositVectors({ repoRoot, depositDir });
+
+      expect(failures.map(({ pointer }) => pointer)).toEqual(deployments.map(() => '/anchor'));
     });
-    const file = path.join(repoRoot, 'schemes', `${scheme}.json`);
-    const record = JSON.parse(readFileSync(file, 'utf8')) as { deployments: { anchor: string }[] };
-    for (const deployment of record.deployments) deployment.anchor = otherAnchor;
-    writeFileSync(file, JSON.stringify(record));
 
-    const { failures } = validateDepositVectors({ repoRoot, depositDir });
+    it('refuses EVM vectors that the recorded implementation does not give', () => {
+      changeRecord<{ anchor: Record<string, string> }>('eip155-1', ({ anchor }) => {
+        anchor['implementation_initcode_hash'] = `0x${'11'.repeat(32)}`;
+      });
 
-    expect(failures.map(({ pointer }) => pointer)).toEqual(record.deployments.map(() => '/anchor'));
+      const { failures } = validateDepositVectors({ repoRoot, depositDir });
+
+      expect(failures.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(failures.map(({ pointer }) => pointer.replace(/\d+/, 'n')))).toEqual(
+        new Set(['/cases/n/deposit']),
+      );
+    });
   });
 });

@@ -5,6 +5,6 @@
     "status": "active",
     "validFrom": "2026-12-22T11:00:00Z",
     "validUntil": null,
-    "note": "Unified zkpay.cc Cloud KMS HSM secp256k1 operator & webhook signer (zkpay-518416/us-central1/zkpay-operators/evm-operator-secp256k1/v1)"
+    "note": "Signs the webhooks of zkpay.cc"
   }
 ]

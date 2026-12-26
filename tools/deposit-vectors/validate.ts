@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Ajv2020, type ErrorObject } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
+import { implementationAddress, type Eip155Record } from '../eip155-anchor.ts';
 import type { DepositVectorFile } from './drivers/types.ts';
 import {
   bytesToHex,
@@ -21,8 +22,6 @@ const FORBIDDEN_REFERENCE_IMPORT_RE =
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const REFERENCE_FILE = path.join(import.meta.dirname, 'derive.ts');
-// Address that the eip155/1 factory deploys its implementation to.
-const EIP155_1_IMPLEMENTATION = '6c21da1e9a0c4e6d13e044b54e54436ebf7c276e';
 
 export interface DepositVectorFailure {
   readonly file: string;
@@ -72,6 +71,11 @@ function readScheme(repoRoot: string, scheme: string): SchemeSummary | undefined
   const file = path.join(repoRoot, 'schemes', `${scheme.replace('/', '-')}.json`);
   if (!fs.existsSync(file)) return undefined;
   return JSON.parse(fs.readFileSync(file, 'utf8')) as SchemeSummary;
+}
+
+function readEip155Implementation(repoRoot: string): Uint8Array {
+  const record = readScheme(repoRoot, 'eip155/1') as Eip155Record;
+  return hexToBytes(strip0x(implementationAddress(record)));
 }
 
 function deployedAnchorHex(repoRoot: string, scheme: string, network: string): string | undefined {
@@ -140,7 +144,6 @@ export function validateDepositVectors(options?: {
     }
 
     const seenNames = new Set<string>();
-    const implHex = EIP155_1_IMPLEMENTATION;
 
     for (let i = 0; i < parsed.cases.length; i += 1) {
       const c = parsed.cases[i];
@@ -210,13 +213,9 @@ export function validateDepositVectors(options?: {
         }
 
         if (parsed.scheme === 'eip155/1') {
-          const extrasImpl =
-            typeof c.extras?.['implementation'] === 'string'
-              ? strip0x(c.extras['implementation']).toLowerCase()
-              : implHex;
           const derived = deriveEip155Deposit(
             decoded.anchor,
-            hexToBytes(extrasImpl),
+            readEip155Implementation(repoRoot),
             decoded.destination,
             decoded.digest,
           );
