@@ -8,11 +8,11 @@
   "name": "Testnet BNB",
   "sweepThreshold": "2000000000000000",
   "costInputs": {
-    "firstSweepGas": 160600,
-    "repeatSweepGas": 109572,
-    "marginalFirstGas": 105936,
-    "marginalRepeatGas": 57407,
-    "extraAssetGas": 60823,
+    "firstSweepGas": 128047,
+    "repeatSweepGas": 54512,
+    "marginalFirstGas": 101691,
+    "marginalRepeatGas": 25668,
+    "extraAssetGas": 53382,
     "l1DataBytes": 0
   }
 }

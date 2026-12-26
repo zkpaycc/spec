@@ -23,9 +23,9 @@
   "schemes": {
     "eip155/1": {
       "sweepGas": {
-        "firstSweep": 540641,
-        "repeatSweep": 276072,
-        "extraAsset": 169398,
+        "firstSweep": 488743,
+        "repeatSweep": 84685,
+        "extraAsset": 154729,
         "l1DataBytes": 0
       }
     }
@@ -40,6 +40,6 @@
   "sources": {
     "finality": "https://ethereum.org/en/developers/docs/networks/#sepolia",
     "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-    "sweepGas": "Measured on pinned fork block 26683977 (amsterdam) via contracts/evm/test/fork/SweepGasMeasure.t.sol"
+    "sweepGas": "Gas used on a fork of Ethereum at block 26,713,580 under the amsterdam rules, measured with Anvil 1.11.0 on 2026-12-26"
   }
 }

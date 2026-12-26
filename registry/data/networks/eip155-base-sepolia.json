@@ -24,10 +24,10 @@
   "schemes": {
     "eip155/1": {
       "sweepGas": {
-        "firstSweep": 176022,
-        "repeatSweep": 127500,
-        "extraAsset": 65333,
-        "l1DataBytes": 192
+        "firstSweep": 138646,
+        "repeatSweep": 73011,
+        "extraAsset": 57892,
+        "l1DataBytes": 224
       }
     }
   },
@@ -41,6 +41,6 @@
   "sources": {
     "finality": "https://docs.base.org/chain/network-information",
     "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-    "sweepGas": "Measured on pinned fork block 73643027 (default) via contracts/evm/test/fork/SweepGasMeasure.t.sol"
+    "sweepGas": "Gas used on a fork of Base at block 75,431,641 under Base's own rules, measured with Anvil 1.11.0 on 2026-12-26"
   }
 }
