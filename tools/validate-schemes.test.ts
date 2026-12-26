@@ -63,7 +63,7 @@ describe('validateSchemeRecord', () => {
     ['without a freeze time', { ...frozenEvm, frozen_at: null }, '/frozen_at'],
     ['without a contracts release', { ...frozenEvm, contracts_release: null }, '/contracts_release'],
     ['active without deployments', { ...activeEvm, deployments: [] }, '/deployments'],
-    ['without a fee gas value', { ...frozenEvm, fee_gas: null }, '/fee_gas'],
+    ['without the least gas of a plain send to an EVM deposit', { ...frozenEvm, plain_send_gas_floor: null }, '/plain_send_gas_floor'],
     ['with a zero EVM treasury', { ...frozenEvm, treasury: `0x${'0'.repeat(40)}` }, '/treasury'],
     ['with a zero EVM anchor', { ...frozenEvm, anchor: { ...frozenEvm.anchor, value: `0x${'0'.repeat(40)}` } }, '/anchor/value'],
     ['without the hash of the EVM factory', { ...frozenEvm, anchor: { ...frozenEvm.anchor, factory_initcode_hash: null } }, '/anchor/factory_initcode_hash'],
@@ -212,8 +212,6 @@ describe('contracts release verification', () => {
     factoryInitcodeHash: frozenEvm.anchor['factory_initcode_hash'],
     implementationInitcodeHash: frozenEvm.anchor['implementation_initcode_hash'],
     treasury: frozenEvm.treasury,
-    feeGas: frozenEvm['fee_gas'],
-    feeOverhead: frozenEvm['fee_overhead'],
   };
   const buildJson = Buffer.from(JSON.stringify(build));
   const initcodeJson = Buffer.from('{"factory":"0x60806040"}');
@@ -273,8 +271,6 @@ describe('contracts release verification', () => {
     ['factoryInitcodeHash', '/anchor/factory_initcode_hash'],
     ['implementationInitcodeHash', '/anchor/implementation_initcode_hash'],
     ['treasury', '/treasury'],
-    ['feeGas', '/fee_gas'],
-    ['feeOverhead', '/fee_overhead'],
   ])('fails when the release was built with another %s', async (field, pointer) => {
     const otherBuild = Buffer.from(JSON.stringify({ ...build, [field]: 'another' }));
     const artifacts = record.artifacts.map((artifact) =>

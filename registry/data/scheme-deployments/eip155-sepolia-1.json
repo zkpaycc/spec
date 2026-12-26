@@ -2,8 +2,8 @@
   "caip2": "eip155:11155111",
   "scheme": "eip155/1",
   "status": "active",
-  "anchor": "0x7226662bFF074F0E23B1af96D2c9f101921d3CA6",
-  "deployTx": "0xab9e96f228d88cbc1c2ada015dc4cfcce9a319aa6dcc66f9a38e15374dba5d80",
-  "deployBlock": 12387450,
+  "anchor": "0xBcf93629b2617D5Cc2c624Fe33Faf71AD27a4676",
+  "deployTx": "0xa951514d900a3d7654bcb81f5ed10df232881711bfb395aeb24b2160d0757311",
+  "deployBlock": 12416997,
   "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF"
 }
