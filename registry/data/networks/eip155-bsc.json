@@ -23,9 +23,9 @@
   "schemes": {
     "eip155/1": {
       "sweepGas": {
-        "firstSweep": 171512,
-        "repeatSweep": 122990,
-        "extraAsset": 60823,
+        "firstSweep": 134136,
+        "repeatSweep": 68501,
+        "extraAsset": 53382,
         "l1DataBytes": 0
       }
     }
@@ -40,6 +40,6 @@
   "sources": {
     "finality": "https://docs.bnbchain.org/bnb-smart-chain/validator/fast-finality/",
     "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-    "sweepGas": "Measured on pinned fork block 140780371 (default) via contracts/evm/test/fork/SweepGasMeasure.t.sol"
+    "sweepGas": "Gas used on a fork of BNB Smart Chain at block 141,588,800 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-26"
   }
 }

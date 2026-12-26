@@ -8,11 +8,11 @@
   "name": "Tether USD",
   "sweepThreshold": "10000000",
   "costInputs": {
-    "firstSweepGas": 175994,
-    "repeatSweepGas": 127471,
-    "marginalFirstGas": 108295,
-    "marginalRepeatGas": 59777,
-    "extraAssetGas": 65778,
+    "firstSweepGas": 138565,
+    "repeatSweepGas": 72930,
+    "marginalFirstGas": 99421,
+    "marginalRepeatGas": 28986,
+    "extraAssetGas": 57811,
     "l1DataBytes": 0
   }
 }

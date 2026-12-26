@@ -8,11 +8,11 @@
   "name": "USD Coin",
   "sweepThreshold": "10000000",
   "costInputs": {
-    "firstSweepGas": 176467,
-    "repeatSweepGas": 127945,
-    "marginalFirstGas": 108303,
-    "marginalRepeatGas": 59765,
-    "extraAssetGas": 65778,
+    "firstSweepGas": 139091,
+    "repeatSweepGas": 73456,
+    "marginalFirstGas": 99447,
+    "marginalRepeatGas": 29036,
+    "extraAssetGas": 58337,
     "l1DataBytes": 0
   }
 }

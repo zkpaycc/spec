@@ -249,9 +249,7 @@
         "required": [
           "treasury",
           "nick_proxy",
-          "plain_send_gas_floor",
-          "fee_gas",
-          "fee_overhead"
+          "plain_send_gas_floor"
         ],
         "properties": {
           "family_code": { "type": "integer", "const": 1 },
@@ -275,8 +273,6 @@
           },
           "nick_proxy": { "$ref": "#/$defs/nickProxy" },
           "plain_send_gas_floor": { "$ref": "#/$defs/nullableNonNegativeInt" },
-          "fee_gas": { "$ref": "#/$defs/nullableNonNegativeInt" },
-          "fee_overhead": { "$ref": "#/$defs/nullableNonNegativeInt" },
           "treasury": { "$ref": "#/$defs/nullableEvmAddress" },
           "build": {
             "type": "object",
@@ -316,8 +312,6 @@
                 },
                 "treasury": { "$ref": "#/$defs/nonZeroEvmAddress" },
                 "plain_send_gas_floor": { "type": "integer", "minimum": 21000 },
-                "fee_gas": { "type": "integer", "minimum": 1 },
-                "fee_overhead": { "type": "integer", "minimum": 1 },
                 "build": {
                   "type": "object",
                   "properties": {

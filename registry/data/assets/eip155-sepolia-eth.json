@@ -8,11 +8,11 @@
   "name": "Sepolia Ether",
   "sweepThreshold": "5000000000000000",
   "costInputs": {
-    "firstSweepGas": 401954,
-    "repeatSweepGas": 276072,
-    "marginalFirstGas": 351990,
-    "marginalRepeatGas": 229007,
-    "extraAssetGas": 169398,
+    "firstSweepGas": 361695,
+    "repeatSweepGas": 55112,
+    "marginalFirstGas": 340539,
+    "marginalRepeatGas": 31068,
+    "extraAssetGas": 154729,
     "l1DataBytes": 0
   }
 }

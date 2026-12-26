@@ -9,8 +9,6 @@ export interface Eip155Record extends SchemeRecord {
     readonly implementation_initcode_hash: string | null;
   };
   readonly nick_proxy: { readonly address: string };
-  readonly fee_gas: number | null;
-  readonly fee_overhead: number | null;
 }
 
 interface Mismatch {
@@ -61,7 +59,7 @@ export function checkEip155Anchor({ anchor, nick_proxy: proxy, deployments }: Ei
 /** Compares a record with the `build.json` of the release that it names. */
 export function checkEip155Build(record: Eip155Record, buildJson: string): Mismatch[] {
   const build = JSON.parse(buildJson) as Readonly<Record<string, unknown>>;
-  const { anchor, treasury, fee_gas: feeGas, fee_overhead: feeOverhead } = record;
+  const { anchor, treasury } = record;
   const recorded: readonly (readonly [field: string, pointer: string, value: unknown])[] = [
     ['factory', '/anchor/value', anchor.value],
     ['saltFactory', '/anchor/nick_proxy_salt', anchor.nick_proxy_salt],
@@ -72,8 +70,6 @@ export function checkEip155Build(record: Eip155Record, buildJson: string): Misma
       anchor.implementation_initcode_hash,
     ],
     ['treasury', '/treasury', treasury],
-    ['feeGas', '/fee_gas', feeGas],
-    ['feeOverhead', '/fee_overhead', feeOverhead],
   ];
   return recorded
     .filter(([field, , value]) => build[field] !== value)
