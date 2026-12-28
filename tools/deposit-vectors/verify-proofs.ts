@@ -12,7 +12,7 @@ import { askEndpoints } from './json-rpc.ts';
 import { bytesToHex, strip0x } from './derive.ts';
 
 const EVM_SWEPT_TOPIC0 = `0x${bytesToHex(
-  keccak_256(new TextEncoder().encode('Swept(address,address,uint256,uint256,bool)')),
+  keccak_256(new TextEncoder().encode('Swept(address,address,address,bytes32,uint256,uint256,bool)')),
 )}`;
 const EVM_TRANSFER_TOPIC0 = `0x${bytesToHex(
   keccak_256(new TextEncoder().encode('Transfer(address,address,uint256)')),
@@ -52,13 +52,15 @@ export async function verifyEip155File(
           throw new Error(`${file.network}/${c.name} payment tx ${proof.tx} did not credit ${c.deposit}`);
         }
       } else {
+        const factoryLower = file.anchor.toLowerCase();
         const hasSwept = receipt.logs.some(
           (l) =>
-            l.address.toLowerCase() === depositLower &&
-            l.topics[0]?.toLowerCase() === EVM_SWEPT_TOPIC0,
+            l.address.toLowerCase() === factoryLower &&
+            l.topics[0]?.toLowerCase() === EVM_SWEPT_TOPIC0 &&
+            l.topics[1]?.toLowerCase() === depositTopic,
         );
         if (!hasSwept) {
-          throw new Error(`${file.network}/${c.name} sweep tx ${proof.tx} missing Swept log from ${c.deposit}`);
+          throw new Error(`${file.network}/${c.name} sweep tx ${proof.tx} missing Swept log for ${c.deposit}`);
         }
       }
     }

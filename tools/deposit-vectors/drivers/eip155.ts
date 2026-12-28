@@ -22,7 +22,7 @@ import type {
 } from './types.ts';
 
 const SWEPT_TOPIC0 = `0x${bytesToHex(
-  keccak_256(new TextEncoder().encode('Swept(address,address,uint256,uint256,bool)')),
+  keccak_256(new TextEncoder().encode('Swept(address,address,address,bytes32,uint256,uint256,bool)')),
 )}`;
 
 const CANONICAL_WRAPPED_ERC20: Readonly<Record<string, string>> = {
@@ -401,10 +401,12 @@ export const eip155Driver: DepositVectorFamilyDriver = {
         1_200_000n,
       );
 
+      const depositTopic = `0x000000000000000000000000${strip0x(refDerived.address).toLowerCase()}`;
       const sweptLog = sweepReceipt.logs.find(
         (l) =>
-          l.address.toLowerCase() === refDerived.address.toLowerCase() &&
-          l.topics[0]?.toLowerCase() === SWEPT_TOPIC0.toLowerCase(),
+          l.address.toLowerCase() === `0x${factoryHex}` &&
+          l.topics[0]?.toLowerCase() === SWEPT_TOPIC0.toLowerCase() &&
+          l.topics[1]?.toLowerCase() === depositTopic,
       );
       if (sweptLog === undefined) {
         throw new Error(

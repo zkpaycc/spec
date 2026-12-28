@@ -6,10 +6,10 @@
   "derivation": "keccak256(0xff || factory || digest || keccak256(DEPOSIT_CREATION_PREFIX || RUNTIME_HEAD || implementation || RUNTIME_MID || destination))[12:]",
   "anchor": {
     "kind": "counterfactual",
-    "value": "0xBcf93629b2617D5Cc2c624Fe33Faf71AD27a4676",
+    "value": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
     "nick_proxy_salt": "0x486283cf18b7f99d38f1b1e17765bcd495a5b34f6dd8f67e03f0115d4eef2a9b",
-    "factory_initcode_hash": "0x2671b8c62a0f9f6cded364c8bf3f5c9c9e72c653d3db05e09d581e46dc1dd1f9",
-    "implementation_initcode_hash": "0x199acc5a7eb8c07af1608b5e9e182c9789231feca88054e7083d0563751d580b"
+    "factory_initcode_hash": "0x268881b17b4212d84e6779ffb880747e13e48bbc88c7268c58b05d8888b6e94d",
+    "implementation_initcode_hash": "0xa6b7f034b4b3fadadfadcd45fcad073d54e392c809358d91985364a84971ccb9"
   },
   "nick_proxy": {
     "address": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
@@ -21,14 +21,14 @@
   "artifacts": [
     {
       "name": "build.json",
-      "sha256": "27199342652bd06058344e2d6dd2cabd3f35a2e1c5f68eb34f226ac5db007cb3",
+      "sha256": "229ed61cff5717a93f21b13df5dda5d4cb89ad2f6e23b2eebdc6a0980b73be84",
       "bytes": 731
     },
     {
       "name": "initcode.json",
-      "sha256": "4ed9789b623f9d588687e905f412ef5a593d26f9587e54677ad75c35ffb902b4",
-      "native_hash": "keccak256:0x2671b8c62a0f9f6cded364c8bf3f5c9c9e72c653d3db05e09d581e46dc1dd1f9",
-      "bytes": 9085
+      "sha256": "27e94d829333b2c54c981529cab2253215d5562684ae833c71abf4ace6387806",
+      "native_hash": "keccak256:0x268881b17b4212d84e6779ffb880747e13e48bbc88c7268c58b05d8888b6e94d",
+      "bytes": 13207
     }
   ],
   "build": {
@@ -41,7 +41,7 @@
   "fee_rounding": "ceil",
   "plain_send_gas_floor": 21015,
   "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
-  "sweep_abi": "sweep(address,bytes32,address[]); sweepMany((address,bytes32,address[],uint256)[])",
+  "sweep_abi": "sweep(address,bytes32,address[]); sweepMany((address,bytes32,address[],uint256)[]); payNative(address,bytes32)",
   "modelled_assets": ["native", "erc20"],
   "stranded_kinds": [
     "erc721",
@@ -52,11 +52,11 @@
   "deployments": [
     {
       "caip2": "eip155:11155111",
-      "anchor": "0xBcf93629b2617D5Cc2c624Fe33Faf71AD27a4676",
-      "deploy_tx": "0xa951514d900a3d7654bcb81f5ed10df232881711bfb395aeb24b2160d0757311",
-      "deploy_block": 12416997,
+      "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
+      "deploy_tx": "0xe194a5864d4bad4dbd0bc93138b373d7767650ff2a998751cb98eec750cd3193",
+      "deploy_block": 12429460,
       "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
-      "verified_at": "2026-12-26T14:38:19Z",
+      "verified_at": "2026-12-28T11:00:13Z",
       "explorer_verification": [
         "sourcify:match:factory",
         "sourcify:match:implementation"
@@ -64,23 +64,19 @@
     },
     {
       "caip2": "eip155:84532",
-      "anchor": "0xBcf93629b2617D5Cc2c624Fe33Faf71AD27a4676",
-      "deploy_tx": "0x82fe3e253e6c8ce6c7fa75a4979339d64a00d384592565013232a56380079d9b",
-      "deploy_block": 76869825,
+      "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
+      "deploy_tx": "0x97f3b2828621c601fb5d789ff72c281c5cdc108b4756a12e82040e74f9c29c25",
+      "deploy_block": 77667141,
       "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
-      "verified_at": "2026-12-26T14:38:30Z",
-      "explorer_verification": [
-        "sourcify:match:factory",
-        "sourcify:match:implementation"
-      ]
+      "verified_at": "2026-12-28T11:00:32Z"
     },
     {
       "caip2": "eip155:97",
-      "anchor": "0xBcf93629b2617D5Cc2c624Fe33Faf71AD27a4676",
-      "deploy_tx": "0xad3398b6fcbb05b57f3090e18eabc214574ad1e67b24392c042fbeeb9f69fcf5",
-      "deploy_block": 150743954,
+      "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
+      "deploy_tx": "0x2eb82bbce7f7a6325622c88ecbda57791bde1c72e822bc8f5b6025e307fc9d6b",
+      "deploy_block": 151097629,
       "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
-      "verified_at": "2026-12-26T14:38:35Z",
+      "verified_at": "2026-12-28T11:00:27Z",
       "explorer_verification": [
         "sourcify:match:factory",
         "sourcify:match:implementation"

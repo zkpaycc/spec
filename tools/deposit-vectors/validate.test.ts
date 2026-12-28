@@ -35,12 +35,12 @@ describe('deposit golden vectors', () => {
     );
 
     const evmDerived = deriveEip155Deposit(
-      hexToBytes('bcf93629b2617d5cc2c624fe33faf71ad27a4676'),
-      hexToBytes('37389053714d5766d5ed3c5914c65b156552518e'),
+      hexToBytes('42358db42e7968bfe6b98cf1dee48ee8d6c101f7'),
+      hexToBytes('376c994c490297598aa7555a8dec217061c16f77'),
       hexToBytes('42d292867d72859f833c2b05e34c821482f9d5af'),
       hexToBytes('00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff'),
     );
-    expect(evmDerived.address).toBe('0x4Bc43E65E986dfDc35487A194C8fB52B558F237c');
+    expect(evmDerived.address).toBe('0x277E45098472A523d3E3121626B802a20720a8A3');
 
     const solDerived = deriveSolanaDeposit(
       hexToBytes('11'.repeat(32)),

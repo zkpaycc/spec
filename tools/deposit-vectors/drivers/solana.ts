@@ -187,18 +187,28 @@ function buildSignedLegacyTx(
 }
 
 async function solRpc<T>(rpcUrl: string, method: string, params: readonly unknown[] = []): Promise<T> {
-  const res = await fetch(rpcUrl, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-  });
-  if (!res.ok) throw new Error(`HTTP ${String(res.status)} on Solana ${method}`);
-  const body = (await res.json()) as SolRpcResponse<T>;
-  if (body.error !== undefined) {
-    throw new Error(`Solana ${method} error: ${body.error.message ?? JSON.stringify(body.error)}`);
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const res = await fetch(rpcUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    });
+    if (res.status === 429 || res.status >= 500) {
+      if (attempt < 5) {
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+        continue;
+      }
+      throw new Error(`HTTP ${String(res.status)} on Solana ${method}`);
+    }
+    if (!res.ok) throw new Error(`HTTP ${String(res.status)} on Solana ${method}`);
+    const body = (await res.json()) as SolRpcResponse<T>;
+    if (body.error !== undefined) {
+      throw new Error(`Solana ${method} error: ${body.error.message ?? JSON.stringify(body.error)}`);
+    }
+    if (body.result === undefined) throw new Error(`Solana ${method} returned undefined`);
+    return body.result;
   }
-  if (body.result === undefined) throw new Error(`Solana ${method} returned undefined`);
-  return body.result;
+  throw new Error(`Exhausted retries on Solana ${method}`);
 }
 
 async function sendAndConfirmSol(
