@@ -3,7 +3,7 @@
   "scheme": "eip155/1",
   "status": "active",
   "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
-  "deployTx": "0xa951514d900a3d7654bcb81f5ed10df232881711bfb395aeb24b2160d0757311",
-  "deployBlock": 12416997,
+  "deployTx": "0xe194a5864d4bad4dbd0bc93138b373d7767650ff2a998751cb98eec750cd3193",
+  "deployBlock": 12429460,
   "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF"
 }

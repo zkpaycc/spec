@@ -15,7 +15,7 @@
     },
     {
       "name": "idl.json",
-      "sha256": "ff98753d2ceab64e7c976efb90c90db118484d550912eb79f0d651c97fdd0c39",
+      "sha256": "127de361b1265c630070697c10d2a4f1aee5ca8f9d71477e722ece0a850611a5",
       "bytes": 23960
     },
     {
@@ -50,15 +50,11 @@
   "deployments": [
     {
       "caip2": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
-      "anchor": "4ArHunTVsxCx2EQuw4nZXJrefKqyB78kASWTiLikNT41",
-      "deploy_tx": "s9CUFCjreDAEmSXndjhntU3mtC6apZEou3xHQXb1seetpwVNbaX5QoZ2Xj1MULDytb9GznWzRY7M8PJRYTs1oe7",
-      "deploy_block": 536427994,
+      "anchor": "GQTaLRu7LeCNhF27ssio3poDEJoSTWvG4ibQuqMgtu3c",
+      "deploy_tx": "5SCGBcy6QVC5XyLdd6vSmMmBkkq9JDFKwpyUdDfSVanmz72nRCvQpT5Tji5VDA6KftM5eDGiVPNCv7rUqWCQKqXM",
+      "deploy_block": 538004645,
       "treasury": "517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr",
-      "verified_at": "2026-12-24T02:05:00Z",
-      "explorer_verification": [
-        "program-metadata:idl:EWukLxSvuPdX3sZsX5YK882T2hwhG16GqkYgbdr28kjZ",
-        "program-metadata:security:9W1x7XhZ8fWy5CxDm6pi8nFiAf15eiRVe2XA9dLbDBk9"
-      ]
+      "verified_at": "2026-12-28T10:58:00Z"
     }
   ],
   "audits": [],

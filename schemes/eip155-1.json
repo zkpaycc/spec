@@ -53,10 +53,10 @@
     {
       "caip2": "eip155:11155111",
       "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
-      "deploy_tx": "0xa951514d900a3d7654bcb81f5ed10df232881711bfb395aeb24b2160d0757311",
-      "deploy_block": 12416997,
+      "deploy_tx": "0xe194a5864d4bad4dbd0bc93138b373d7767650ff2a998751cb98eec750cd3193",
+      "deploy_block": 12429460,
       "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
-      "verified_at": "2026-12-26T14:38:19Z",
+      "verified_at": "2026-12-28T11:00:13Z",
       "explorer_verification": [
         "sourcify:match:factory",
         "sourcify:match:implementation"
@@ -65,22 +65,18 @@
     {
       "caip2": "eip155:84532",
       "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
-      "deploy_tx": "0x82fe3e253e6c8ce6c7fa75a4979339d64a00d384592565013232a56380079d9b",
-      "deploy_block": 76869825,
+      "deploy_tx": "0x97f3b2828621c601fb5d789ff72c281c5cdc108b4756a12e82040e74f9c29c25",
+      "deploy_block": 77667141,
       "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
-      "verified_at": "2026-12-26T14:38:30Z",
-      "explorer_verification": [
-        "sourcify:match:factory",
-        "sourcify:match:implementation"
-      ]
+      "verified_at": "2026-12-28T11:00:32Z"
     },
     {
       "caip2": "eip155:97",
       "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
-      "deploy_tx": "0xad3398b6fcbb05b57f3090e18eabc214574ad1e67b24392c042fbeeb9f69fcf5",
-      "deploy_block": 150743954,
+      "deploy_tx": "0x2eb82bbce7f7a6325622c88ecbda57791bde1c72e822bc8f5b6025e307fc9d6b",
+      "deploy_block": 151097629,
       "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF",
-      "verified_at": "2026-12-26T14:38:35Z",
+      "verified_at": "2026-12-28T11:00:27Z",
       "explorer_verification": [
         "sourcify:match:factory",
         "sourcify:match:implementation"

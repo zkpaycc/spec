@@ -43,16 +43,13 @@
   "deployments": [
     {
       "caip2": "sui:testnet",
-      "anchor": "0xde1a7eacbcca75e0f76839f32c2294a7a6cce094fd28332002e99ade26677085",
-      "package_id": "0xcee897da1500e2d074dc6561252e54232b4e40cb60b40f2383b588c601aa8f45",
-      "deploy_tx": "DrZ3z3nEhkusLCK2EyEeKNtHr8MZcEjax26JH2FcvfEF",
-      "upgrade_cap_deleted_in": "G84HEkMDauH9xWyuP2bgt4QPQ3efLRkNtFZmuHxrH4De",
-      "deploy_block": 421391070,
+      "anchor": "0x8f27f0a48991e6dfd3a507e49e30a02153bccb0fd6645b40eab6c45259310bc3",
+      "package_id": "0x90fe35776b4e42ffc69dd1ec32bdd6ead79b67c9f1a5ab0e9ac06e7a880cb574",
+      "deploy_tx": "DkJRxAf6Kw76xCJuXeddnVm2b195NYri1VRFBEcwLvRB",
+      "upgrade_cap_deleted_in": "5xy8zxaJjuzfp9A4E1bYrni975fKZgzL5WuMaLfeaR4o",
+      "deploy_block": 423023351,
       "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266",
-      "verified_at": "2026-12-24T02:05:00Z",
-      "explorer_verification": [
-        "sui-verify-source:pass"
-      ]
+      "verified_at": "2026-12-28T10:58:00Z"
     }
   ],
   "audits": [],
