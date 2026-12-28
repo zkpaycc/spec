@@ -15,9 +15,9 @@
     },
     {
       "name": "modules.json",
-      "sha256": "771d631cc027ea2ec5af90eecee9bbc297b383502abaa24804f39655e272c203",
-      "native_hash": "sui-package-digest:0x80008c53aee8d63332c707c49aec97d3caa9b08214c6cd2923925d65aa8aed81",
-      "bytes": 3256
+      "sha256": "7500a2515451e0e311048740e4be7c6c625cbf0ae853a08e0f320d3699be4fa2",
+      "native_hash": "sui-package-digest:0xa274beeef6ef6917e54ee4d3b1c1c07c3fa95ffd5ca2b0286b62aca17049e66e",
+      "bytes": 3883
     }
   ],
   "build": {
@@ -30,7 +30,9 @@
   "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266",
   "sweep_abi": [
     "sweep_coins<T>",
-    "sweep_balance<T>"
+    "sweep_balance<T>",
+    "pay<T>",
+    "pay_balance<T>"
   ],
   "modelled_assets": ["coin", "address-balance"],
   "stranded_kinds": [

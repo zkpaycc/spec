@@ -2,7 +2,7 @@
   "caip2": "eip155:97",
   "scheme": "eip155/1",
   "status": "active",
-  "anchor": "0xBcf93629b2617D5Cc2c624Fe33Faf71AD27a4676",
+  "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
   "deployTx": "0xad3398b6fcbb05b57f3090e18eabc214574ad1e67b24392c042fbeeb9f69fcf5",
   "deployBlock": 150743954,
   "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF"
