@@ -1,14 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-/**
- * Reads every network and asset in the registry from its chain and reports differences. Never sends a transaction.
- * - eip155: eth_chainId, Nick's proxy runtime bytecode, eth_estimateGas to a never-used address (EIP-8037),
- *           EIP-7708 system-address Transfer logs at head, and ERC-20 decimals() for every listed asset.
- * - solana: getGenesisHash, and parsed mint decimals + token program owner for every SPL asset.
- * - sui:    suix_getChainIdentifier (or GraphQL chainIdentifier), and suix_getCoinMetadata decimals for every coin.
- */
-
 const NICKS_PROXY_ADDRESS = '0x4e59b44847b379578588920cA78FbF26c0B4956C';
 const NICKS_PROXY_RUNTIME =
   '0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe03601600081602082378035828234f58015156039578182fd5b8082525050506014600cf3';
@@ -16,7 +8,7 @@ const EIP7708_SYSTEM_ADDRESS = '0xfffffffffffffffffffffffffffffffffffffffe';
 const ERC20_TRANSFER_TOPIC =
   '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 const ERC20_DECIMALS_SELECTOR = '0x313ce567';
-// Deterministic never-used target address for read-only eth_estimateGas EIP-8037 check
+// EIP-8037 charges a plain send more only when it creates the account, so nobody may ever fund this one.
 const FRESH_PROBE_TARGET = '0x7a6b70617970726f626566726573683030303031';
 const DEAD_SENDER = '0x000000000000000000000000000000000000dEaD';
 
@@ -160,7 +152,6 @@ async function probeEip155(
     const headHex = (await jsonRpc(rpc, 'eth_blockNumber', [])) as string;
     const nickCode = ((await jsonRpc(rpc, 'eth_getCode', [NICKS_PROXY_ADDRESS, 'latest'])) as string).toLowerCase();
 
-    // Estimate 1-wei plain send to a fresh address (try DEAD_SENDER, fallback to no-from if sender has 0 balance).
     let estimateGas: number | undefined;
     for (const txObj of [
       { from: DEAD_SENDER, to: FRESH_PROBE_TARGET, value: '0x1' },
@@ -171,10 +162,10 @@ async function probeEip155(
         estimateGas = Number.parseInt(estHex, 16);
         break;
       } catch {
-        // try next form
+        // The node may refuse a sender that has no balance.
       }
     }
-    // Also try with state override on a funded scratch sender if 0x1 failed due to insufficient funds.
+    // The form without value creates no account, so its 21,000 proves nothing.
     if (estimateGas === undefined || estimateGas === 21_000) {
       try {
         const estHex = (await jsonRpc(rpc, 'eth_estimateGas', [
@@ -184,7 +175,7 @@ async function probeEip155(
         ])) as string;
         estimateGas = Number.parseInt(estHex, 16);
       } catch {
-        // state override optional on some RPCs
+        // Some nodes have no state override.
       }
     }
 
@@ -423,8 +414,7 @@ async function probeSui(
     const checkpointObj = headData['checkpoint'] as { sequenceNumber?: number } | undefined;
     const checkpoint = checkpointObj?.sequenceNumber ?? 0;
 
-    // Sui GraphQL chainIdentifier is the 32-byte base58 genesis checkpoint digest;
-    // the 4-byte networkRef is its first 4 bytes (or 8-hex directly if returned in hex).
+    // GraphQL returns the base58 digest of the genesis checkpoint. The network ref is its first 4 bytes.
     const observedRef = /^[0-9a-fA-F]{8}$/.test(chainIdRaw)
       ? `0x${chainIdRaw.toLowerCase()}`
       : bytesToHex(decodeBase58(chainIdRaw).slice(0, 4));
@@ -547,7 +537,6 @@ async function runCli(): Promise<void> {
     }
   }
 
-  // Control: Sepolia MUST report eip8037Rules: true and at least one non-Glamsterdam chain false.
   const sepolia = results.find((r) => r.caip2 === 'eip155:11155111');
   const nonGlamsterdam = results.find((r) => r.family === 'eip155' && r.eip8037Rules === false);
   if (sepolia !== undefined && sepolia.eip8037Rules !== true) {

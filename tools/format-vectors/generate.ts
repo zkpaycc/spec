@@ -56,7 +56,7 @@ const AMOUNT_100M = '05f5e100';
 const EXPIRY_2026 = '6955b900';
 const BYTE_ORDER_MARK = 'efbbbf';
 
-// Expected values from id/SPEC.md
+// The samples in id/SPEC.md.
 const EXPECTED_SAMPLES: Readonly<
   Record<
     string,
@@ -395,9 +395,6 @@ function generateAll(): Record<string, unknown> {
     buildValidCase('near-network-hyphens', { ...near, networkRef: utf8ToHex('-private-net-') }),
   );
 
-  // -------------------------------------------------------------------------
-  // reject-payload.json (P1..P7, P11, P12)
-  // -------------------------------------------------------------------------
   const eipBytes = encodePayloadBytes(eip);
   const eipBareBytes = encodePayloadBytes({ ...eip, terms: [] });
 
@@ -407,7 +404,6 @@ function generateAll(): Record<string, unknown> {
     return out;
   };
 
-  // P5: long length form 0xff 0x00 0x14 (20 < 255) for anchor
   const p5LongFormShort = new Uint8Array([
     0x02,
     0x01,
@@ -424,7 +420,6 @@ function generateAll(): Record<string, unknown> {
     ...hexToBytes(NONCE),
   ]);
 
-  // P3: escaped family 0xff 0x00 0x42 (< 0x0100)
   const p3EscapedTooSmall = new Uint8Array([0x02, 0xff, 0x00, 0x42, ...eipBytes.slice(2)]);
 
   const rejectPayloadCases: RejectPayloadCase[] = [
@@ -525,11 +520,7 @@ function generateAll(): Record<string, unknown> {
     ),
   ];
 
-  // -------------------------------------------------------------------------
-  // reject-family.json (every F-<family>-1..4)
-  // -------------------------------------------------------------------------
   const rejectFamilyCases: RejectPayloadCase[] = [
-    // eip155
     buildRejectFromFields(
       'f-eip155-1-33-byte-chain-id',
       { ...eip, networkRef: `01${'00'.repeat(32)}` },
@@ -554,7 +545,6 @@ function generateAll(): Record<string, unknown> {
       'ID_TERM_VALUE',
       'F-eip155-4',
     ),
-    // tron
     buildRejectFromFields(
       'f-tron-1-leading-zero-chain-id',
       { ...tron, networkRef: '002b6653dc' },
@@ -591,7 +581,6 @@ function generateAll(): Record<string, unknown> {
       'ID_TERM_VALUE',
       'F-tron-4',
     ),
-    // solana
     buildRejectFromFields(
       'f-solana-1-genesis-31-bytes',
       { ...sol, networkRef: sol.networkRef.slice(0, 62) },
@@ -644,7 +633,6 @@ function generateAll(): Record<string, unknown> {
       'ID_TERM_VALUE',
       'F-solana-4',
     ),
-    // tvm
     buildRejectFromFields(
       'f-tvm-1-network-3-bytes',
       { ...tvm, networkRef: 'ffff11' },
@@ -681,7 +669,6 @@ function generateAll(): Record<string, unknown> {
       'ID_TERM_VALUE',
       'F-tvm-4',
     ),
-    // sui
     buildRejectFromFields(
       'f-sui-1-network-3-bytes',
       { ...sui, networkRef: '35834a' },
@@ -750,7 +737,6 @@ function generateAll(): Record<string, unknown> {
       'ID_TERM_VALUE',
       'F-sui-4',
     ),
-    // near
     buildRejectFromFields(
       'f-near-1-byte-order-mark',
       { ...near, networkRef: `${BYTE_ORDER_MARK}${near.networkRef}` },
@@ -836,14 +822,11 @@ function generateAll(): Record<string, unknown> {
     ),
   ];
 
-  // -------------------------------------------------------------------------
-  // reject-text.json (T1..T7)
-  // -------------------------------------------------------------------------
   const eipSampleId = EXPECTED_SAMPLES['eip155']?.id ?? '';
   const t6LegacyId = encodeLegacyBech32Id(eipBytes);
   assertEqual(t6LegacyId, EXPECTED_T6_ID, 't6 legacy bech32 id');
 
-  // T7: flip the single trailing padding bit of the 98-byte eip155 sample and re-encode valid bech32m checksum
+  // 98 bytes leave one padding bit, the lowest of the last word.
   const eipWords = bech32m.toWords(eipBytes);
   const badPadWords = [...eipWords];
   const lastWordIdx = badPadWords.length - 1;
@@ -907,9 +890,6 @@ function generateAll(): Record<string, unknown> {
     },
   ];
 
-  // -------------------------------------------------------------------------
-  // mistype.json (exhaustive single-char substitution sweep with bech32 2.0.0)
-  // -------------------------------------------------------------------------
   const mistypeCases: MistypeCase[] = [];
   let totalSubstitutions = 0;
 
@@ -944,9 +924,6 @@ function generateAll(): Record<string, unknown> {
   }
   assertEqual(totalSubstitutions, 42_501, 'total mistype substitutions');
 
-  // -------------------------------------------------------------------------
-  // Digest helpers: payment-ref.json and marked-group.json
-  // -------------------------------------------------------------------------
   const paymentRefCases = [
     ...familyOrder.map((fam) => {
       const exp = EXPECTED_SAMPLES[fam];

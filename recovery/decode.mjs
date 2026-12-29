@@ -335,7 +335,7 @@ const MOVE_STRUCT = /0x[0-9a-f]{64}::[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9
 /**
  * @param {string} text
  * @param {number} start
- * @returns {number} where the type that begins at `start` ends, or -1 when none does
+ * @returns {number} -1 when no type begins at `start`
  */
 function endOfMoveType(text, start) {
   MOVE_PRIMITIVE.lastIndex = start;
@@ -410,8 +410,7 @@ const isSolanaToken = (bytes) =>
   bytes.length === 33 && (bytes[0] === 0x00 || bytes[0] === 0x01) && !isAllZero(bytes.subarray(1));
 
 /**
- * The rules F-<family>-1 to F-<family>-4 of id/SPEC.md. The network ref belongs to the family, the
- * other fields to one scheme of it, so a scheme that is not listed here is only split into fields.
+ * The F-<family> rules of id/SPEC.md. A scheme that is not listed is only split into its fields.
  *
  * @type {ReadonlyMap<number, FamilyRules>}
  */

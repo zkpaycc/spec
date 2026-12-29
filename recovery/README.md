@@ -1,38 +1,44 @@
-# Offline Recovery Runbook
+# Recovery without zkpay
 
-Every zkpay v2 payment ID (`zkpay1...`) is self-contained. Even if every zkpay server, website, and operator key disappears permanently, anyone holding the payment ID can verify the contract, derive the deposit address, and sweep funds straight to the bound merchant destination.
+A payment id (`zkpay1...`) holds everything needed to find the money sent to it and move it. If every zkpay server, website and key were gone, anyone with the id could still check the contract, derive the deposit address and sweep it. The contract can only pay the merchant's address in the id, less zkpay's 0.5% fee.
 
-## What You Need
+## What you need
 
-1. **The payment ID** (`zkpay1...`).
-2. **Any public RPC endpoint** for the target blockchain (no zkpay host or API key required).
-3. **Any funded wallet** on that chain to pay transaction gas. No special permissions exist on any zkpay contract; any account can trigger a sweep and funds can only leave to the destination encoded in the ID (and the fixed 50 bps protocol fee to the scheme treasury).
+- The payment id.
+- A public RPC URL of the chain. No zkpay server and no API key is involved.
+- Any funded wallet on that chain, to pay the network fee. The contracts let every account sweep.
 
-## Choosing a Recovery Path (Easiest First)
+## Ways to sweep, easiest first
 
-1. **Browser Forward Tool (no install)**: Open `https://pay.zkpay.cc/x/<id>`, connect a wallet, wait until the contract check passes, and click **Forward**. If that site is gone, build the same page from [`zkpaycc/web`](https://github.com/zkpaycc/web) with `pnpm --filter @zkpay/pay build:mirror` and open it as a file. The page itself needs no zkpay server.
-2. **`zkpay-recover` CLI (one command)**: Run `npx zkpay-recover@latest` against any public RPC. It carries the contract data. From version 2.3.0 on, it checks the RPC's network before it signs, and counts an asset as swept only when the contract recorded it. With an older one, look at the transaction yourself.
-3. **Block Explorer Write Tab (EVM)**: Paste the decoded `destination`, `digest`, and asset array into the verified factory contract's `sweep` function on Sourcify / Etherscan / Basescan / BscScan.
-4. **Zero-zkpay Developer Path**: Decode with [`decode.mjs`](decode.mjs) (plain Node.js >= 26, zero dependencies) and submit directly with the chain's own tools. The guides have ready commands for `cast` and `sui`. For Solana, [`solana.md`](solana.md) describes the instructions, and you build the transaction yourself.
+1. In a browser: open `https://pay.zkpay.cc/x/<id>`, connect a wallet, wait until the contract check passes and click "Forward". If that site is gone, build the same page from [`zkpaycc/web`](https://github.com/zkpaycc/web) with `pnpm --filter @zkpay/pay build:mirror` and open it as a file. It needs no zkpay server.
+2. With one command: run `npx zkpay-recover@latest` against any public RPC. It has the contract data built in, checks that the RPC serves the right network before it signs, and counts an asset as swept only when the contract recorded it. Versions before 2.3.0 skip both checks, so with one of those, look at the transaction yourself.
+3. On a block explorer, for EVM chains: call `sweep` on the factory's page with the decoded `destination` and `digest` and a list of assets.
+4. By hand: decode the id with [`decode.mjs`](decode.mjs), which needs Node.js 26 and no packages, and send the transaction with the chain's own tools. The guides have ready commands for `cast` and `sui`. For Solana, [`solana.md`](solana.md) describes the instructions, and you build the transaction yourself.
 
-## Step 1: Decode Any Payment ID
+## Start here
+
+Run this in a checkout of this repo:
 
 ```sh
 node recovery/decode.mjs "<zkpay1...>"
 ```
 
-Check the `Scheme:` line (`eip155/1`, `solana/1`, `sui/1`) and follow that family's guide below.
+The `Scheme:` line says which guide to follow:
 
-## A Sweep That Moves Nothing
+| Scheme | Networks | Guide |
+| --- | --- | --- |
+| `eip155/1` | Ethereum, Base, BNB Smart Chain and their testnets | [`eip155.md`](eip155.md) |
+| `solana/1` | Solana mainnet and devnet | [`solana.md`](solana.md) |
+| `sui/1` | Sui mainnet and testnet | [`sui.md`](sui.md) |
 
-A sweep transaction can succeed and still leave an asset where it is, because the merchant's address or the token refuses the transfer. Read the event, not only the status: `Swept` means that the asset was forwarded, `PayoutDeferred` that all of it stayed in the deposit and no fee was taken. From version 2.3.0 on, `zkpay-recover` lists such an asset under `unconfirmed` with the reason `payout-deferred` and exits with code 6.
+The guides compare the chain with the hashes in [`schemes/`](../schemes/) and read the contract code from the chain, so they need no other file.
 
-## Where the Contract Data Comes From
+## A sweep that moves nothing
 
-The scheme records in [`schemes/`](../schemes/) hold every hash that the guides compare with. The guides take the contract code itself from the chain, so they need no other file.
+A sweep can succeed and still leave an asset where it is, for example because the merchant's address or the token refuses the transfer. So read what the contract recorded, not only the status:
 
-## Family Guides
+- `Swept`, or `zkpay.swept` in a Solana log: the asset was forwarded.
+- `PayoutDeferred`, or `zkpay.deferred` in a Solana log: all of it is still in the deposit, and no fee was taken.
+- Neither: nothing moved.
 
-- **EVM (`eip155/1` - Ethereum, Base, BNB Smart Chain, and EVM testnets)**: [`eip155.md`](eip155.md)
-- **Solana (`solana/1` - Mainnet-beta, Devnet)**: [`solana.md`](solana.md)
-- **Sui (`sui/1` - Mainnet, Testnet)**: [`sui.md`](sui.md)
+`zkpay-recover` 2.3.0 and later lists an asset that was not forwarded under `unconfirmed`, with the reason, and exits with code 6.

@@ -1,6 +1,6 @@
 # Scheme records
 
-`<family>-<n>.json` is the record of one contract scheme: how its deposit addresses are derived, what fee it takes, how it was built, the hash of every artifact, and where it is deployed. A wallet or auditor can check the contracts on chain against it.
+`<family>-<n>.json` is the record of one contract scheme: how its deposit addresses are derived, what fee it takes, how it was built, the hash of every artifact, and where it is deployed. Anyone can check the contracts on chain against it.
 
 [`schema.json`](schema.json) defines the fields. A scheme gets a record once its contract exists.
 
@@ -18,4 +18,4 @@
 
 `draft -> frozen -> active -> issuance-closed -> recovery-only`, or `draft -> abandoned`.
 
-A frozen record needs its artifacts, audits, pins, contracts release, `frozen_at` and the fields of its family, and an `active` one also needs a deployment. From then on only two things may change: `status` moves forward, and `deployments` gets new entries. `pnpm schemes:validate --base-ref <commit>` checks that, and `--verify-releases` compares every artifact with the GitHub release, and an EVM record with the `build.json` in it.
+[`schema.json`](schema.json) lists the fields that each status needs. Once a record is frozen, only two things may change: `status` moves forward, and `deployments` gets new entries. `pnpm schemes:validate --base-ref <commit>` checks that, and `--verify-releases` compares every artifact with the GitHub release, and an EVM record with the `build.json` in it.
