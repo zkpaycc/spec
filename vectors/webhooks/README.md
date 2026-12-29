@@ -17,7 +17,7 @@ Every delivery is signed as EIP-712 typed data:
 Verify the delivery:
 
 - [ ] Hash the raw request body. Never parse and serialize it first.
-- [ ] Accept only the signers in [`webhook-signers.json`](../../registry/data/webhook-signers.json), pinned in your build. Never fetch them at runtime.
+- [ ] Accept only the signers in [`config.json`](../../registry/data/config.json) (`webhookSigners`), pinned in your build. Never fetch them at runtime.
 - [ ] Refuse a timestamp more than 300 seconds from now.
 
 Match it to a payment you created:
