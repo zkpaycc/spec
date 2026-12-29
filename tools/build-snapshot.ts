@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import canonicalize from 'canonicalize';
+import { loadRegistryConfig } from './load-registry.ts';
 import {
   createRegistryValidators,
   validateRegistryDataDir,
@@ -29,18 +30,6 @@ export interface BuiltSnapshot {
 const TBD_RE = /^TBD-[A-Z]+-[0-9]{2}$/;
 const STABLE_REGISTRY_TAG_RE = /^registry-v[0-9]+\.[0-9]+\.[0-9]+$/;
 
-function readJson(filePath: string): unknown {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-}
-
-function readJsonFilesInSubdir(dataDir: string, subdir: string): unknown[] {
-  const dir = path.join(dataDir, subdir);
-  return fs
-    .readdirSync(dir)
-    .filter((name) => name.endsWith('.json'))
-    .map((name) => readJson(path.join(dir, name)));
-}
-
 function findPlaceholders(value: unknown, pathPrefix: string): string[] {
   const found: string[] = [];
   if (typeof value === 'string') {
@@ -63,9 +52,6 @@ function findPlaceholders(value: unknown, pathPrefix: string): string[] {
   return found;
 }
 
-function compareStrings(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
 
 export function buildSnapshot(opts: BuildSnapshotOptions): BuiltSnapshot {
   if (!/^[0-9a-f]{40}$/.test(opts.commit)) {
@@ -85,27 +71,11 @@ export function buildSnapshot(opts: BuildSnapshotOptions): BuiltSnapshot {
     throw new Error(`Registry data validation failed for ${dataDir}:\n${details}`);
   }
 
-  const networks = (readJsonFilesInSubdir(dataDir, 'networks') as Array<{ caip2: string }>).sort(
-    (a, b) => compareStrings(a.caip2, b.caip2),
-  );
-  const assets = (
-    readJsonFilesInSubdir(dataDir, 'assets') as Array<{ id: string; network: string }>
-  ).sort((a, b) => compareStrings(a.id, b.id));
-  const schemeDeployments = (
-    readJsonFilesInSubdir(dataDir, 'scheme-deployments') as Array<{
-      caip2: string;
-      scheme: string;
-      status: string;
-    }>
-  ).sort(
-    (a, b) => compareStrings(a.caip2, b.caip2) || compareStrings(a.scheme, b.scheme),
-  );
-  const webhookSigners = (
-    readJson(path.join(dataDir, 'webhook-signers.json')) as Array<{ environment: string; address: string }>
-  ).sort(
-    (a, b) =>
-      compareStrings(a.environment, b.environment) || compareStrings(a.address, b.address),
-  );
+  const loaded = loadRegistryConfig(dataDir);
+  const networks = loaded.networks.map(({ data }) => data);
+  const assets = loaded.assets.map(({ data }) => data);
+  const schemeDeployments = loaded.schemeDeployments.map(({ data }) => data);
+  const webhookSigners = loaded.webhookSigners.map(({ data }) => data);
 
   if (STABLE_REGISTRY_TAG_RE.test(opts.tag)) {
     const liveNetworks = new Set(

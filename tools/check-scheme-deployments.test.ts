@@ -3,10 +3,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { checkSchemeDeployments } from './check-scheme-deployments.ts';
+import type { RawRegistryConfig } from './load-registry.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const SCHEME = 'schemes/sui-1.json';
-const REGISTRY_ENTRY = 'registry/data/scheme-deployments/sui-testnet-1.json';
+const CONFIG_FILE = 'registry/data/config.json';
 
 type JsonObject = Record<string, unknown>;
 
@@ -30,6 +31,27 @@ describe('checkSchemeDeployments', () => {
     writeFileSync(fullPath, JSON.stringify(change(content)));
   }
 
+  function editSuiTestnetDeployment(change: (dep: JsonObject) => JsonObject): void {
+    edit(CONFIG_FILE, (raw) => {
+      const cfg = raw as unknown as RawRegistryConfig;
+      return {
+        ...cfg,
+        chains: cfg.chains.map((chain) =>
+          chain.id === 'sui'
+            ? {
+                ...chain,
+                networks: chain.networks.map((net) =>
+                  net.caip2 === 'sui:testnet'
+                    ? { ...net, deployments: net.deployments.map((d) => change({ ...d })) }
+                    : net,
+                ),
+              }
+            : chain,
+        ),
+      };
+    });
+  }
+
   it('accepts the committed scheme records and registry entries', () => {
     expect(checkSchemeDeployments(REPO_ROOT)).toEqual([]);
   });
@@ -47,15 +69,19 @@ describe('checkSchemeDeployments', () => {
     });
 
     expect(checkSchemeDeployments(root)).toMatchObject([
-      { file: REGISTRY_ENTRY, pointer: `/${registryField}` },
+      { file: CONFIG_FILE, pointer: expect.stringMatching(new RegExp(`/${registryField}$`)) as string },
     ]);
   });
 
   it('reports a package id that only the scheme record has', () => {
-    edit(REGISTRY_ENTRY, (entry) => ({ ...entry, packageId: undefined }));
+    editSuiTestnetDeployment((entry) => {
+      const next = { ...entry };
+      delete next['packageId'];
+      return next;
+    });
 
     expect(checkSchemeDeployments(root)).toMatchObject([
-      { file: REGISTRY_ENTRY, pointer: '/packageId' },
+      { file: CONFIG_FILE, pointer: expect.stringMatching(/\/packageId$/) as string },
     ]);
   });
 
@@ -63,12 +89,12 @@ describe('checkSchemeDeployments', () => {
     edit(SCHEME, (record) => ({ ...record, deployments: [] }));
 
     expect(checkSchemeDeployments(root)).toMatchObject([
-      { file: REGISTRY_ENTRY, pointer: '/caip2' },
+      { file: CONFIG_FILE, pointer: expect.stringMatching(/\/caip2$/) as string },
     ]);
   });
 
   it('reports a deployment that the registry still lists as planned', () => {
-    edit(REGISTRY_ENTRY, (entry) => ({ ...entry, status: 'planned' }));
+    editSuiTestnetDeployment((entry) => ({ ...entry, status: 'planned' }));
 
     expect(checkSchemeDeployments(root)).toMatchObject([
       { file: SCHEME, pointer: '/deployments/0' },

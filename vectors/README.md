@@ -21,7 +21,7 @@ Every rejected case names the rule in [`id/SPEC.md`](../id/SPEC.md) it breaks an
 
 `pnpm deposit:validate` derives every address again with a reference that imports no chain library. `pnpm deposit:verify-proofs` reads the recorded transactions and chain data again, which CI does every week.
 
-To generate a file again after a redeploy, first update the deployment in `schemes/` and `registry/data/scheme-deployments/`. This spends testnet gas from the key in the environment variable that the driver names, and reads the contract files from a `contracts` checkout next to this repo. See [`tools/deposit-vectors/drivers/`](../tools/deposit-vectors/drivers/):
+To generate a file again after a redeploy, first update the deployment in `schemes/` and `registry/data/config.json`. This spends testnet gas from the key in the environment variable that the driver names, and reads the contract files from a `contracts` checkout next to this repo. See [`tools/deposit-vectors/drivers/`](../tools/deposit-vectors/drivers/):
 
 ```sh
 DEPOSIT_VECTORS_RPC_URLS='{"eip155:11155111":"https://..."}' pnpm gen:deposit --scheme eip155/1 --network eip155:11155111
