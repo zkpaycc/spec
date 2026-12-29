@@ -16,7 +16,6 @@ interface Mismatch {
   readonly message: string;
 }
 
-/** The factory deploys its implementation without a salt. */
 const NO_SALT = '00'.repeat(32);
 
 export function isEip155Record(record: SchemeRecord): record is Eip155Record {
@@ -37,7 +36,6 @@ export function implementationAddress({ anchor }: Eip155Record): string {
   return create2Address(factory, NO_SALT, initcodeHash);
 }
 
-/** Finds an anchor that the recorded creation code does not give, so that a record never mixes two contracts. */
 export function checkEip155Anchor({ anchor, nick_proxy: proxy, deployments }: Eip155Record): Mismatch[] {
   const { value, nick_proxy_salt: salt, factory_initcode_hash: initcodeHash } = anchor;
   const mismatches: Mismatch[] = [];
@@ -56,7 +54,6 @@ export function checkEip155Anchor({ anchor, nick_proxy: proxy, deployments }: Ei
   return mismatches;
 }
 
-/** Compares a record with the `build.json` of the release that it names. */
 export function checkEip155Build(record: Eip155Record, buildJson: string): Mismatch[] {
   const build = JSON.parse(buildJson) as Readonly<Record<string, unknown>>;
   const { anchor, treasury } = record;

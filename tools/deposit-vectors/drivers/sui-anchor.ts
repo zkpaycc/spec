@@ -7,17 +7,13 @@ export type TransactionCommand =
   | { readonly kind: 'publish' }
   | {
       readonly kind: 'move-call';
-      /** `<package>::<module>::<function>` with the full 32-byte package address. */
       readonly target: string;
-      /** Per argument, the index of the command that returned it. `undefined` for any other argument. */
+      /** The index of the command that returned each argument, if one did. */
       readonly argumentCommands: readonly (number | undefined)[];
     }
   | { readonly kind: 'other' };
 
-/**
- * Only a transaction that is exactly `Publish` and `make_immutable` on the cap it returned proves
- * that nobody can upgrade the package. A cap wrapped in another object never shows in the effects.
- */
+/** An UpgradeCap hidden in another object never shows in the effects, so any other transaction proves nothing. */
 export function isImmutablePublish(commands: readonly TransactionCommand[]): boolean {
   const [publish, call] = commands;
   return (
@@ -29,7 +25,6 @@ export function isImmutablePublish(commands: readonly TransactionCommand[]): boo
   );
 }
 
-/** Reads the BCS bytes of a `deposit::Registry`, which are its object id and then its treasury. */
 export function decodeRegistryTreasury(contents: Uint8Array): string {
   if (contents.length !== 2 * ADDRESS_BYTES) {
     throw new Error(`Registry holds ${String(contents.length)} bytes, not an id and a treasury`);

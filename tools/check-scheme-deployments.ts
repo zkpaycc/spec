@@ -40,7 +40,6 @@ function describeValue(value: unknown): string {
   return value === undefined ? 'nothing' : JSON.stringify(value);
 }
 
-/** Compares every deployment in `schemes/*.json` with its entry in the registry, both ways. */
 export function checkSchemeDeployments(repoRoot: string): SchemeDeploymentMismatch[] {
   const schemesByName = new Map(
     readJsonFiles(path.join(repoRoot, 'schemes')).map(({ name, content }) => {

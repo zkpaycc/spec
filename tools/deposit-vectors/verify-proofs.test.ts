@@ -22,7 +22,6 @@ function registryBytes(...addresses: readonly string[]): string {
   return Buffer.from(addresses.map((a) => a.slice(2)).join(''), 'hex').toString('base64');
 }
 
-/** A file without Registry bytes has the shape recorded before Registries stored a treasury. */
 function recordedFile(
   contentsBase64?: string,
   proof: { readonly immutable?: boolean } = contentsBase64 === undefined ? {} : { immutable: true },

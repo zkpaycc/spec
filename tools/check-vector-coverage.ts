@@ -29,7 +29,6 @@ function readFamilies(csvPath: string): { readonly code: number; readonly name: 
   });
 }
 
-/** A decoder has to split the fields of a scheme or family it does not know, and check only what it knows. */
 export function checkValidCoverage(familiesPath: string, vectorsDir: string): string[] {
   const families = readFamilies(familiesPath);
   const raw = readFileSync(path.join(vectorsDir, 'valid.json'), 'utf8');

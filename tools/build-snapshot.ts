@@ -67,10 +67,6 @@ function compareStrings(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/**
- * Validates `dataDir`, assembles the canonical `{ specRef, networks, assets, schemeDeployments, webhookSigners }`
- * snapshot, enforces the stable-tag no-placeholder guard, and serializes as RFC 8785 (JCS) JSON with no trailing newline.
- */
 export function buildSnapshot(opts: BuildSnapshotOptions): BuiltSnapshot {
   if (!/^[0-9a-f]{40}$/.test(opts.commit)) {
     throw new Error(`--commit must be a 40-hex lowercase SHA (got "${opts.commit}")`);
@@ -111,8 +107,6 @@ export function buildSnapshot(opts: BuildSnapshotOptions): BuiltSnapshot {
       compareStrings(a.environment, b.environment) || compareStrings(a.address, b.address),
   );
 
-  // Stable tags (registry-vX.Y.Z without prerelease suffix) refuse any TBD-* placeholder
-  // on a network that has a scheme deployment past "planned" (including its assets/deployments).
   if (STABLE_REGISTRY_TAG_RE.test(opts.tag)) {
     const liveNetworks = new Set(
       schemeDeployments.filter((d) => d.status !== 'planned').map((d) => d.caip2),

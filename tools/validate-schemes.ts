@@ -111,7 +111,6 @@ export function createSchemeValidator(): ValidateFunction<SchemeRecord> {
     verbose: false,
   });
 
-  // ajv-formats is published as CJS; under NodeNext ESM `.default` exposes the callable plugin.
   addFormatsModule.default(ajv);
 
   return ajv.compile<SchemeRecord>(schemaJson);

@@ -507,7 +507,6 @@ export function validateRegistryDataDir(dataDir: string): RegistryValidationResu
   return { checkedFiles, failures };
 }
 
-/** Validates the registry data, and then its deployments against the scheme records. */
 export function validateRegistry(repoRoot = REPO_ROOT): RegistryValidationResult {
   const result = validateRegistryDataDir(path.join(repoRoot, 'registry', 'data'));
   return result.failures.length > 0

@@ -1,10 +1,7 @@
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import { bech32, bech32m } from 'bech32';
 
-/**
- * Independent reference encoder for zkpay format `0x02`.
- * Uses `bech32` 2.0.0 and `@noble/hashes` 2.5.1 only, never `@scure/base` or `@zkpay/*`, so the vectors do not test the SDK against itself.
- */
+// The SDK uses `@scure/base`, so this file must not: the vectors would test the SDK against itself.
 
 export const FORMAT_V2 = 0x02;
 export const HRP = 'zkpay';
@@ -12,18 +9,19 @@ export const MAX_TEXT_LENGTH = 832;
 export const BECH32_CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
+/** `value` and the byte fields below are lowercase hex without `0x`. */
 export interface ReferenceTerm {
   readonly tag: number;
-  readonly value: string; // lowercase hex
+  readonly value: string;
 }
 
 export interface ReferenceFields {
   readonly family: number;
   readonly scheme: number;
-  readonly networkRef: string; // lowercase hex
-  readonly anchor: string; // lowercase hex
-  readonly destination: string; // lowercase hex
-  readonly nonce: string; // lowercase hex (16 bytes)
+  readonly networkRef: string;
+  readonly anchor: string;
+  readonly destination: string;
+  readonly nonce: string;
   readonly terms: readonly ReferenceTerm[];
 }
 
