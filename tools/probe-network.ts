@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadRegistryConfig } from './load-registry.ts';
 
 const NICKS_PROXY_ADDRESS = '0x4e59b44847b379578588920cA78FbF26c0B4956C';
 const NICKS_PROXY_RUNTIME =
@@ -491,20 +492,9 @@ async function runCli(): Promise<void> {
     fs.readFileSync(path.join(dataDir, 'public-rpcs.json'), 'utf8'),
   ) as PublicRpcsFile;
 
-  const networksDir = path.join(dataDir, 'networks');
-  const assetsDir = path.join(dataDir, 'assets');
-  const networks = fs
-    .readdirSync(networksDir)
-    .filter((f) => f.endsWith('.json'))
-    .sort()
-    .map((f) => JSON.parse(fs.readFileSync(path.join(networksDir, f), 'utf8')) as NetworkFile);
-  const allAssets = fs.existsSync(assetsDir)
-    ? fs
-        .readdirSync(assetsDir)
-        .filter((f) => f.endsWith('.json'))
-        .sort()
-        .map((f) => JSON.parse(fs.readFileSync(path.join(assetsDir, f), 'utf8')) as AssetFile)
-    : [];
+  const loaded = loadRegistryConfig(dataDir);
+  const networks = loaded.networks.map(({ data }) => data as unknown as NetworkFile);
+  const allAssets = loaded.assets.map(({ data }) => data as unknown as AssetFile);
 
   const results: NetworkProbeResult[] = [];
   let failureCount = 0;

@@ -31,6 +31,11 @@
       "description": "Open string family identifier. Known launch and planned families: eip155, tron, solana, tvm, sui, near.",
       "examples": ["eip155", "tron", "solana", "tvm", "sui", "near"]
     },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Short unique network alias used by SDKs and APIs (e.g. ethereum, base, bnb, sepolia, base-sepolia)."
+    },
     "networkRef": {
       "type": "string",
       "pattern": "^0x([0-9a-f]{2})+$",
@@ -85,6 +90,16 @@
             { "$ref": "#/$defs/tbdPlaceholder" }
           ],
           "description": "Positive integer number of tip blocks/slots whose hashes the monitor retains for reorg detection."
+        },
+        "blockTimeMs": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Typical block, slot, or checkpoint interval in milliseconds."
+        },
+        "estimatedSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Typical wall-clock seconds until confirmation under this finality policy."
         }
       },
       "additionalProperties": true

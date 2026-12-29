@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { loadRegistryConfig } from './load-registry.ts';
 
 export interface SchemeDeploymentMismatch {
   readonly file: string;
@@ -50,26 +51,26 @@ export function checkSchemeDeployments(repoRoot: string): SchemeDeploymentMismat
   const mismatches: SchemeDeploymentMismatch[] = [];
   const deployedInRegistry = new Set<string>();
 
-  const registryDir = path.join('registry', 'data', 'scheme-deployments');
-  for (const { name, content } of readJsonFiles(path.join(repoRoot, registryDir))) {
-    const entry = content as RegistryDeployment;
+  const configFile = path.join('registry', 'data', 'config.json');
+  const { schemeDeployments } = loadRegistryConfig(path.join(repoRoot, 'registry', 'data'));
+  for (const { pointer, data } of schemeDeployments) {
+    const entry = data as RegistryDeployment;
     if (entry.status === 'planned') continue;
     deployedInRegistry.add(`${entry.scheme} ${entry.caip2}`);
 
-    const file = path.join(registryDir, name);
     const deployment = schemesByName
       .get(entry.scheme)
       ?.record.deployments.find(({ caip2 }) => caip2 === entry.caip2);
     if (deployment === undefined) {
       const message = `no ${entry.scheme} scheme record has a deployment on ${entry.caip2}`;
-      mismatches.push({ file, pointer: '/caip2', message });
+      mismatches.push({ file: configFile, pointer: `${pointer}/caip2`, message });
       continue;
     }
     for (const [field, schemeField] of Object.entries(SCHEME_FIELD_BY_REGISTRY_FIELD)) {
       if (entry[field] === deployment[schemeField]) continue;
       mismatches.push({
-        file,
-        pointer: `/${field}`,
+        file: configFile,
+        pointer: `${pointer}/${field}`,
         message: `${describeValue(entry[field])} is not the ${schemeField} of the ${entry.scheme} scheme record, ${describeValue(deployment[schemeField])}`,
       });
     }

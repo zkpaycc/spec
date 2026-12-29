@@ -2,6 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { expandRegistryConfig, type RawRegistryConfig } from './load-registry.ts';
 import {
   createRegistryValidators,
   validateRegistry,
@@ -14,14 +15,27 @@ type JsonObject = Record<string, unknown>;
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const DATA_DIR = path.join(REPO_ROOT, 'registry', 'data');
 
-function readData(file: string): JsonObject {
-  return JSON.parse(readFileSync(path.join(DATA_DIR, file), 'utf8')) as JsonObject;
+const rawConfig = JSON.parse(readFileSync(path.join(DATA_DIR, 'config.json'), 'utf8')) as RawRegistryConfig;
+const expanded = expandRegistryConfig(rawConfig);
+
+function requireEntry(entry: { readonly data: unknown } | undefined, label: string): JsonObject {
+  if (entry === undefined) throw new Error(`Missing test fixture: ${label}`);
+  return entry.data as JsonObject;
 }
 
-const network = readData('networks/eip155-base.json');
-const asset = readData('assets/eip155-base-usdc.json');
-const deployment = readData('scheme-deployments/eip155-base-sepolia-1.json');
-const plannedDeployment = readData('scheme-deployments/eip155-base-1.json');
+const network = requireEntry(expanded.networks.find(({ data }) => data.caip2 === 'eip155:8453'), 'eip155:8453');
+const asset = requireEntry(
+  expanded.assets.find(({ data }) => data.network === 'eip155:8453' && data.id.includes('/erc20:')),
+  'eip155:8453 USDC',
+);
+const deployment = requireEntry(
+  expanded.schemeDeployments.find(({ data }) => data.caip2 === 'eip155:84532'),
+  'eip155:84532 deployment',
+);
+const plannedDeployment = requireEntry(
+  expanded.schemeDeployments.find(({ data }) => data.caip2 === 'eip155:8453'),
+  'eip155:8453 deployment',
+);
 const finality = { kind: 'tag', value: 'final', reorgWindow: 1 };
 
 describe('createRegistryValidators', () => {
@@ -77,6 +91,23 @@ describe('createRegistryValidators', () => {
     expect(pointersOf('scheme-deployment', plannedDeployment)).toEqual([]);
   });
 
+  it('derives estimatedSeconds for depth finality chains and preserves explicit values on native finality chains', () => {
+    const eth = requireEntry(expanded.networks.find(({ data }) => data.caip2 === 'eip155:1'), 'eip155:1');
+    const base = requireEntry(expanded.networks.find(({ data }) => data.caip2 === 'eip155:8453'), 'eip155:8453');
+    const bsc = requireEntry(expanded.networks.find(({ data }) => data.caip2 === 'eip155:56'), 'eip155:56');
+    const sol = requireEntry(
+      expanded.networks.find(({ data }) => data.caip2 === 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'),
+      'solana mainnet',
+    );
+    const sui = requireEntry(expanded.networks.find(({ data }) => data.caip2 === 'sui:mainnet'), 'sui:mainnet');
+
+    expect(eth['finality']).toEqual({ kind: 'depth', value: 6, reorgWindow: 64, blockTimeMs: 12000, estimatedSeconds: 72 });
+    expect(base['finality']).toEqual({ kind: 'depth', value: 100, reorgWindow: 128, blockTimeMs: 200, estimatedSeconds: 20 });
+    expect(bsc['finality']).toEqual({ kind: 'tag', value: 'finalized', reorgWindow: 30, blockTimeMs: 450, estimatedSeconds: 2 });
+    expect(sol['finality']).toEqual({ kind: 'commitment', value: 'finalized', reorgWindow: 64, blockTimeMs: 400, estimatedSeconds: 2 });
+    expect(sui['finality']).toEqual({ kind: 'checkpoint', value: null, reorgWindow: 32, blockTimeMs: 500, estimatedSeconds: 2 });
+  });
+
   it.each<[string, RegistryEntryKind, JsonObject, string]>([
     ['an RPC URL field', 'network', { ...network, rpcUrl: 'https://rpc.example' }, '/rpcUrl'],
     ['an API key field', 'network', { ...network, fees: { apiKey: 'x' } }, '/fees/apiKey'],
@@ -116,8 +147,10 @@ describe('validateRegistry', () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  function writeData(file: string, content: unknown): void {
-    writeFileSync(path.join(root, 'registry', 'data', file), JSON.stringify(content));
+  function writeConfig(mutate: (config: RawRegistryConfig) => unknown): void {
+    const file = path.join(root, 'registry', 'data', 'config.json');
+    const copy = structuredClone(rawConfig);
+    writeFileSync(file, JSON.stringify(mutate(copy)));
   }
 
   it('accepts the committed registry', () => {
@@ -125,24 +158,102 @@ describe('validateRegistry', () => {
   });
 
   it('refuses an anchor that differs from the scheme record', () => {
-    writeData('scheme-deployments/eip155-base-sepolia-1.json', {
-      ...deployment,
-      anchor: `0x${'11'.repeat(20)}`,
-    });
+    writeConfig((cfg) => ({
+      ...cfg,
+      chains: cfg.chains.map((chain) =>
+        chain.id === 'base'
+          ? {
+              ...chain,
+              networks: chain.networks.map((net) =>
+                net.caip2 === 'eip155:84532'
+                  ? {
+                      ...net,
+                      deployments: net.deployments.map((dep) => ({ ...dep, anchor: `0x${'11'.repeat(20)}` })),
+                    }
+                  : net,
+              ),
+            }
+          : chain,
+      ),
+    }));
 
-    expect(validateRegistry(root).failures).toMatchObject([{ pointer: '/anchor' }]);
+    expect(validateRegistry(root).failures).toMatchObject([{ pointer: expect.stringMatching(/\/anchor$/) as string }]);
   });
 
   it('names the webhook signer that is invalid', () => {
-    writeData('webhook-signers.json', [{ address: 'not-an-address' }]);
+    writeConfig((cfg) => ({ ...cfg, webhookSigners: [{ address: 'not-an-address' }] }));
 
     const { failures } = validateRegistryDataDir(path.join(root, 'registry', 'data'));
 
-    expect(failures.map(({ pointer }) => pointer)).toContain('/0/address');
+    expect(failures.map(({ pointer }) => pointer)).toContain('/webhookSigners/0/address');
   });
 
-  it('refuses a file it does not recognize', () => {
-    writeData('wallets.json', {});
+  it('refuses finality or family repeated inside a network entry', () => {
+    writeConfig((cfg) => ({
+      ...cfg,
+      chains: cfg.chains.map((chain, i) =>
+        i === 0
+          ? {
+              ...chain,
+              networks: chain.networks.map((net, ni) =>
+                ni === 0 ? { ...net, finality: { kind: 'depth', value: 6, reorgWindow: 64 } } : net,
+              ),
+            }
+          : chain,
+      ),
+    }));
+
+    const { failures } = validateRegistryDataDir(path.join(root, 'registry', 'data'));
+    expect(failures.length).toBeGreaterThan(0);
+  });
+
+  it('refuses depth finality with reorgWindow < value', () => {
+    writeConfig((cfg) => ({
+      ...cfg,
+      chains: cfg.chains.map((chain) =>
+        chain.id === 'base'
+          ? { ...chain, finality: { ...chain.finality, reorgWindow: 50 } }
+          : chain,
+      ),
+    }));
+
+    const { failures } = validateRegistryDataDir(path.join(root, 'registry', 'data'));
+    expect(failures.map(({ pointer }) => pointer)).toContain('/chains/1/finality/reorgWindow');
+  });
+
+  it('refuses depth finality with redundant estimatedSeconds in config.json', () => {
+    writeConfig((cfg) => ({
+      ...cfg,
+      chains: cfg.chains.map((chain) =>
+        chain.id === 'ethereum'
+          ? { ...chain, finality: { ...chain.finality, estimatedSeconds: 72 } }
+          : chain,
+      ),
+    }));
+
+    const { failures } = validateRegistryDataDir(path.join(root, 'registry', 'data'));
+    expect(failures.map(({ pointer }) => pointer)).toContain('/chains/0/finality/estimatedSeconds');
+  });
+
+  it('refuses duplicate network slugs across chains', () => {
+    writeConfig((cfg) => ({
+      ...cfg,
+      chains: cfg.chains.map((chain) =>
+        chain.id === 'base'
+          ? {
+              ...chain,
+              networks: chain.networks.map((net, i) => (i === 0 ? { ...net, slug: 'ethereum' } : net)),
+            }
+          : chain,
+      ),
+    }));
+
+    const { failures } = validateRegistryDataDir(path.join(root, 'registry', 'data'));
+    expect(failures.map(({ pointer }) => pointer)).toContain('/chains/1/networks/0/slug');
+  });
+
+  it('refuses an extra file in registry/data/', () => {
+    writeFileSync(path.join(root, 'registry', 'data', 'wallets.json'), '{}');
 
     expect(validateRegistry(root).failures).toMatchObject([{ file: 'wallets.json' }]);
   });

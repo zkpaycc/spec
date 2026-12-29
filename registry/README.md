@@ -4,19 +4,22 @@ Every network, asset, scheme deployment and webhook signer that zkpay lists, mai
 
 | `data/` | Holds |
 | --- | --- |
-| `networks/` | Chain id and network ref, finality policy, capabilities, fee model, sweep cost and explorers |
-| `assets/` | Native coins, and USDC and USDT where they are issued, with decimals and sweep thresholds |
-| `scheme-deployments/` | The anchor, treasury and status of each scheme on each network |
-| `webhook-signers.json` | The addresses that sign webhooks |
+| `config.json` | Single canonical source for all chains (shared `family`, `finality`, `fees`), networks (with `slug`), nested scheme deployments, nested assets, and webhook signers |
 | `public-rpcs.json` | Fallback RPC URLs that need no key. Not part of the snapshot |
 
-[`schema/`](schema/) has a JSON Schema for each. The data never holds a secret, and RPC URLs only in `public-rpcs.json`. `pnpm registry:validate` checks this, that each `caip2` agrees with its `networkRef` (for Sui only their form, because the name does not contain the chain id), and that each deployment agrees with its [scheme record](../schemes/README.md).
+[`schema/`](schema/) has a JSON Schema for each entry type and for `config.json`. The data never holds a secret, and RPC URLs only in `public-rpcs.json`. `pnpm registry:validate` enforces:
+
+- only `config.json` and `public-rpcs.json` exist under `registry/data/`;
+- `family`, `finality`, and `fees` live once per chain group (never repeated on mainnet/testnet entries);
+- for `kind: "depth"`, `blockTimeMs` is present, `estimatedSeconds` is omitted in `config.json` (derived when building the snapshot), and `reorgWindow >= value`;
+- every `caip2` is unique and agrees with its `networkRef` (for Sui only their form, because the name does not contain the chain id), and every network `slug` is unique;
+- every deployment agrees with its [scheme record](../schemes/README.md).
 
 `pnpm registry:probe` reads every network and asset from its chain and prints the differences.
 
 ## Release
 
-A signed `registry-v*` tag on `main` builds `snapshot.json`: the data as one RFC 8785 canonical JSON file, published with its sha256. `@zkpay/registry` ships that file. A stable tag is refused while a deployed network still has a `TBD-` placeholder.
+A signed `registry-v*` tag on `main` builds `snapshot.json`: the expanded data as one RFC 8785 canonical JSON file, published with its sha256. `@zkpay/registry` ships that file. A stable tag is refused while a deployed network still has a `TBD-` placeholder.
 
 ## CAIP spellings
 

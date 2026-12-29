@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.zkpay.cc/registry/schema/config.json",
+  "title": "zkpay Consolidated Registry Config",
+  "description": "Single canonical file defining all chains, shared finality policies, networks, scheme deployments, assets, and webhook signers. Never contains RPC URLs or secrets.",
+  "type": "object",
+  "required": ["chains", "webhookSigners"],
+  "additionalProperties": false,
+  "propertyNames": {
+    "not": {
+      "pattern": "(^|[_-])([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[pP][aA][sS][sS][wW][oO][rR][dD]|[mM][nN][eE][mM][oO][nN][iI][cC]|[kK][eE][yY]|[bB][eE][aA][rR][eE][rR])($|[_-])|[rR][pP][cC][uU][rR][lL]|[aA][pP][iI][kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][kK][eE][yY]"
+    }
+  },
+  "properties": {
+    "chains": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/chain"
+      }
+    },
+    "webhookSigners": {
+      "type": "array",
+      "items": {
+        "$ref": "webhook-signer.json"
+      }
+    }
+  },
+  "$defs": {
+    "tbdPlaceholder": {
+      "type": "string",
+      "pattern": "^TBD-[A-Z]+-[0-9]{2}$"
+    },
+    "chain": {
+      "type": "object",
+      "required": ["id", "family", "finality", "networks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Chain group identifier shared by mainnet and testnet (e.g. ethereum, base, bsc, solana, sui)."
+        },
+        "family": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "finality": {
+          "$ref": "#/$defs/chainFinality"
+        },
+        "fees": {
+          "type": "object",
+          "propertyNames": {
+            "not": {
+              "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
+            }
+          },
+          "additionalProperties": true
+        },
+        "networks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/network"
+          }
+        }
+      }
+    },
+    "chainFinality": {
+      "type": "object",
+      "required": ["kind", "value", "reorgWindow"],
+      "additionalProperties": true,
+      "propertyNames": {
+        "not": {
+          "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
+        }
+      },
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "anyOf": [
+            { "type": "null" },
+            { "type": "string", "minLength": 1 },
+            { "type": "integer", "minimum": 0 },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ]
+        },
+        "reorgWindow": {
+          "oneOf": [
+            { "type": "integer", "minimum": 1 },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ]
+        },
+        "blockTimeMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estimatedSeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "required": [
+        "caip2",
+        "slug",
+        "networkRef",
+        "name",
+        "testnet",
+        "capabilities",
+        "explorers",
+        "deployments",
+        "assets"
+      ],
+      "propertyNames": {
+        "not": {
+          "pattern": "(^|[_-])([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[pP][aA][sS][sS][wW][oO][rR][dD]|[mM][nN][eE][mM][oO][nN][iI][cC]|[kK][eE][yY]|[bB][eE][aA][rR][eE][rR])($|[_-])|[rR][pP][cC][uU][rR][lL]|[aA][pP][iI][kK][eE][yY]|[pP][rR][iI][vV][aA][tT][eE][kK][eE][yY]"
+        }
+      },
+      "properties": {
+        "family": false,
+        "finality": false,
+        "fees": false,
+        "caip2": {
+          "type": "string",
+          "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,64}$"
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "networkRef": {
+          "type": "string",
+          "pattern": "^0x([0-9a-f]{2})+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "testnet": {
+          "type": "boolean"
+        },
+        "launchable": {
+          "type": "boolean"
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "schemes": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "explorers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["base", "tx", "address"],
+            "additionalProperties": false,
+            "properties": {
+              "base": { "type": "string", "format": "uri", "pattern": "^https?://[^\\s]+$" },
+              "tx": { "type": "string", "pattern": "^/[^{}]*\\{hash\\}[^{}]*$" },
+              "address": { "type": "string", "pattern": "^/[^{}]*\\{address\\}[^{}]*$" }
+            }
+          }
+        },
+        "sources": {
+          "type": "object",
+          "properties": {
+            "finality": false
+          },
+          "propertyNames": {
+            "not": {
+              "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
+            }
+          },
+          "additionalProperties": true
+        },
+        "deployments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nestedDeployment"
+          }
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nestedAsset"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "nestedDeployment": {
+      "type": "object",
+      "required": ["scheme", "status", "anchor", "deployTx", "deployBlock", "treasury"],
+      "properties": {
+        "caip2": false,
+        "scheme": { "type": "string", "pattern": "^[a-z0-9]+/[0-9]+$" },
+        "status": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "anchor": { "type": "string", "minLength": 1 },
+        "packageId": { "type": "string", "minLength": 1 },
+        "deployTx": { "type": "string", "minLength": 1 },
+        "deployBlock": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ]
+        },
+        "treasury": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "nestedAsset": {
+      "type": "object",
+      "required": ["id", "standard", "contract", "decimals", "symbol", "sweepThreshold"],
+      "properties": {
+        "network": false,
+        "id": { "type": "string", "minLength": 1 },
+        "standard": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "contract": {
+          "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }]
+        },
+        "tokenProgram": { "type": "string", "minLength": 1 },
+        "decimals": { "type": "integer", "minimum": 0, "maximum": 38 },
+        "symbol": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "logo": { "type": "string", "minLength": 1 },
+        "sweepThreshold": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[0-9]+$" },
+            { "$ref": "#/$defs/tbdPlaceholder" }
+          ]
+        },
+        "costInputs": {
+          "oneOf": [{ "$ref": "#/$defs/tbdPlaceholder" }, { "type": "object" }]
+        },
+        "sources": { "type": "object" }
+      },
+      "additionalProperties": true
+    }
+  }
+}
