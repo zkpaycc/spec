@@ -15,9 +15,9 @@
     },
     {
       "name": "modules.json",
-      "sha256": "7500a2515451e0e311048740e4be7c6c625cbf0ae853a08e0f320d3699be4fa2",
-      "native_hash": "sui-package-digest:0xa274beeef6ef6917e54ee4d3b1c1c07c3fa95ffd5ca2b0286b62aca17049e66e",
-      "bytes": 3883
+      "sha256": "88e57662f196ee7ef442499a4aa91c9ff06d153b1caa5d77b8a75a13bbdc8e86",
+      "native_hash": "sui-package-digest:0xdfa76f39a36a40fc777f49eae765ade9ddbea97df8f319884556d8de1b3acecd",
+      "bytes": 4323
     }
   ],
   "build": {
@@ -32,24 +32,26 @@
     "sweep_coins<T>",
     "sweep_balance<T>",
     "pay<T>",
-    "pay_balance<T>"
+    "waive_fee_if_denied<T>"
   ],
   "modelled_assets": ["coin", "address-balance"],
   "stranded_kinds": [
     "non-coin-object",
+    "party-owned-coin",
+    "coin-type-too-large",
     "coin-regulation-frozen",
     "zero-merchant-dust"
   ],
   "deployments": [
     {
       "caip2": "sui:testnet",
-      "anchor": "0x8f27f0a48991e6dfd3a507e49e30a02153bccb0fd6645b40eab6c45259310bc3",
-      "package_id": "0x90fe35776b4e42ffc69dd1ec32bdd6ead79b67c9f1a5ab0e9ac06e7a880cb574",
-      "deploy_tx": "DkJRxAf6Kw76xCJuXeddnVm2b195NYri1VRFBEcwLvRB",
-      "upgrade_cap_deleted_in": "5xy8zxaJjuzfp9A4E1bYrni975fKZgzL5WuMaLfeaR4o",
-      "deploy_block": 423023351,
+      "anchor": "0x4f25506780b22ca4b606a11bd32e787de3f49a99403f71af7f6c86e6400c0f51",
+      "package_id": "0xa39fb5f182ca67bad33ed13cb40d733601cc23b11f8105e2f218f550f442531d",
+      "deploy_tx": "EmcTutbrovN9PRQsDc7P3FZSSUvkeLjSfJcjrPdzY1A5",
+      "upgrade_cap_deleted_in": "upkLJzRdMqNCPFVdFSxK414ZdfohyDPwNhoCjp5JWwJ",
+      "deploy_block": 423845039,
       "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266",
-      "verified_at": "2026-12-28T10:58:00Z"
+      "verified_at": "2026-12-30T14:53:00Z"
     }
   ],
   "audits": [],
