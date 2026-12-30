@@ -9,16 +9,91 @@ import {
 import { graphql } from './drivers/sui-graphql.ts';
 import type { DepositVectorCase, DepositVectorFile, ProofEntry } from './drivers/types.ts';
 import { askEndpoints } from './json-rpc.ts';
-import { bytesToHex, encodeBase58, hexToBytes, strip0x } from './derive.ts';
+import { bytesToHex, decodeReferenceId, encodeBase58, hexToBytes, strip0x } from './derive.ts';
 
-const EVM_SWEPT_TOPIC0 = `0x${bytesToHex(
-  keccak_256(new TextEncoder().encode('Swept(address,address,address,bytes32,uint256,uint256,bool)')),
-)}`;
-const EVM_TRANSFER_TOPIC0 = `0x${bytesToHex(
-  keccak_256(new TextEncoder().encode('Transfer(address,address,uint256)')),
-)}`;
+const ASSET_TERM = 0x01;
+const EVM_SWEPT = hashEvent('Swept(address,address,address,bytes32,uint256,uint256,bool)');
+const EVM_RECEIVED = hashEvent('Received(address,address,address,uint256)');
+const EVM_TRANSFER = hashEvent('Transfer(address,address,uint256)');
 const SOLANA_DATA_PREFIX = 'Program data: ';
 const SOLANA_SWEPT_TAG = Buffer.from('zkpay.swept').toString('base64');
+const SUI_COIN = `0x${'2'.padStart(64, '0')}::sui::SUI`;
+
+function hashEvent(signature: string): string {
+  return `0x${bytesToHex(keccak_256(new TextEncoder().encode(signature)))}`;
+}
+
+/** As hex, or `undefined` for the coin of the network. */
+function readAssetTerm({ id }: DepositVectorCase): string | undefined {
+  return decodeReferenceId(id).terms.find(({ tag }) => tag === ASSET_TERM)?.value;
+}
+
+interface EvmLog {
+  readonly address: string;
+  readonly topics: readonly string[];
+  readonly data: string;
+}
+
+const toTopic = (address: string): string => `0x${strip0x(address).toLowerCase().padStart(64, '0')}`;
+
+function findEvmLog(
+  logs: readonly EvmLog[],
+  contract: string,
+  topics: readonly (string | undefined)[],
+): EvmLog | undefined {
+  return logs.find(
+    (log) =>
+      log.address.toLowerCase() === contract.toLowerCase() &&
+      topics.every((topic, i) => topic === undefined || log.topics[i]?.toLowerCase() === topic),
+  );
+}
+
+async function creditsEvmDeposit(
+  logs: readonly EvmLog[],
+  tx: string,
+  deposit: string,
+  token: string | undefined,
+  rpcUrls: readonly string[],
+): Promise<boolean> {
+  if (token !== undefined) {
+    const transfer = findEvmLog(logs, `0x${token}`, [EVM_TRANSFER, undefined, toTopic(deposit)]);
+    return BigInt(transfer?.data ?? 0) > 0n;
+  }
+  const sent = await askEndpoints<{ readonly to?: string | null; readonly value?: string } | null>(
+    rpcUrls,
+    'eth_getTransactionByHash',
+    [tx],
+  );
+  return sent?.to?.toLowerCase() === deposit.toLowerCase() && BigInt(sent.value ?? 0) > 0n;
+}
+
+async function verifyEvmProof(
+  c: DepositVectorCase,
+  { kind, tx }: ProofEntry,
+  factory: string,
+  rpcUrls: readonly string[],
+): Promise<void> {
+  const label = `${c.network}/${c.name} ${kind} tx ${tx}`;
+  const deposit = String(c.deposit);
+  const token = readAssetTerm(c);
+  const receipt = await askEndpoints<{
+    readonly status: string;
+    readonly logs: readonly EvmLog[];
+  } | null>(rpcUrls, 'eth_getTransactionReceipt', [tx]);
+  if (receipt?.status !== '0x1') throw new Error(`${label} failed or missing`);
+  if (kind === 'payment') {
+    if (await creditsEvmDeposit(receipt.logs, tx, deposit, token, rpcUrls)) return;
+    throw new Error(`${label} did not credit ${deposit}`);
+  }
+  const swept = [EVM_SWEPT, toTopic(deposit), toTopic(token ?? '0x0'), toTopic(c.destination)];
+  if (findEvmLog(receipt.logs, factory, swept) === undefined) {
+    throw new Error(`${label} has no Swept log for ${deposit}`);
+  }
+  // Only `payNative` logs `Received`, and it pays the destination without the deposit.
+  if (findEvmLog(receipt.logs, factory, [EVM_RECEIVED, toTopic(deposit)]) !== undefined) {
+    throw new Error(`${label} took nothing out of ${deposit}`);
+  }
+}
 
 export async function verifyEip155File(
   file: DepositVectorFile,
@@ -26,45 +101,7 @@ export async function verifyEip155File(
 ): Promise<void> {
   for (const c of file.cases) {
     if (c.anchorCheck.status !== 'verified' || c.deposit === null || c.provedBy === undefined) continue;
-    const depositLower = c.deposit.toLowerCase();
-    const depositTopic = `0x000000000000000000000000${depositLower.slice(2)}`;
-    for (const proof of c.provedBy) {
-      const receipt = await askEndpoints<{
-        status: string;
-        logs: readonly { address: string; topics: readonly string[] }[];
-      } | null>(rpcUrls, 'eth_getTransactionReceipt', [proof.tx]);
-      if (receipt === null || receipt.status !== '0x1') {
-        throw new Error(`${file.network}/${c.name} ${proof.kind} tx ${proof.tx} failed or missing`);
-      }
-      if (proof.kind === 'payment') {
-        const tx = await askEndpoints<{ to?: string | null; value?: string } | null>(
-          rpcUrls,
-          'eth_getTransactionByHash',
-          [proof.tx],
-        );
-        const directNative =
-          tx?.to?.toLowerCase() === depositLower && BigInt(tx.value ?? '0x0') > 0n;
-        const erc20Credit = receipt.logs.some(
-          (l) =>
-            l.topics[0]?.toLowerCase() === EVM_TRANSFER_TOPIC0 &&
-            l.topics[2]?.toLowerCase() === depositTopic,
-        );
-        if (!directNative && !erc20Credit) {
-          throw new Error(`${file.network}/${c.name} payment tx ${proof.tx} did not credit ${c.deposit}`);
-        }
-      } else {
-        const factoryLower = file.anchor.toLowerCase();
-        const hasSwept = receipt.logs.some(
-          (l) =>
-            l.address.toLowerCase() === factoryLower &&
-            l.topics[0]?.toLowerCase() === EVM_SWEPT_TOPIC0 &&
-            l.topics[1]?.toLowerCase() === depositTopic,
-        );
-        if (!hasSwept) {
-          throw new Error(`${file.network}/${c.name} sweep tx ${proof.tx} missing Swept log for ${c.deposit}`);
-        }
-      }
-    }
+    for (const proof of c.provedBy) await verifyEvmProof(c, proof, file.anchor, rpcUrls);
   }
 }
 
@@ -82,6 +119,10 @@ interface SolanaTransaction {
     readonly postBalances: readonly number[];
     readonly preTokenBalances?: readonly SolanaTokenBalance[];
     readonly postTokenBalances?: readonly SolanaTokenBalance[];
+    readonly loadedAddresses?: {
+      readonly writable: readonly string[];
+      readonly readonly: readonly string[];
+    };
   } | null;
 }
 
@@ -89,13 +130,16 @@ function readTokenAmount(balances: readonly SolanaTokenBalance[] | undefined, in
   return BigInt(balances?.find((b) => b.accountIndex === index)?.uiTokenAmount.amount ?? 0);
 }
 
-function creditsSolanaDeposit({ transaction, meta }: SolanaTransaction, c: DepositVectorCase): boolean {
+/** In the asset of the case, so in its token account when it is a token. */
+function changeOfSolanaDeposit({ transaction, meta }: SolanaTransaction, c: DepositVectorCase): bigint {
   const tokenAccount = c.extras?.['ata'];
-  const index = transaction.message.accountKeys.findIndex((key) => key === (tokenAccount ?? c.deposit));
-  if (index === -1 || meta === null) return false;
+  const { writable = [], readonly = [] } = meta?.loadedAddresses ?? {};
+  const accounts = [...transaction.message.accountKeys, ...writable, ...readonly];
+  const index = accounts.findIndex((key) => key === (tokenAccount ?? c.deposit));
+  if (index === -1 || meta === null) return 0n;
   return tokenAccount === undefined
-    ? (meta.postBalances[index] ?? 0) > (meta.preBalances[index] ?? 0)
-    : readTokenAmount(meta.postTokenBalances, index) > readTokenAmount(meta.preTokenBalances, index);
+    ? BigInt(meta.postBalances[index] ?? 0) - BigInt(meta.preBalances[index] ?? 0)
+    : readTokenAmount(meta.postTokenBalances, index) - readTokenAmount(meta.preTokenBalances, index);
 }
 
 /** Only what the program itself logged, because any program can log the same bytes. */
@@ -113,7 +157,7 @@ function listProgramData(logs: readonly string[], program: string): string[][] {
   return records;
 }
 
-function sweepsSolanaDeposit({ meta }: SolanaTransaction, c: DepositVectorCase, program: string): boolean {
+function recordsSolanaSweep({ meta }: SolanaTransaction, c: DepositVectorCase, program: string): boolean {
   const toBase64 = (hex: string): string => Buffer.from(strip0x(hex), 'hex').toString('base64');
   return listProgramData(meta?.logMessages ?? [], program).some(
     ([tag, , , digest, destination]) =>
@@ -132,15 +176,18 @@ async function verifySolanaProof(
   const label = `${c.network}/${c.name} ${kind} tx ${tx}`;
   const live = await askEndpoints<SolanaTransaction | null>(rpcUrls, 'getTransaction', [
     tx,
-    { commitment: 'confirmed', maxSupportedTransactionVersion: 0 },
+    { commitment: 'confirmed', maxSupportedTransactionVersion: 1 },
   ]);
   if (live?.meta?.err !== null) throw new Error(`${label} failed or missing`);
-  if (kind === 'payment' && !creditsSolanaDeposit(live, c)) {
+  const change = changeOfSolanaDeposit(live, c);
+  if (kind === 'payment') {
+    if (change > 0n) return;
     throw new Error(`${label} did not credit ${String(c.deposit)}`);
   }
-  if (kind === 'sweep' && !sweepsSolanaDeposit(live, c, program)) {
+  if (!recordsSolanaSweep(live, c, program)) {
     throw new Error(`${label} has no Swept record for ${String(c.deposit)}`);
   }
+  if (change >= 0n) throw new Error(`${label} took nothing out of ${String(c.deposit)}`);
 }
 
 export async function verifySolanaFile(file: DepositVectorFile, rpcUrls: readonly string[]): Promise<void> {
@@ -305,7 +352,7 @@ const TRANSACTION_QUERY = `query($digest: String!) {
   transaction(digest: $digest) {
     effects {
       status
-      balanceChanges(first: 50) { nodes { owner { address } amount } }
+      balanceChanges(first: 50) { nodes { owner { address } coinType { repr } amount } }
       events(first: 20) { nodes { contents { type { repr } json } } }
     }
   }
@@ -314,7 +361,11 @@ const TRANSACTION_QUERY = `query($digest: String!) {
 interface GraphqlEffects {
   readonly status?: string;
   readonly balanceChanges?: {
-    readonly nodes: readonly { readonly owner?: { readonly address: string }; readonly amount?: string }[];
+    readonly nodes: readonly {
+      readonly owner?: { readonly address: string };
+      readonly coinType?: { readonly repr: string };
+      readonly amount?: string;
+    }[];
   };
   readonly events?: {
     readonly nodes: readonly {
@@ -326,12 +377,16 @@ interface GraphqlEffects {
   };
 }
 
-function creditsSuiDeposit({ balanceChanges }: GraphqlEffects, { deposit }: DepositVectorCase): boolean {
-  const changes = balanceChanges?.nodes ?? [];
-  return changes.some(({ owner, amount }) => owner?.address === deposit && BigInt(amount ?? 0) > 0n);
+function changeOfSuiDeposit({ balanceChanges }: GraphqlEffects, c: DepositVectorCase): bigint {
+  const term = readAssetTerm(c);
+  const coin = term === undefined ? SUI_COIN : Buffer.from(term, 'hex').toString();
+  const change = balanceChanges?.nodes.find(
+    ({ owner, coinType }) => owner?.address === c.deposit && coinType?.repr === coin,
+  );
+  return BigInt(change?.amount ?? 0);
 }
 
-function sweepsSuiDeposit(
+function recordsSuiSweep(
   { events }: GraphqlEffects,
   { deposit }: DepositVectorCase,
   registry: string,
@@ -358,13 +413,16 @@ async function verifySuiProof(
   }>(graphqlUrl, TRANSACTION_QUERY, { digest: tx });
   const effects = transaction?.effects;
   if (effects?.status !== 'SUCCESS') throw new Error(`${label} failed or missing`);
-  if (kind === 'payment' && !creditsSuiDeposit(effects, c)) {
+  const change = changeOfSuiDeposit(effects, c);
+  if (kind === 'payment') {
+    if (change > 0n) return;
     throw new Error(`${label} did not credit ${String(c.deposit)}`);
   }
   const objects = c.chainRead?.['getObject'] as Record<string, RecordedSuiObject | null> | undefined;
-  if (kind === 'sweep' && !sweepsSuiDeposit(effects, c, registry, objects?.[registry]?.type)) {
+  if (!recordsSuiSweep(effects, c, registry, objects?.[registry]?.type)) {
     throw new Error(`${label} has no Swept event for ${String(c.deposit)}`);
   }
+  if (change >= 0n) throw new Error(`${label} took nothing out of ${String(c.deposit)}`);
 }
 
 export async function verifySuiFile(
