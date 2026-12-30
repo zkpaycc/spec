@@ -50,7 +50,6 @@
           "signers",
           "nowSeconds",
           "expectedPaymentId",
-          "pinnedDestinations",
           "expect"
         ],
         "properties": {
@@ -68,13 +67,6 @@
           },
           "nowSeconds": { "type": "integer", "minimum": 0 },
           "expectedPaymentId": { "type": "string", "minLength": 1 },
-          "pinnedDestinations": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": { "type": "string", "pattern": "^[0-9a-f]+$" }
-            }
-          },
           "expect": {
             "oneOf": [
               {
@@ -100,7 +92,6 @@
                       "id_mismatch",
                       "payment_id_mismatch",
                       "merchant_mismatch",
-                      "destination_not_pinned",
                       "body_mismatch",
                       "terms_mismatch"
                     ]
