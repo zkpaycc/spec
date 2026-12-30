@@ -1,6 +1,6 @@
 # Recovery on Sui (`sui/1`)
 
-How to check a `sui/1` payment id and sweep its coins without zkpay. The manual commands use the `sui` command line client. Point it at the right network first, for example with `sui client switch --env testnet`.
+How to check a `sui/1` payment id and sweep its coins without zkpay. The manual commands use the `sui` command line client, `curl` and `jq`. Point `sui` at the right network first, for example with `sui client switch --env testnet`. Sweeping coin objects by hand also needs the packages of this repo (`pnpm install`).
 
 A deposit can hold money in two forms, and each has its own sweep: `Coin<T>` objects, and an address balance (SIP-58).
 
@@ -142,11 +142,13 @@ It sends one transaction for each asset, and one more for every further 500 coin
 
 ### With `sui client ptb`
 
-`COIN_TYPE` is the type of the coin, for example `0x2::sui::SUI`. The object at `0xcf` is the system's list of frozen addresses, and the one at `0xacc` its record of address balances.
+`COIN_TYPE` is the type of the coin. The object at `0xcf` is the system's list of frozen addresses, and the one at `0xacc` its record of address balances.
 
 `sweep_balance` moves the whole address balance:
 
 ```sh
+COIN_TYPE=0x2::sui::SUI
+
 sui client ptb \
   --move-call "${PACKAGE_ID}::deposit::sweep_balance" \
     "<${COIN_TYPE}>" \
@@ -157,21 +159,71 @@ sui client ptb \
     "vector[${DIGEST_BYTES}]"
 ```
 
-`sweep_coins` moves the coin objects that you list. `COIN_OBJECT_ID` is one that the deposit address owns:
+`sweep_coins` moves coin objects. `sui client ptb` can't pass them on, so a script builds the transaction, with `DEPOSIT` from step 3. It leaves out coins that somebody sent as party objects: a deposit can never receive one, and the network refuses a transaction that names one.
 
 ```sh
-sui client ptb \
-  --make-move-vec "<0x2::transfer::Receiving<0x2::coin::Coin<${COIN_TYPE}>>>" "[@${COIN_OBJECT_ID}]" \
-  --assign coins \
-  --move-call "${PACKAGE_ID}::deposit::sweep_coins" \
-    "<${COIN_TYPE}>" \
-    "@${ANCHOR}" \
-    "@0x00000000000000000000000000000000000000000000000000000000000000cf" \
-    "@${DESTINATION}" \
-    "vector[${DIGEST_BYTES}]" \
-    coins
+# On testnet: https://fullnode.testnet.sui.io:443
+RPC_URL=https://fullnode.mainnet.sui.io:443
+SENDER=$(sui client active-address)
+export RPC_URL SENDER PACKAGE_ID ANCHOR DESTINATION DIGEST DEPOSIT COIN_TYPE
+
+TRANSACTION=$(node --input-type=module <<'EOF'
+import { SuiGrpcClient } from '@mysten/sui/grpc';
+import { Transaction } from '@mysten/sui/transactions';
+
+const { RPC_URL, SENDER, PACKAGE_ID, ANCHOR, DESTINATION, DIGEST, DEPOSIT, COIN_TYPE } = process.env;
+const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: RPC_URL });
+const { objects } = await client.listCoins({ owner: DEPOSIT, coinType: COIN_TYPE, limit: 100 });
+const receivable = objects.filter(({ owner }) => owner.$kind === 'AddressOwner');
+
+const transaction = new Transaction();
+transaction.setSender(SENDER);
+const coins = transaction.makeMoveVec({
+  type: `0x2::transfer::Receiving<0x2::coin::Coin<${COIN_TYPE}>>`,
+  elements: receivable.map((coin) => transaction.receivingRef(coin)),
+});
+transaction.moveCall({
+  target: `${PACKAGE_ID}::deposit::sweep_coins`,
+  typeArguments: [COIN_TYPE],
+  arguments: [
+    transaction.object(ANCHOR),
+    transaction.object('0xcf'),
+    coins,
+    transaction.pure.address(DESTINATION),
+    transaction.pure.vector('u8', Buffer.from(DIGEST.slice(2), 'hex')),
+  ],
+});
+console.log(Buffer.from(await transaction.build({ client })).toString('base64'));
+EOF
+)
+sui client serialized-tx "$TRANSACTION"
 ```
+
+The last command signs with the active address of `sui` and sends. One transaction takes up to 100 coin objects. If the deposit held more of this type, run all of it again.
 
 ### Check the result
 
-A successful transaction can still have moved nothing, because a balance of 0 or 1 unit stays where it is. Look for the event `<PACKAGE_ID>::deposit::Swept`. Of a balance of `base`, the merchant gets `merchant_amount = base - ceil(base * 50 / 10000)` as a coin object, and `fee_amount` goes to the address balance of the treasury. If the coin's issuer froze the treasury, the fee is 0 and the merchant gets everything.
+A successful transaction can still have moved nothing, because a balance of 0 or 1 unit stays where it is. Look for the event `<PACKAGE_ID>::deposit::Swept`. Of a balance of `base`, the merchant gets `merchant_amount = base - ceil(base * 50 / 10000)` as a coin object, and `fee_amount` goes to the address balance of the treasury.
+
+### If the issuer of a coin has blocked zkpay
+
+The issuer of a regulated coin can block addresses. When it blocks the treasury, the fee is 0 and the merchant gets everything. Sui has two lists for this. With `FreezeList` the commands stay as they are. With the older `DenyList` a sweep fails with `AddressDeniedForCoin`. If that error names the treasury, put this call in front of `sweep_balance`:
+
+```sh
+  --move-call "${PACKAGE_ID}::deposit::waive_fee_if_denied" \
+    "<${COIN_TYPE}>" \
+    "@${ANCHOR}" \
+    "@0x0000000000000000000000000000000000000000000000000000000000000403" \
+```
+
+In the script, the same call goes above the one of `sweep_coins`:
+
+```js
+transaction.moveCall({
+  target: `${PACKAGE_ID}::deposit::waive_fee_if_denied`,
+  typeArguments: [COIN_TYPE],
+  arguments: [transaction.object(ANCHOR), transaction.object('0x403')],
+});
+```
+
+Don't add it before you see the error, because it fails for a coin that has moved from `DenyList` to `FreezeList`.

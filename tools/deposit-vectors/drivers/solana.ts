@@ -573,7 +573,6 @@ export const solanaDriver: DepositVectorFamilyDriver = {
         const sweepIx: SolInstruction = {
           programId: programId32,
           keys: [
-            { pubkey: payer.pubkey32, isSigner: true, isWritable: true },
             { pubkey: depositPda.raw, isSigner: false, isWritable: false },
             { pubkey: depositAta.raw, isSigner: false, isWritable: true },
             { pubkey: mint32, isSigner: false, isWritable: false },
@@ -581,8 +580,6 @@ export const solanaDriver: DepositVectorFamilyDriver = {
             { pubkey: payerAta, isSigner: false, isWritable: true },
             { pubkey: treasuryAta, isSigner: false, isWritable: true },
             { pubkey: tokenProgram32, isSigner: false, isWritable: false },
-            { pubkey: decodeBase58(SOLANA_ATA_PROGRAM_ID), isSigner: false, isWritable: false },
-            { pubkey: decodeBase58(SYSTEM_PROGRAM), isSigner: false, isWritable: false },
           ],
           data: concatBytes(new Uint8Array([0x01]), dig32),
         };

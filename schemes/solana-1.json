@@ -10,19 +10,19 @@
   "artifacts": [
     {
       "name": "build.json",
-      "sha256": "8d555cec0a22b92b7747efc9aac8a82f32118aac06982fe4a83e6842e7f530dd",
+      "sha256": "de7575ac49d9605cbdd901206e83c7aa5754a635d9cf1f5569c39e481fb89067",
       "bytes": 193
     },
     {
       "name": "idl.json",
-      "sha256": "127de361b1265c630070697c10d2a4f1aee5ca8f9d71477e722ece0a850611a5",
-      "bytes": 23960
+      "sha256": "d8ca2c76aeb352044bddc2d42f4e707cb5280bc895666ebf1a016bb9885bc3b0",
+      "bytes": 20384
     },
     {
       "name": "zkpay.so",
-      "sha256": "bb245c292915bbc3885eb6766f514c88001f13f118bdef7c6f84d680463e3563",
-      "native_hash": "program_hash:270400afd466599371f946aeb510a836cb4a33012f1ab0a9bcc9c34f7d53c918",
-      "bytes": 32552
+      "sha256": "4b643aae1bf40a336fec4eb8c90a9203dc819c47544d767f7568818304b0070a",
+      "native_hash": "program_hash:2a3218862a27c04b6ad352db75ffbcdcda9a4c852bf1344c5e078c586959e3f6",
+      "bytes": 23720
     }
   ],
   "build": {
@@ -30,31 +30,31 @@
     "pinocchio": "0.12.0",
     "verify_image": "solanafoundation/solana-verifiable-build:4.3.0"
   },
-  "program_hash": "270400afd466599371f946aeb510a836cb4a33012f1ab0a9bcc9c34f7d53c918",
+  "program_hash": "2a3218862a27c04b6ad352db75ffbcdcda9a4c852bf1344c5e078c586959e3f6",
   "fee_bps": 50,
   "fee_rounding": "ceil",
   "treasury": "517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr",
   "sweep_abi": [
     "sweep_native: 0x00 || digest[32]",
     "sweep_token: 0x01 || digest[32]",
-    "pay_native: 0x02 || digest[32] || amount[8]",
-    "pay_token: 0x03 || digest[32] || amount[8]"
+    "pay_token: 0x02 || digest[32] || amount[8]"
   ],
   "modelled_assets": ["native", "spl-token", "spl-token-2022"],
   "stranded_kinds": [
     "mint-transfer-blocked",
     "non-spl",
     "freeze-authority",
+    "destination-ata-unusable",
     "zero-merchant-dust"
   ],
   "deployments": [
     {
       "caip2": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
-      "anchor": "GQTaLRu7LeCNhF27ssio3poDEJoSTWvG4ibQuqMgtu3c",
-      "deploy_tx": "5SCGBcy6QVC5XyLdd6vSmMmBkkq9JDFKwpyUdDfSVanmz72nRCvQpT5Tji5VDA6KftM5eDGiVPNCv7rUqWCQKqXM",
-      "deploy_block": 538004645,
+      "anchor": "5aWmXKYqdefpqHNAjMrg4pSJVrMP85ikTDQvE4xE4PNq",
+      "deploy_tx": "5b5kZFRc98onMneBmqK6qbedeSy4xRAQXg7nKwnvCawUEpdPxd3ZED4rcyGN2vfLNMmSjnS4a2v1Fzmo1umZHLQh",
+      "deploy_block": 538778434,
       "treasury": "517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr",
-      "verified_at": "2026-12-28T10:58:00Z"
+      "verified_at": "2026-12-30T17:31:13Z"
     }
   ],
   "audits": [],

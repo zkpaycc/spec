@@ -13,7 +13,7 @@ A payment id (`zkpay1...`) holds everything needed to find the money sent to it 
 1. In a browser: open `https://pay.zkpay.cc/x/<id>`, connect a wallet, wait until the contract check passes and click "Forward". If that site is gone, build the same page from [`zkpaycc/web`](https://github.com/zkpaycc/web) with `pnpm --filter @zkpay/pay build:mirror` and open it as a file. It needs no zkpay server.
 2. With one command: run `npx zkpay-recover@latest` against any public RPC. It has the contract data built in, checks that the RPC serves the right network before it signs, and counts an asset as swept only when the contract recorded it. Versions before 2.3.0 skip both checks, so with one of those, look at the transaction yourself.
 3. On a block explorer, for EVM chains: call `sweep` on the factory's page with the decoded `destination` and `digest` and a list of assets.
-4. By hand: decode the id with [`decode.mjs`](decode.mjs), which needs Node.js 26 and no packages, and send the transaction with the chain's own tools. The guides have ready commands for `cast` and `sui`. For Solana, [`solana.md`](solana.md) describes the instructions, and you build the transaction yourself.
+4. By hand: decode the id with [`decode.mjs`](decode.mjs), which needs Node.js 26 and no packages, and send the transaction with the chain's own tools. The guides have ready commands for `cast` and `sui`, and a script for Sui coin objects, which needs the packages of this repo. For Solana, [`solana.md`](solana.md) describes the instructions, and you build the transaction yourself.
 
 ## Start here
 

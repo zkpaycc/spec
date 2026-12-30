@@ -31,9 +31,9 @@
           "schemes": {
             "eip155/1": {
               "sweepGas": {
-                "firstSweep": 139091,
-                "repeatSweep": 73456,
-                "extraAsset": 58337,
+                "firstSweep": 138345,
+                "repeatSweep": 72710,
+                "extraAsset": 56771,
                 "l1DataBytes": 0
               }
             }
@@ -47,7 +47,7 @@
           ],
           "sources": {
             "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of Ethereum at block 26,713,580 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-26"
+            "sweepGas": "Gas used on a fork of Ethereum at block 26,742,560 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-30"
           },
           "deployments": [
             {
@@ -69,11 +69,11 @@
               "name": "USD Coin",
               "sweepThreshold": "10000000",
               "costInputs": {
-                "firstSweepGas": 139091,
-                "repeatSweepGas": 73456,
-                "marginalFirstGas": 99447,
-                "marginalRepeatGas": 29036,
-                "extraAssetGas": 58337,
+                "firstSweepGas": 138323,
+                "repeatSweepGas": 72688,
+                "marginalFirstGas": 98344,
+                "marginalRepeatGas": 27933,
+                "extraAssetGas": 56749,
                 "l1DataBytes": 0
               }
             },
@@ -86,11 +86,11 @@
               "name": "Tether USD",
               "sweepThreshold": "10000000",
               "costInputs": {
-                "firstSweepGas": 138565,
-                "repeatSweepGas": 72930,
-                "marginalFirstGas": 99421,
-                "marginalRepeatGas": 28986,
-                "extraAssetGas": 57811,
+                "firstSweepGas": 138345,
+                "repeatSweepGas": 72710,
+                "marginalFirstGas": 98866,
+                "marginalRepeatGas": 28431,
+                "extraAssetGas": 56771,
                 "l1DataBytes": 0
               }
             },
@@ -103,11 +103,11 @@
               "name": "Ether",
               "sweepThreshold": "5000000000000000",
               "costInputs": {
-                "firstSweepGas": 128047,
-                "repeatSweepGas": 54512,
-                "marginalFirstGas": 101691,
-                "marginalRepeatGas": 25668,
-                "extraAssetGas": 58337,
+                "firstSweepGas": 131001,
+                "repeatSweepGas": 57466,
+                "marginalFirstGas": 104310,
+                "marginalRepeatGas": 28287,
+                "extraAssetGas": 56771,
                 "l1DataBytes": 0
               }
             }
@@ -129,9 +129,9 @@
           "schemes": {
             "eip155/1": {
               "sweepGas": {
-                "firstSweep": 488743,
-                "repeatSweep": 84685,
-                "extraAsset": 154729,
+                "firstSweep": 487875,
+                "repeatSweep": 83991,
+                "extraAsset": 153141,
                 "l1DataBytes": 0
               }
             }
@@ -145,15 +145,15 @@
           ],
           "sources": {
             "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of Ethereum at block 26,713,580 under the amsterdam rules, measured with Anvil 1.11.0 on 2026-12-26"
+            "sweepGas": "Gas used on a fork of Ethereum at block 26,742,560 under the amsterdam rules, measured with Anvil 1.11.0 on 2026-12-30"
           },
           "deployments": [
             {
               "scheme": "eip155/1",
               "status": "active",
-              "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
-              "deployTx": "0xe194a5864d4bad4dbd0bc93138b373d7767650ff2a998751cb98eec750cd3193",
-              "deployBlock": 12429460,
+              "anchor": "0xcE00271F04389E6A20b228Fb740EE9d5c7f45EB0",
+              "deployTx": "0x78ccb8ae6553bba04e93b6127b8210833ef2bd7531c15a7dca17e1ac6f78c02c",
+              "deployBlock": 12443387,
               "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF"
             }
           ],
@@ -167,11 +167,11 @@
               "name": "USD Coin",
               "sweepThreshold": "10000000",
               "costInputs": {
-                "firstSweepGas": 488743,
-                "repeatSweepGas": 84685,
-                "marginalFirstGas": 446699,
-                "marginalRepeatGas": 41361,
-                "extraAssetGas": 154729,
+                "firstSweepGas": 487875,
+                "repeatSweepGas": 83991,
+                "marginalFirstGas": 445496,
+                "marginalRepeatGas": 32487,
+                "extraAssetGas": 153141,
                 "l1DataBytes": 0
               }
             },
@@ -184,11 +184,11 @@
               "name": "Sepolia Ether",
               "sweepThreshold": "5000000000000000",
               "costInputs": {
-                "firstSweepGas": 361695,
-                "repeatSweepGas": 55112,
-                "marginalFirstGas": 340539,
-                "marginalRepeatGas": 31068,
-                "extraAssetGas": 154729,
+                "firstSweepGas": 364549,
+                "repeatSweepGas": 57966,
+                "marginalFirstGas": 343058,
+                "marginalRepeatGas": 33587,
+                "extraAssetGas": 153141,
                 "l1DataBytes": 0
               }
             }
@@ -228,9 +228,9 @@
           "schemes": {
             "eip155/1": {
               "sweepGas": {
-                "firstSweep": 138646,
-                "repeatSweep": 73011,
-                "extraAsset": 57892,
+                "firstSweep": 138056,
+                "repeatSweep": 72421,
+                "extraAsset": 56482,
                 "l1DataBytes": 224
               }
             }
@@ -244,7 +244,7 @@
           ],
           "sources": {
             "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of Base at block 75,431,641 under Base's own rules, measured with Anvil 1.11.0 on 2026-12-26"
+            "sweepGas": "Gas used on a fork of Base at block 77,183,337 under Base's own rules, measured with Anvil 1.11.0 on 2026-12-30"
           },
           "deployments": [
             {
@@ -266,11 +266,11 @@
               "name": "USD Coin",
               "sweepThreshold": "1000000",
               "costInputs": {
-                "firstSweepGas": 138646,
-                "repeatSweepGas": 73011,
-                "marginalFirstGas": 99002,
-                "marginalRepeatGas": 28591,
-                "extraAssetGas": 57892,
+                "firstSweepGas": 138056,
+                "repeatSweepGas": 72421,
+                "marginalFirstGas": 98077,
+                "marginalRepeatGas": 27666,
+                "extraAssetGas": 56482,
                 "l1DataBytes": 224
               }
             },
@@ -283,11 +283,11 @@
               "name": "Ether",
               "sweepThreshold": "500000000000000",
               "costInputs": {
-                "firstSweepGas": 128047,
-                "repeatSweepGas": 54512,
-                "marginalFirstGas": 101691,
-                "marginalRepeatGas": 25668,
-                "extraAssetGas": 57892,
+                "firstSweepGas": 131001,
+                "repeatSweepGas": 57466,
+                "marginalFirstGas": 104310,
+                "marginalRepeatGas": 28287,
+                "extraAssetGas": 56482,
                 "l1DataBytes": 224
               }
             }
@@ -309,9 +309,9 @@
           "schemes": {
             "eip155/1": {
               "sweepGas": {
-                "firstSweep": 138646,
-                "repeatSweep": 73011,
-                "extraAsset": 57892,
+                "firstSweep": 138056,
+                "repeatSweep": 72421,
+                "extraAsset": 56482,
                 "l1DataBytes": 224
               }
             }
@@ -325,15 +325,15 @@
           ],
           "sources": {
             "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of Base at block 75,431,641 under Base's own rules, measured with Anvil 1.11.0 on 2026-12-26"
+            "sweepGas": "Gas used on a fork of Base at block 77,183,337 under Base's own rules, measured with Anvil 1.11.0 on 2026-12-30"
           },
           "deployments": [
             {
               "scheme": "eip155/1",
               "status": "active",
-              "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
-              "deployTx": "0x97f3b2828621c601fb5d789ff72c281c5cdc108b4756a12e82040e74f9c29c25",
-              "deployBlock": 77667141,
+              "anchor": "0xcE00271F04389E6A20b228Fb740EE9d5c7f45EB0",
+              "deployTx": "0xa692f21427fd9f4daeb73c15ec11c87c455e880874f1177f0c42240e17805381",
+              "deployBlock": 78594139,
               "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF"
             }
           ],
@@ -347,11 +347,11 @@
               "name": "USD Coin",
               "sweepThreshold": "1000000",
               "costInputs": {
-                "firstSweepGas": 138646,
-                "repeatSweepGas": 73011,
-                "marginalFirstGas": 99002,
-                "marginalRepeatGas": 28591,
-                "extraAssetGas": 57892,
+                "firstSweepGas": 138056,
+                "repeatSweepGas": 72421,
+                "marginalFirstGas": 98077,
+                "marginalRepeatGas": 27666,
+                "extraAssetGas": 56482,
                 "l1DataBytes": 224
               }
             },
@@ -364,11 +364,11 @@
               "name": "Ether",
               "sweepThreshold": "500000000000000",
               "costInputs": {
-                "firstSweepGas": 128047,
-                "repeatSweepGas": 54512,
-                "marginalFirstGas": 101691,
-                "marginalRepeatGas": 25668,
-                "extraAssetGas": 57892,
+                "firstSweepGas": 131001,
+                "repeatSweepGas": 57466,
+                "marginalFirstGas": 104310,
+                "marginalRepeatGas": 28287,
+                "extraAssetGas": 56482,
                 "l1DataBytes": 224
               }
             }
@@ -408,9 +408,9 @@
           "schemes": {
             "eip155/1": {
               "sweepGas": {
-                "firstSweep": 134136,
-                "repeatSweep": 68501,
-                "extraAsset": 53382,
+                "firstSweep": 133454,
+                "repeatSweep": 67819,
+                "extraAsset": 51880,
                 "l1DataBytes": 0
               }
             }
@@ -424,7 +424,7 @@
           ],
           "sources": {
             "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of BNB Smart Chain at block 141,588,800 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-26"
+            "sweepGas": "Gas used on a fork of BNB Smart Chain at block 142,352,956 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-30"
           },
           "deployments": [
             {
@@ -446,11 +446,11 @@
               "name": "Tether USD",
               "sweepThreshold": "1000000000000000000",
               "costInputs": {
-                "firstSweepGas": 123805,
-                "repeatSweepGas": 58170,
-                "marginalFirstGas": 92661,
-                "marginalRepeatGas": 22226,
-                "extraAssetGas": 43051,
+                "firstSweepGas": 124653,
+                "repeatSweepGas": 59018,
+                "marginalFirstGas": 93174,
+                "marginalRepeatGas": 22739,
+                "extraAssetGas": 43079,
                 "l1DataBytes": 0
               }
             },
@@ -463,11 +463,11 @@
               "name": "USD Coin",
               "sweepThreshold": "1000000000000000000",
               "costInputs": {
-                "firstSweepGas": 134136,
-                "repeatSweepGas": 68501,
-                "marginalFirstGas": 96492,
-                "marginalRepeatGas": 26081,
-                "extraAssetGas": 53382,
+                "firstSweepGas": 133454,
+                "repeatSweepGas": 67819,
+                "marginalFirstGas": 95475,
+                "marginalRepeatGas": 25064,
+                "extraAssetGas": 51880,
                 "l1DataBytes": 0
               }
             },
@@ -480,11 +480,11 @@
               "name": "BNB",
               "sweepThreshold": "2000000000000000",
               "costInputs": {
-                "firstSweepGas": 128047,
-                "repeatSweepGas": 54512,
-                "marginalFirstGas": 101691,
-                "marginalRepeatGas": 25668,
-                "extraAssetGas": 53382,
+                "firstSweepGas": 131001,
+                "repeatSweepGas": 57466,
+                "marginalFirstGas": 104310,
+                "marginalRepeatGas": 28287,
+                "extraAssetGas": 51880,
                 "l1DataBytes": 0
               }
             }
@@ -506,9 +506,9 @@
           "schemes": {
             "eip155/1": {
               "sweepGas": {
-                "firstSweep": 128047,
-                "repeatSweep": 54512,
-                "extraAsset": 53382,
+                "firstSweep": 131001,
+                "repeatSweep": 57466,
+                "extraAsset": 51880,
                 "l1DataBytes": 0
               }
             }
@@ -522,15 +522,15 @@
           ],
           "sources": {
             "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of BNB Smart Chain at block 141,588,800 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-26"
+            "sweepGas": "Gas used on a fork of BNB Smart Chain at block 142,352,956 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-30"
           },
           "deployments": [
             {
               "scheme": "eip155/1",
               "status": "active",
-              "anchor": "0x42358db42e7968Bfe6B98Cf1DEe48ee8D6c101f7",
-              "deployTx": "0x2eb82bbce7f7a6325622c88ecbda57791bde1c72e822bc8f5b6025e307fc9d6b",
-              "deployBlock": 151097629,
+              "anchor": "0xcE00271F04389E6A20b228Fb740EE9d5c7f45EB0",
+              "deployTx": "0xca1b0ba32d6fa677b6ea3bf3b279b2e88de683b9d61156770ba4c97262aeeb52",
+              "deployBlock": 151508785,
               "treasury": "0x42D292867D72859f833c2B05E34c821482f9D5aF"
             }
           ],
@@ -544,11 +544,11 @@
               "name": "Testnet BNB",
               "sweepThreshold": "2000000000000000",
               "costInputs": {
-                "firstSweepGas": 128047,
-                "repeatSweepGas": 54512,
-                "marginalFirstGas": 101691,
-                "marginalRepeatGas": 25668,
-                "extraAssetGas": 53382,
+                "firstSweepGas": 131001,
+                "repeatSweepGas": 57466,
+                "marginalFirstGas": 104310,
+                "marginalRepeatGas": 28287,
+                "extraAssetGas": 51880,
                 "l1DataBytes": 0
               }
             }
@@ -578,11 +578,11 @@
           "schemes": {
             "solana/1": {
               "sweepCost": {
-                "nativeCu": 9735,
-                "classicTokenCreateAtaCu": 31063,
-                "classicTokenExistingAtaCu": 21982,
-                "token2022CreateAtaCu": 38839,
-                "token2022ExistingAtaCu": 27347,
+                "nativeCu": 5329,
+                "classicTokenCreateAtaCu": 22680,
+                "classicTokenExistingAtaCu": 13599,
+                "token2022CreateAtaCu": 28975,
+                "token2022ExistingAtaCu": 17483,
                 "classicAtaSizeBytes": 165,
                 "token2022AtaBaseSizeBytes": 170
               }
@@ -597,7 +597,7 @@
           ],
           "sources": {
             "networkRef": "Verified via getGenesisHash on 2026-12-20",
-            "sweepCost": "Measured from live solana/1 devnet sweeps"
+            "sweepCost": "Measured with sweeps on devnet on 2026-12-30, with bump 255 for the deposit and both token accounts. Each lower bump adds 1,500 units, and 3,000 for the merchant's token account"
           },
           "deployments": [],
           "assets": [
@@ -610,7 +610,7 @@
               "name": "Solana",
               "sweepThreshold": "2000000",
               "costInputs": {
-                "computeUnits": 9735,
+                "computeUnits": 5329,
                 "baseFeeLamports": 5000,
                 "ataSizeBytes": 0
               }
@@ -625,8 +625,8 @@
               "name": "USD Coin",
               "sweepThreshold": "1000000",
               "costInputs": {
-                "computeUnitsCreateAta": 31063,
-                "computeUnitsExistingAta": 21982,
+                "computeUnitsCreateAta": 22680,
+                "computeUnitsExistingAta": 13599,
                 "baseFeeLamports": 5000,
                 "ataSizeBytes": 165
               }
@@ -641,8 +641,8 @@
               "name": "Tether USD",
               "sweepThreshold": "1000000",
               "costInputs": {
-                "computeUnitsCreateAta": 31063,
-                "computeUnitsExistingAta": 21982,
+                "computeUnitsCreateAta": 22680,
+                "computeUnitsExistingAta": 13599,
                 "baseFeeLamports": 5000,
                 "ataSizeBytes": 165
               }
@@ -659,11 +659,11 @@
           "schemes": {
             "solana/1": {
               "sweepCost": {
-                "nativeCu": 9735,
-                "classicTokenCreateAtaCu": 31063,
-                "classicTokenExistingAtaCu": 21982,
-                "token2022CreateAtaCu": 38839,
-                "token2022ExistingAtaCu": 27347,
+                "nativeCu": 5329,
+                "classicTokenCreateAtaCu": 22680,
+                "classicTokenExistingAtaCu": 13599,
+                "token2022CreateAtaCu": 28975,
+                "token2022ExistingAtaCu": 17483,
                 "classicAtaSizeBytes": 165,
                 "token2022AtaBaseSizeBytes": 170
               }
@@ -678,15 +678,15 @@
           ],
           "sources": {
             "networkRef": "Verified via getGenesisHash on 2026-12-20",
-            "sweepCost": "Measured from live solana/1 devnet sweeps"
+            "sweepCost": "Measured with sweeps on devnet on 2026-12-30, with bump 255 for the deposit and both token accounts. Each lower bump adds 1,500 units, and 3,000 for the merchant's token account"
           },
           "deployments": [
             {
               "scheme": "solana/1",
               "status": "active",
-              "anchor": "GQTaLRu7LeCNhF27ssio3poDEJoSTWvG4ibQuqMgtu3c",
-              "deployTx": "5SCGBcy6QVC5XyLdd6vSmMmBkkq9JDFKwpyUdDfSVanmz72nRCvQpT5Tji5VDA6KftM5eDGiVPNCv7rUqWCQKqXM",
-              "deployBlock": 538004645,
+              "anchor": "5aWmXKYqdefpqHNAjMrg4pSJVrMP85ikTDQvE4xE4PNq",
+              "deployTx": "5b5kZFRc98onMneBmqK6qbedeSy4xRAQXg7nKwnvCawUEpdPxd3ZED4rcyGN2vfLNMmSjnS4a2v1Fzmo1umZHLQh",
+              "deployBlock": 538778434,
               "treasury": "517rjVxcxSLtAmAZorkgBqdwjNUXvjLC7bgSdc1ynZAr"
             }
           ],
@@ -700,7 +700,7 @@
               "name": "Solana",
               "sweepThreshold": "2000000",
               "costInputs": {
-                "computeUnits": 9735,
+                "computeUnits": 5329,
                 "baseFeeLamports": 5000,
                 "ataSizeBytes": 0
               }
@@ -715,8 +715,8 @@
               "name": "USD Coin",
               "sweepThreshold": "1000000",
               "costInputs": {
-                "computeUnitsCreateAta": 31063,
-                "computeUnitsExistingAta": 21982,
+                "computeUnitsCreateAta": 22680,
+                "computeUnitsExistingAta": 13599,
                 "baseFeeLamports": 5000,
                 "ataSizeBytes": 165
               }
@@ -748,19 +748,19 @@
             "sui/1": {
               "sweepCost": {
                 "singleCoinsComputationMist": 1000000,
-                "singleCoinsStorageMist": 3283200,
-                "singleCoinsRebateMist": 2294970,
-                "singleCoinsNetMist": 1988230,
+                "singleCoinsStorageMist": 2538400,
+                "singleCoinsRebateMist": 2538146,
+                "singleCoinsNetMist": 1000254,
                 "singleBalanceComputationMist": 1000000,
-                "singleBalanceStorageMist": 3283200,
-                "singleBalanceRebateMist": 1307069,
-                "singleBalanceNetMist": 2976131,
-                "batch10CoinsNetPerSweepMist": 1088112,
-                "batch10BalanceNetPerSweepMist": 2076013,
-                "accumulatorWritesPerCoinsSweep": 0,
-                "accumulatorWritesPerBalanceSweep": 1,
+                "singleBalanceStorageMist": 2538400,
+                "singleBalanceRebateMist": 1550245,
+                "singleBalanceNetMist": 1988155,
+                "batch10CoinsNetPerSweepMist": 100114,
+                "batch10BalanceNetPerSweepMist": 1088016,
+                "accumulatorWritesPerCoinsSweep": 1,
+                "accumulatorWritesPerBalanceSweep": 2,
                 "eventsPerSweep": 1,
-                "maxSweepsPerPtb": 100
+                "maxSweepsPerPtb": 20
               }
             }
           },
@@ -773,7 +773,7 @@
           ],
           "sources": {
             "networkRef": "Verified via GraphQL chainIdentifier (4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S -> 0x35834a8a)",
-            "sweepCost": "Measured from live sui/1 public testnet sweeps on protocol 147"
+            "sweepCost": "Measured with sweeps on testnet on 2026-12-30, protocol 147"
           },
           "deployments": [],
           "assets": [
@@ -786,13 +786,13 @@
               "name": "USD Coin",
               "sweepThreshold": "1000000",
               "costInputs": {
-                "singleCoinsNetMist": 1988230,
-                "singleBalanceNetMist": 2976131,
-                "regulatedCoinStorageMist": 3663200,
-                "batch10CoinsNetPerSweepMist": 1088112,
-                "batch10BalanceNetPerSweepMist": 2076013,
-                "accumulatorWritesPerBalanceSweep": 1,
-                "maxSweepsPerPtb": 100
+                "singleCoinsNetMist": 1000254,
+                "singleBalanceNetMist": 1988155,
+                "regulatedCoinStorageMist": 2948800,
+                "batch10CoinsNetPerSweepMist": 100114,
+                "batch10BalanceNetPerSweepMist": 1088016,
+                "accumulatorWritesPerBalanceSweep": 2,
+                "maxSweepsPerPtb": 20
               }
             },
             {
@@ -804,12 +804,12 @@
               "name": "Sui",
               "sweepThreshold": "600000000",
               "costInputs": {
-                "singleCoinsNetMist": 1988230,
-                "singleBalanceNetMist": 2976131,
-                "batch10CoinsNetPerSweepMist": 1088112,
-                "batch10BalanceNetPerSweepMist": 2076013,
-                "accumulatorWritesPerBalanceSweep": 1,
-                "maxSweepsPerPtb": 100
+                "singleCoinsNetMist": 1000254,
+                "singleBalanceNetMist": 1988155,
+                "batch10CoinsNetPerSweepMist": 100114,
+                "batch10BalanceNetPerSweepMist": 1088016,
+                "accumulatorWritesPerBalanceSweep": 2,
+                "maxSweepsPerPtb": 20
               }
             }
           ]
@@ -825,19 +825,19 @@
             "sui/1": {
               "sweepCost": {
                 "singleCoinsComputationMist": 1000000,
-                "singleCoinsStorageMist": 3283200,
-                "singleCoinsRebateMist": 2294970,
-                "singleCoinsNetMist": 1988230,
+                "singleCoinsStorageMist": 2538400,
+                "singleCoinsRebateMist": 2538146,
+                "singleCoinsNetMist": 1000254,
                 "singleBalanceComputationMist": 1000000,
-                "singleBalanceStorageMist": 3283200,
-                "singleBalanceRebateMist": 1307069,
-                "singleBalanceNetMist": 2976131,
-                "batch10CoinsNetPerSweepMist": 1088112,
-                "batch10BalanceNetPerSweepMist": 2076013,
-                "accumulatorWritesPerCoinsSweep": 0,
-                "accumulatorWritesPerBalanceSweep": 1,
+                "singleBalanceStorageMist": 2538400,
+                "singleBalanceRebateMist": 1550245,
+                "singleBalanceNetMist": 1988155,
+                "batch10CoinsNetPerSweepMist": 100114,
+                "batch10BalanceNetPerSweepMist": 1088016,
+                "accumulatorWritesPerCoinsSweep": 1,
+                "accumulatorWritesPerBalanceSweep": 2,
                 "eventsPerSweep": 1,
-                "maxSweepsPerPtb": 100
+                "maxSweepsPerPtb": 20
               }
             }
           },
@@ -850,16 +850,16 @@
           ],
           "sources": {
             "networkRef": "Verified via GraphQL chainIdentifier (69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD -> 0x4c78adac)",
-            "sweepCost": "Measured from live sui/1 public testnet sweeps on protocol 147"
+            "sweepCost": "Measured with sweeps on testnet on 2026-12-30, protocol 147"
           },
           "deployments": [
             {
               "scheme": "sui/1",
               "status": "active",
-              "anchor": "0x8f27f0a48991e6dfd3a507e49e30a02153bccb0fd6645b40eab6c45259310bc3",
-              "packageId": "0x90fe35776b4e42ffc69dd1ec32bdd6ead79b67c9f1a5ab0e9ac06e7a880cb574",
-              "deployTx": "DkJRxAf6Kw76xCJuXeddnVm2b195NYri1VRFBEcwLvRB",
-              "deployBlock": 423023351,
+              "anchor": "0x4f25506780b22ca4b606a11bd32e787de3f49a99403f71af7f6c86e6400c0f51",
+              "packageId": "0xa39fb5f182ca67bad33ed13cb40d733601cc23b11f8105e2f218f550f442531d",
+              "deployTx": "EmcTutbrovN9PRQsDc7P3FZSSUvkeLjSfJcjrPdzY1A5",
+              "deployBlock": 423845039,
               "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266"
             }
           ],
@@ -873,13 +873,13 @@
               "name": "USD Coin",
               "sweepThreshold": "1000000",
               "costInputs": {
-                "singleCoinsNetMist": 1988230,
-                "singleBalanceNetMist": 2976131,
-                "regulatedCoinStorageMist": 3663200,
-                "batch10CoinsNetPerSweepMist": 1088112,
-                "batch10BalanceNetPerSweepMist": 2076013,
-                "accumulatorWritesPerBalanceSweep": 1,
-                "maxSweepsPerPtb": 100
+                "singleCoinsNetMist": 1000254,
+                "singleBalanceNetMist": 1988155,
+                "regulatedCoinStorageMist": 2948800,
+                "batch10CoinsNetPerSweepMist": 100114,
+                "batch10BalanceNetPerSweepMist": 1088016,
+                "accumulatorWritesPerBalanceSweep": 2,
+                "maxSweepsPerPtb": 20
               }
             },
             {
@@ -891,12 +891,12 @@
               "name": "Sui",
               "sweepThreshold": "600000000",
               "costInputs": {
-                "singleCoinsNetMist": 1988230,
-                "singleBalanceNetMist": 2976131,
-                "batch10CoinsNetPerSweepMist": 1088112,
-                "batch10BalanceNetPerSweepMist": 2076013,
-                "accumulatorWritesPerBalanceSweep": 1,
-                "maxSweepsPerPtb": 100
+                "singleCoinsNetMist": 1000254,
+                "singleBalanceNetMist": 1988155,
+                "batch10CoinsNetPerSweepMist": 100114,
+                "batch10BalanceNetPerSweepMist": 1088016,
+                "accumulatorWritesPerBalanceSweep": 2,
+                "maxSweepsPerPtb": 20
               }
             }
           ]

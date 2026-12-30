@@ -72,9 +72,15 @@ The program has one instruction for SOL and one for tokens. In the account lists
 | Instruction | Data | Accounts, in this order |
 | --- | --- | --- |
 | `sweep_native` | `0x00`, then the 32-byte digest | `deposit` (W), `destination` (W), `treasury` (W), System Program (R) |
-| `sweep_token` | `0x01`, then the 32-byte digest | `sweeper` (W, S), `deposit` (R), `depositTokenAccount` (W), `mint` (R), `destination` (R), `destinationAta` (W), `treasuryAta` (W), `tokenProgram` (R), Associated Token Program (R), System Program (R), then up to 20 accounts for the transfer hook of a Token-2022 mint |
+| `sweep_token` | `0x01`, then the 32-byte digest | `deposit` (R), `depositTokenAccount` (W), `mint` (R), `destination` (R), `destinationAta` (W), `treasuryAta` (W), `tokenProgram` (R), then up to 20 accounts for the transfer hook of a Token-2022 mint |
 
 `treasury` is in `schemes/solana-1.json`. `depositTokenAccount` is any token account of the mint that the deposit owns, normally its associated token account.
+
+`sweep_token` fails while the merchant has no associated token account for the mint. So put the Associated Token Program's `CreateIdempotent` in front of it, in the same transaction. It opens the account at your cost, or does nothing if there is one:
+
+| Instruction | Data | Accounts, in this order |
+| --- | --- | --- |
+| `CreateIdempotent` | `0x01` | `payer` (W, S), `destinationAta` (W), `destination` (R), `mint` (R), System Program (R), `tokenProgram` (R) |
 
 ### Check the result
 

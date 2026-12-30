@@ -329,9 +329,9 @@ export const suiDriver: DepositVectorFamilyDriver = {
           arguments: [
             sweepTx.object(registryId),
             sweepTx.object(FREEZE_LIST),
+            vec,
             sweepTx.pure.address(destAddr),
             sweepTx.pure.vector('u8', Array.from(dig32)),
-            vec,
           ],
         });
         sweepRes = await execSuiTx(grpc, signer, sweepTx, `sweep-coins-${plan.name}`);
