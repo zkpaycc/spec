@@ -122,7 +122,6 @@ describe('checkIdRegistries', () => {
   beforeEach(() => {
     repo = mkdtempSync(path.join(os.tmpdir(), 'zkpay-id-registries-'));
     git('init', '-q');
-    git('commit', '-q', '--allow-empty', '-m', 'empty');
     writeRegistries(families);
     git('add', '.');
     git('commit', '-q', '-m', 'registries');
@@ -138,10 +137,6 @@ describe('checkIdRegistries', () => {
     expect(checkIdRegistries(repo, 'HEAD')).toEqual([
       'id/families.csv:3: name of "0x01" changed from "eip155" to "evm"',
     ]);
-  });
-
-  it('passes when the base commit has no registries yet', () => {
-    expect(checkIdRegistries(repo, 'HEAD^')).toEqual([]);
   });
 
   it('fails when the base commit does not exist', () => {

@@ -463,7 +463,7 @@ async function main(): Promise<void> {
 
   let verifiedFiles = 0;
   for (const entry of fs.readdirSync(depositDir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name === 'reference') continue;
+    if (!entry.isDirectory()) continue;
     const sub = path.join(depositDir, entry.name);
     for (const f of fs.readdirSync(sub).filter((n) => n.endsWith('.json')).sort()) {
       const file = JSON.parse(fs.readFileSync(path.join(sub, f), 'utf8')) as DepositVectorFile;

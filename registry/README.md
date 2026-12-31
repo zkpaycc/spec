@@ -15,7 +15,7 @@ Every network, asset, scheme deployment and webhook signer that zkpay lists, mai
 - every `caip2` is unique and agrees with its `networkRef` (for Sui only their form, because the name does not contain the chain id), and every network `slug` is unique;
 - every deployment agrees with its [scheme record](../schemes/README.md).
 
-`pnpm registry:probe` reads every network and asset from its chain and prints the differences.
+`pnpm registry:probe` reads every network and asset from its chain, prints the differences and fails when it finds one.
 
 ## Release
 

@@ -41,16 +41,12 @@ interface AssetFile {
   readonly contract: string | null;
   readonly tokenProgram?: string;
   readonly decimals: number;
-  readonly symbol: string;
 }
 
 export interface AssetProbeResult {
   readonly id: string;
-  readonly symbol: string;
-  readonly contract: string;
   readonly expectedDecimals: number;
   readonly observedDecimals: number;
-  readonly tokenProgram?: string;
   readonly match: boolean;
 }
 
@@ -58,13 +54,8 @@ export interface NetworkProbeResult {
   readonly caip2: string;
   readonly family: string;
   readonly rpcUsed: string;
-  readonly probedAt: string;
-  readonly networkRef: string;
   readonly observedNetworkRef: string;
-  readonly networkRefMatch: boolean;
-  readonly headHeight?: number;
   readonly nickProxy?: 'present' | 'installable' | 'blocked';
-  readonly nickProxyCodeLength?: number;
   readonly freshSendEstimateGas?: number;
   readonly eip8037Rules?: boolean;
   readonly eip7708HeadLogCount?: number;
@@ -222,8 +213,6 @@ async function probeEip155(
       const observedDecimals = Number(BigInt(decHex));
       assetResults.push({
         id: asset.id,
-        symbol: asset.symbol,
-        contract: asset.contract,
         expectedDecimals: asset.decimals,
         observedDecimals,
         match: observedDecimals === asset.decimals,
@@ -232,7 +221,6 @@ async function probeEip155(
 
     return {
       chainIdHex,
-      headHeight,
       nickCode,
       estimateGas: estimateGas ?? 21_000,
       eip7708HeadLogCount,
@@ -287,13 +275,8 @@ async function probeEip155(
     caip2: net.caip2,
     family: net.family,
     rpcUsed: url,
-    probedAt: new Date().toISOString(),
-    networkRef: net.networkRef,
     observedNetworkRef: observedRef,
-    networkRefMatch: observedRef === net.networkRef,
-    headHeight: value.headHeight,
     nickProxy,
-    nickProxyCodeLength: (value.nickCode.length - 2) / 2,
     freshSendEstimateGas: value.estimateGas,
     eip8037Rules,
     eip7708HeadLogCount: value.eip7708HeadLogCount,
@@ -309,7 +292,6 @@ async function probeSolana(
 ): Promise<NetworkProbeResult> {
   const { url, value } = await callFirstWorkingRpc(rpcs, async (rpc) => {
     const genesisHash = (await jsonRpc(rpc, 'getGenesisHash', [])) as string;
-    const slot = (await jsonRpc(rpc, 'getSlot', [])) as number;
     const assetResults: AssetProbeResult[] = [];
     for (const asset of assets) {
       if (asset.contract === null) continue;
@@ -329,15 +311,12 @@ async function probeSolana(
       const ownerMatch = asset.tokenProgram === undefined || acct.value.owner === asset.tokenProgram;
       assetResults.push({
         id: asset.id,
-        symbol: asset.symbol,
-        contract: asset.contract,
         expectedDecimals: asset.decimals,
         observedDecimals,
-        tokenProgram: acct.value.owner,
         match: observedDecimals === asset.decimals && ownerMatch,
       });
     }
-    return { genesisHash, slot, assetResults };
+    return { genesisHash, assetResults };
   });
 
   const observedRef = bytesToHex(decodeBase58(value.genesisHash));
@@ -355,11 +334,7 @@ async function probeSolana(
     caip2: net.caip2,
     family: net.family,
     rpcUsed: url,
-    probedAt: new Date().toISOString(),
-    networkRef: net.networkRef,
     observedNetworkRef: observedRef,
-    networkRefMatch: observedRef === net.networkRef,
-    headHeight: value.slot,
     assets: value.assetResults,
     discrepancies,
   };
@@ -404,16 +379,10 @@ async function probeSui(
   const graphqlRpcs = rpcs.filter((u) => u.includes('graphql'));
   const targets = graphqlRpcs.length > 0 ? graphqlRpcs : rpcs;
   const { url, value } = await callFirstWorkingRpc(targets, async (rpc) => {
-    const headData = await suiGraphql(
-      rpc,
-      '{ chainIdentifier checkpoint { sequenceNumber } }',
-    );
-    const chainIdRaw = headData['chainIdentifier'];
+    const { chainIdentifier: chainIdRaw } = await suiGraphql(rpc, '{ chainIdentifier }');
     if (typeof chainIdRaw !== 'string') {
       throw new Error(`Unexpected chainIdentifier from ${rpc}`);
     }
-    const checkpointObj = headData['checkpoint'] as { sequenceNumber?: number } | undefined;
-    const checkpoint = checkpointObj?.sequenceNumber ?? 0;
 
     // GraphQL returns the base58 digest of the genesis checkpoint. The network ref is its first 4 bytes.
     const observedRef = /^[0-9a-fA-F]{8}$/.test(chainIdRaw)
@@ -426,7 +395,7 @@ async function probeSui(
       const escapedType = JSON.stringify(asset.contract);
       const coinData = await suiGraphql(
         rpc,
-        `{ coinMetadata(coinType: ${escapedType}) { decimals symbol } }`,
+        `{ coinMetadata(coinType: ${escapedType}) { decimals } }`,
       );
       const meta = coinData['coinMetadata'] as { decimals?: number } | null | undefined;
       if (meta === null || meta === undefined || typeof meta.decimals !== 'number') {
@@ -434,14 +403,12 @@ async function probeSui(
       }
       assetResults.push({
         id: asset.id,
-        symbol: asset.symbol,
-        contract: asset.contract,
         expectedDecimals: asset.decimals,
         observedDecimals: meta.decimals,
         match: meta.decimals === asset.decimals,
       });
     }
-    return { observedRef, checkpoint, assetResults };
+    return { observedRef, assetResults };
   });
 
   const discrepancies: string[] = [];
@@ -460,11 +427,7 @@ async function probeSui(
     caip2: net.caip2,
     family: net.family,
     rpcUsed: url,
-    probedAt: new Date().toISOString(),
-    networkRef: net.networkRef,
     observedNetworkRef: value.observedRef,
-    networkRefMatch: value.observedRef === net.networkRef,
-    headHeight: value.checkpoint,
     assets: value.assetResults,
     discrepancies,
   };
@@ -483,8 +446,6 @@ const FAMILY_PROBERS: Readonly<Record<string, FamilyProber>> = {
 };
 
 async function runCli(): Promise<void> {
-  const args = process.argv.slice(2);
-  const checkOnly = args.includes('--check');
   const repoRoot = path.resolve(import.meta.dirname, '..');
   const dataDir = path.join(repoRoot, 'registry', 'data');
 
@@ -540,9 +501,7 @@ async function runCli(): Promise<void> {
     failureCount += 1;
   }
 
-  if (checkOnly && failureCount > 0) {
-    process.exitCode = 1;
-  }
+  if (failureCount > 0) process.exitCode = 1;
 }
 
 if (import.meta.main) {

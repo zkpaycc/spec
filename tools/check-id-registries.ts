@@ -171,20 +171,15 @@ export function checkAppendOnly(
   return errors;
 }
 
-function readAtCommit(repoRoot: string, commit: string, file: string): string | null {
-  const git = (...args: string[]) =>
-    execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' });
-  const exists = git('ls-tree', '--name-only', commit, '--', file).trim().length > 0;
-  return exists ? git('show', `${commit}:${file}`) : null;
+function readAtCommit(repoRoot: string, commit: string, file: string): string {
+  return execFileSync('git', ['show', `${commit}:${file}`], { cwd: repoRoot, encoding: 'utf8' });
 }
 
 export function checkIdRegistries(repoRoot: string, baseRef?: string): string[] {
   return [FAMILIES, TERMS].flatMap((registry) => {
     const head = parseCsv(registry, readFileSync(path.join(repoRoot, registry.file), 'utf8'));
     if (head.errors.length > 0 || baseRef === undefined) return [...head.errors];
-    const baseRaw = readAtCommit(repoRoot, baseRef, registry.file);
-    if (baseRaw === null) return [];
-    const base = parseCsv(registry, baseRaw);
+    const base = parseCsv(registry, readAtCommit(repoRoot, baseRef, registry.file));
     return base.errors.length > 0
       ? base.errors.map((error) => `${baseRef}: ${error}`)
       : checkAppendOnly(registry, base.rows, head.rows);
