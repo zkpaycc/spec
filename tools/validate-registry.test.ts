@@ -36,6 +36,10 @@ const plannedDeployment = requireEntry(
   expanded.schemeDeployments.find(({ data }) => data.caip2 === 'eip155:8453'),
   'eip155:8453 deployment',
 );
+const suiDeployment = requireEntry(
+  expanded.schemeDeployments.find(({ data }) => data.caip2 === 'sui:testnet'),
+  'sui:testnet deployment',
+);
 const finality = { kind: 'tag', value: 'final', reorgWindow: 1 };
 
 describe('createRegistryValidators', () => {
@@ -122,6 +126,14 @@ describe('createRegistryValidators', () => {
     ['a data URI logo', 'asset', { ...asset, logo: 'data:image/png;base64,AAAA' }, '/logo'],
     ['an inline SVG logo', 'asset', { ...asset, logo: '<svg></svg>' }, '/logo'],
     ['a placeholder on an active deployment', 'scheme-deployment', { ...deployment, anchor: 'TBD-EVM-09' }, '/anchor'],
+    ['a planned EVM deployment without a treasury', 'scheme-deployment', { ...plannedDeployment, treasury: undefined }, '/'],
+    ['a Sui deployment without a package id', 'scheme-deployment', { ...suiDeployment, packageId: undefined }, '/'],
+    [
+      'a treasury on Sui, where the fees stay in the contract',
+      'scheme-deployment',
+      { ...suiDeployment, treasury: `0x${'1'.repeat(64)}` },
+      '/treasury',
+    ],
     [
       'a public RPC URL with a key in its query',
       'public-rpcs',

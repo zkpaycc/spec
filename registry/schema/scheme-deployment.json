@@ -88,6 +88,24 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": ["scheme"],
+        "properties": {
+          "scheme": { "type": "string", "pattern": "^sui/[0-9]+$" }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": ["packageId"],
+        "properties": { "treasury": false }
+      },
+      "else": {
+        "type": "object",
+        "required": ["treasury"]
+      }
     }
   ],
   "additionalProperties": true,

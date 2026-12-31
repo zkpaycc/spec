@@ -1,9 +1,10 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Ajv2020, type ErrorObject } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
 import { implementationAddress, type Eip155Record } from '../eip155-anchor.ts';
-import type { DepositVectorFile } from './drivers/types.ts';
+import type { DepositVectorCase, DepositVectorFile } from './drivers/types.ts';
 import {
   bytesToHex,
   decodeBase58,
@@ -76,6 +77,49 @@ function readScheme(repoRoot: string, scheme: string): SchemeSummary | undefined
 function readEip155Implementation(repoRoot: string): Uint8Array {
   const record = readScheme(repoRoot, 'eip155/1') as Eip155Record;
   return hexToBytes(strip0x(implementationAddress(record)));
+}
+
+interface SuiRecord {
+  readonly deployments: readonly { readonly caip2: string; readonly package_id: string }[];
+  readonly artifacts: readonly {
+    readonly name: string;
+    readonly sha256: string;
+    readonly native_hash: string;
+  }[];
+}
+
+interface RecordedSuiPackage {
+  readonly modulesBase64: { readonly deposit: string };
+}
+
+/** Rebuilds `modules.json` from the published code, as check 4 of `recovery/sui.md` does. */
+function hashSuiModules(packageId: string, code: string, nativeHash: string): string {
+  const unpublished = Buffer.from(code, 'base64')
+    .toString('hex')
+    .replaceAll(strip0x(packageId), '0'.repeat(64));
+  const modulesJson = {
+    modules: [Buffer.from(unpublished, 'hex').toString('base64')],
+    dependencies: ['1', '2'].map((id) => `0x${id.padStart(64, '0')}`),
+    digest: [...hexToBytes(nativeHash.replace('sui-package-digest:0x', ''))],
+  };
+  return createHash('sha256').update(`${JSON.stringify(modulesJson)}\n`).digest('hex');
+}
+
+function findSuiPackageProblem(
+  { deployments, artifacts }: SuiRecord,
+  { network, chainRead }: DepositVectorCase,
+): string | undefined {
+  const packageId = deployments.find(({ caip2 }) => caip2 === network)?.package_id;
+  const modulesJson = artifacts.find(({ name }) => name === 'modules.json');
+  if (packageId === undefined || modulesJson === undefined) {
+    return `the scheme record has no package on ${network} or no modules.json`;
+  }
+  const packages = chainRead?.['getPackage'] as Record<string, RecordedSuiPackage> | undefined;
+  const code = packages?.[packageId]?.modulesBase64.deposit;
+  if (code === undefined) return `the case does not read package ${packageId} of the scheme record`;
+  const sha256 = hashSuiModules(packageId, code, modulesJson.native_hash);
+  if (sha256 === modulesJson.sha256) return undefined;
+  return `the code gives modules.json ${sha256}, the scheme record has ${modulesJson.sha256}`;
 }
 
 function deployedAnchorHex(repoRoot: string, scheme: string, network: string): string | undefined {
@@ -284,6 +328,15 @@ export function validateDepositVectors(options?: {
               file: relFile,
               pointer: `${ptr}/extras/registryId`,
               message: `sui/1 extras.registryId mismatch: expected ${parsed.anchor}`,
+            });
+          }
+          const suiRecord = readScheme(repoRoot, 'sui/1') as unknown as SuiRecord;
+          const packageProblem = findSuiPackageProblem(suiRecord, c);
+          if (packageProblem !== undefined) {
+            failures.push({
+              file: relFile,
+              pointer: `${ptr}/chainRead/getPackage`,
+              message: packageProblem,
             });
           }
         }

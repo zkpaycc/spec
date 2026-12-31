@@ -16,6 +16,11 @@ import {
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 
+interface SuiRecord {
+  readonly deployments: { package_id: string }[];
+  readonly artifacts: { sha256: string }[];
+}
+
 describe('deposit golden vectors', () => {
   it.each(['@zkpay/core', 'viem', '@solana/kit', '@mysten/sui'])(
     'refuses a reference derivation that imports %s',
@@ -91,6 +96,30 @@ describe('deposit golden vectors', () => {
       const { failures } = validateDepositVectors({ repoRoot, depositDir });
 
       expect(failures.map(({ pointer }) => pointer)).toEqual(deployments.map(() => '/anchor'));
+    });
+
+    it.each<[string, (record: SuiRecord) => void]>([
+      [
+        'package is not the recorded one',
+        ({ deployments }) => {
+          for (const deployment of deployments) deployment.package_id = `0x${'11'.repeat(32)}`;
+        },
+      ],
+      [
+        'code does not give the recorded modules.json',
+        ({ artifacts }) => {
+          for (const artifact of artifacts) artifact.sha256 = '11'.repeat(32);
+        },
+      ],
+    ])('refuses Sui vectors whose %s', (_name, change) => {
+      changeRecord('sui-1', change);
+
+      const { failures } = validateDepositVectors({ repoRoot, depositDir });
+
+      expect(failures.length).toBeGreaterThan(0);
+      expect(new Set(failures.map(({ pointer }) => pointer.replace(/\d+/, 'n')))).toEqual(
+        new Set(['/cases/n/chainRead/getPackage']),
+      );
     });
 
     it('refuses EVM vectors that the recorded implementation does not give', () => {
