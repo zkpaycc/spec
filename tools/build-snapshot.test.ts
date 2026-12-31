@@ -45,7 +45,6 @@ describe('buildSnapshot', () => {
   });
 
   it('refuses a stable tag while a deployed network has a placeholder', () => {
-    replaceInConfig(/"traceApi": "TBD-OPS-09"/g, '"traceApi": true');
     replaceInConfig(/"sweepThreshold": "\d+"/g, '"sweepThreshold": "TBD-EVM-08"');
 
     expect(() => buildSnapshot({ ...STABLE, dataDir })).toThrow(/TBD-EVM-08/);
@@ -53,8 +52,6 @@ describe('buildSnapshot', () => {
   });
 
   it('allows a stable tag once only planned deployments have placeholders', () => {
-    replaceInConfig(/"traceApi": "TBD-OPS-09"/g, '"traceApi": true');
-
     expect(buildSnapshot({ ...STABLE, dataDir }).snapshotJson).toContain('"status":"planned"');
   });
 

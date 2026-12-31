@@ -121,15 +121,6 @@
           ],
           "description": "Block height at which EIP-7708 system-address native Transfer logs activated, or null if inactive."
         },
-        "traceApi": {
-          "anyOf": [
-            { "type": "null" },
-            { "type": "boolean" },
-            { "type": "string", "minLength": 1 },
-            { "$ref": "#/$defs/tbdPlaceholder" }
-          ],
-          "description": "Available trace method ('debug_traceBlockByNumber', 'trace_block'), null if unavailable, or TBD placeholder."
-        },
         "eip8037Rules": {
           "oneOf": [
             { "type": "boolean" },

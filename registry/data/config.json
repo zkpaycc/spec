@@ -24,7 +24,6 @@
           "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
-            "traceApi": "TBD-OPS-09",
             "eip8037Rules": false,
             "nickProxy": "present"
           },
@@ -122,7 +121,6 @@
           "launchable": true,
           "capabilities": {
             "eip7708Logs": 11856337,
-            "traceApi": "TBD-OPS-09",
             "eip8037Rules": true,
             "nickProxy": "present"
           },
@@ -221,7 +219,6 @@
           "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
-            "traceApi": "TBD-OPS-09",
             "eip8037Rules": false,
             "nickProxy": "present"
           },
@@ -302,7 +299,6 @@
           "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
-            "traceApi": "TBD-OPS-09",
             "eip8037Rules": false,
             "nickProxy": "present"
           },
@@ -401,7 +397,6 @@
           "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
-            "traceApi": "TBD-OPS-09",
             "eip8037Rules": false,
             "nickProxy": "present"
           },
@@ -499,7 +494,6 @@
           "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
-            "traceApi": "TBD-OPS-09",
             "eip8037Rules": false,
             "nickProxy": "present"
           },
