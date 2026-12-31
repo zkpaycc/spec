@@ -7,6 +7,7 @@
   "required": [
     "caip2",
     "family",
+    "slug",
     "networkRef",
     "name",
     "testnet",
@@ -47,10 +48,6 @@
     },
     "testnet": {
       "type": "boolean"
-    },
-    "launchable": {
-      "type": "boolean",
-      "description": "Optional explicit launchability flag; set false on EVM chains where nickProxy is blocked."
     },
     "finality": {
       "type": "object",

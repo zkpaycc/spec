@@ -123,8 +123,6 @@ describe('createRegistryValidators', () => {
       '/explorers/0/tx',
     ],
     ['a zero reorg window', 'network', { ...network, finality: { ...finality, reorgWindow: 0 } }, '/finality/reorgWindow'],
-    ['a data URI logo', 'asset', { ...asset, logo: 'data:image/png;base64,AAAA' }, '/logo'],
-    ['an inline SVG logo', 'asset', { ...asset, logo: '<svg></svg>' }, '/logo'],
     ['a placeholder on an active deployment', 'scheme-deployment', { ...deployment, anchor: 'TBD-EVM-09' }, '/anchor'],
     ['a planned EVM deployment without a treasury', 'scheme-deployment', { ...plannedDeployment, treasury: undefined }, '/'],
     ['a Sui deployment without a package id', 'scheme-deployment', { ...suiDeployment, packageId: undefined }, '/'],

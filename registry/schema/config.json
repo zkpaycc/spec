@@ -149,9 +149,6 @@
         "testnet": {
           "type": "boolean"
         },
-        "launchable": {
-          "type": "boolean"
-        },
         "capabilities": {
           "type": "object",
           "additionalProperties": true
@@ -235,15 +232,11 @@
         "decimals": { "type": "integer", "minimum": 0, "maximum": 38 },
         "symbol": { "type": "string", "minLength": 1 },
         "name": { "type": "string", "minLength": 1 },
-        "logo": { "type": "string", "minLength": 1 },
         "sweepThreshold": {
           "oneOf": [
             { "type": "string", "pattern": "^[0-9]+$" },
             { "$ref": "#/$defs/tbdPlaceholder" }
           ]
-        },
-        "costInputs": {
-          "oneOf": [{ "$ref": "#/$defs/tbdPlaceholder" }, { "type": "object" }]
         },
         "sources": { "type": "object" }
       },

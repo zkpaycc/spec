@@ -70,35 +70,12 @@
       "type": "string",
       "minLength": 1
     },
-    "logo": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "^(https://[^\\s<>\"']+|(?!/)(?!.*\\.\\.)[a-zA-Z0-9._-]+(?:/[a-zA-Z0-9._-]+)*\\.(?:svg|png|webp|avif))$",
-      "not": {
-        "pattern": "^data:|[<>]"
-      },
-      "description": "HTTPS URL or repo-relative image path; never a data: URI or inline SVG/HTML markup."
-    },
     "sweepThreshold": {
       "oneOf": [
         { "type": "string", "pattern": "^[0-9]+$" },
         { "$ref": "#/$defs/tbdPlaceholder" }
       ],
       "description": "Minimum base-unit balance worth sweeping, or TBD-<task id> before economics calibration."
-    },
-    "costInputs": {
-      "oneOf": [
-        { "$ref": "#/$defs/tbdPlaceholder" },
-        {
-          "type": "object",
-          "propertyNames": {
-            "not": {
-              "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
-            }
-          },
-          "additionalProperties": true
-        }
-      ]
     },
     "sources": {
       "type": "object",

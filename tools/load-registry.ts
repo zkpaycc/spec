@@ -36,7 +36,7 @@ export interface SourcedEntry<T> {
 
 export interface LoadedRegistryConfig {
   readonly raw: RawRegistryConfig;
-  readonly networks: readonly SourcedEntry<Record<string, unknown> & { caip2: string; family: string; networkRef: string; slug?: string }>[];
+  readonly networks: readonly SourcedEntry<Record<string, unknown> & { caip2: string; family: string; networkRef: string; slug: string }>[];
   readonly assets: readonly SourcedEntry<Record<string, unknown> & { id: string; network: string }>[];
   readonly schemeDeployments: readonly SourcedEntry<Record<string, unknown> & { caip2: string; scheme: string; status: string }>[];
   readonly webhookSigners: readonly SourcedEntry<Record<string, unknown> & { environment: string; address: string }>[];
@@ -58,7 +58,7 @@ export function deriveEstimatedSeconds(finality: RawChainFinality): number | und
 }
 
 export function expandRegistryConfig(raw: RawRegistryConfig): LoadedRegistryConfig {
-  const networks: SourcedEntry<Record<string, unknown> & { caip2: string; family: string; networkRef: string; slug?: string }>[] = [];
+  const networks: SourcedEntry<Record<string, unknown> & { caip2: string; family: string; networkRef: string; slug: string }>[] = [];
   const assets: SourcedEntry<Record<string, unknown> & { id: string; network: string }>[] = [];
   const schemeDeployments: SourcedEntry<Record<string, unknown> & { caip2: string; scheme: string; status: string }>[] = [];
 
