@@ -34,9 +34,10 @@ All four must hold. If one does not, stop: don't sweep, and don't send money to 
 
 They prove what the contract does, not whose it is. Anyone can publish the same code, and a sweep there pays the merchant just the same, only the fee goes to somebody else. The packages of zkpay are in `deployments` of the same file.
 
-This command shows the owner and the type for 2. The type begins with the package id:
+The first command prints the 4 bytes for 1 after `Hex:`. The second shows the owner and the type for 2, and the type begins with the package id:
 
 ```sh
+sui client chain-identifier
 sui client object "$ANCHOR" --json
 PACKAGE_ID=0x...
 ```
@@ -208,5 +209,6 @@ A successful transaction can still have moved nothing, because a balance of 0 or
 
 A failed transaction moves nothing, so the money is still at the deposit address.
 
-- `ExecutionCancelledDueToSharedObjectCongestion`: too many payments used the `Registry` at that moment. Send the sweep again.
-- `AddressDeniedForCoin`: the issuer of the coin has blocked the deposit or the merchant. The sweep works again when the issuer lifts the block.
+- `ExecutionCancelledDueToSharedObjectCongestion`: too many payments used the `Registry` at that moment. Sweep again. For coin objects, run the whole script again, because a transaction can't be sent twice.
+- `AddressDeniedForCoin` or `Address 0x... is denied for coin`: the issuer of the coin has blocked the address in the message. If that is the wallet that sends, sweep from another one. If it is the deposit, the merchant or the `Registry`, the sweep works again when the issuer lifts the block.
+- `CoinTypeGlobalPause` or `Coin type is globally paused for use`: the issuer has paused the coin for everybody. The sweep works again after the pause.
