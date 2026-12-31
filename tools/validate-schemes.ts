@@ -5,6 +5,7 @@ import path from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
+import { describeValue } from './describe-value.ts';
 import { checkEip155Anchor, checkEip155Build, isEip155Record } from './eip155-anchor.ts';
 
 export type SchemeStatus =
@@ -214,7 +215,7 @@ export function validateSchemeRecord(
       failures.push({
         file,
         pointer: `/deployments/${String(i)}/treasury`,
-        message: `${String(deployment.treasury)} is not the treasury of the scheme, ${String(record.treasury)}`,
+        message: `${describeValue(deployment.treasury)} is not the treasury of the scheme, ${describeValue(record.treasury)}`,
       });
     }
   }

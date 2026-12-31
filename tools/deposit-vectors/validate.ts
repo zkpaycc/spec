@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Ajv2020, type ErrorObject } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
-import { implementationAddress, type Eip155Record } from '../eip155-anchor.ts';
+import { implementationAddress, isEip155Record, type Eip155Record } from '../eip155-anchor.ts';
+import type { SchemeRecord } from '../validate-schemes.ts';
 import type { DepositVectorCase, DepositVectorFile } from './drivers/types.ts';
 import {
   bytesToHex,
@@ -64,41 +65,33 @@ function formatAjvErr(err: ErrorObject): { pointer: string; message: string } {
   };
 }
 
-interface SchemeSummary {
-  readonly deployments: readonly { readonly caip2: string; readonly anchor: string }[];
-}
-
-function readScheme(repoRoot: string, scheme: string): SchemeSummary | undefined {
+function readScheme(repoRoot: string, scheme: string): SchemeRecord | undefined {
   const file = path.join(repoRoot, 'schemes', `${scheme.replace('/', '-')}.json`);
   if (!fs.existsSync(file)) return undefined;
-  return JSON.parse(fs.readFileSync(file, 'utf8')) as SchemeSummary;
+  return JSON.parse(fs.readFileSync(file, 'utf8')) as SchemeRecord;
 }
 
-function readEip155Implementation(repoRoot: string): Uint8Array {
-  const record = readScheme(repoRoot, 'eip155/1') as Eip155Record;
+function readImplementation(record: Eip155Record): Uint8Array {
   return hexToBytes(strip0x(implementationAddress(record)));
 }
 
-interface SuiRecord {
-  readonly deployments: readonly { readonly caip2: string; readonly package_id: string }[];
-  readonly artifacts: readonly {
-    readonly name: string;
-    readonly sha256: string;
-    readonly native_hash: string;
-  }[];
-}
-
 interface RecordedSuiPackage {
-  readonly modulesBase64: { readonly deposit: string };
+  readonly modulesBase64: Readonly<Record<string, string>>;
 }
 
 /** Rebuilds `modules.json` from the published code, as check 4 of `recovery/sui.md` does. */
-function hashSuiModules(packageId: string, code: string, nativeHash: string): string {
-  const unpublished = Buffer.from(code, 'base64')
-    .toString('hex')
-    .replaceAll(strip0x(packageId), '0'.repeat(64));
+function hashSuiModules(
+  packageId: string,
+  { modulesBase64 }: RecordedSuiPackage,
+  nativeHash: string,
+): string {
+  const modules = Object.values(modulesBase64).map((code) => {
+    const published = Buffer.from(code, 'base64').toString('hex');
+    const unpublished = published.replaceAll(strip0x(packageId), '0'.repeat(64));
+    return Buffer.from(unpublished, 'hex').toString('base64');
+  });
   const modulesJson = {
-    modules: [Buffer.from(unpublished, 'hex').toString('base64')],
+    modules,
     dependencies: ['1', '2'].map((id) => `0x${id.padStart(64, '0')}`),
     digest: [...hexToBytes(nativeHash.replace('sui-package-digest:0x', ''))],
   };
@@ -106,24 +99,29 @@ function hashSuiModules(packageId: string, code: string, nativeHash: string): st
 }
 
 function findSuiPackageProblem(
-  { deployments, artifacts }: SuiRecord,
+  { deployments, artifacts }: SchemeRecord,
   { network, chainRead }: DepositVectorCase,
 ): string | undefined {
   const packageId = deployments.find(({ caip2 }) => caip2 === network)?.package_id;
   const modulesJson = artifacts.find(({ name }) => name === 'modules.json');
-  if (packageId === undefined || modulesJson === undefined) {
+  if (packageId === undefined || modulesJson?.native_hash === undefined) {
     return `the scheme record has no package on ${network} or no modules.json`;
   }
   const packages = chainRead?.['getPackage'] as Record<string, RecordedSuiPackage> | undefined;
-  const code = packages?.[packageId]?.modulesBase64.deposit;
-  if (code === undefined) return `the case does not read package ${packageId} of the scheme record`;
-  const sha256 = hashSuiModules(packageId, code, modulesJson.native_hash);
+  const published = packages?.[packageId];
+  if (published === undefined) {
+    return `the case does not read package ${packageId} of the scheme record`;
+  }
+  const sha256 = hashSuiModules(packageId, published, modulesJson.native_hash);
   if (sha256 === modulesJson.sha256) return undefined;
   return `the code gives modules.json ${sha256}, the scheme record has ${modulesJson.sha256}`;
 }
 
-function deployedAnchorHex(repoRoot: string, scheme: string, network: string): string | undefined {
-  const anchor = readScheme(repoRoot, scheme)?.deployments.find((d) => d.caip2 === network)?.anchor;
+function deployedAnchorHex(
+  { scheme, deployments }: SchemeRecord,
+  network: string,
+): string | undefined {
+  const anchor = deployments.find(({ caip2 }) => caip2 === network)?.anchor;
   if (anchor === undefined) return undefined;
   return scheme.startsWith('solana/')
     ? `0x${bytesToHex(decodeBase58(anchor))}`
@@ -178,7 +176,17 @@ export function validateDepositVectors(options?: {
       });
     }
 
-    const schemeAnchor = deployedAnchorHex(repoRoot, parsed.scheme, parsed.network);
+    const record = readScheme(repoRoot, parsed.scheme);
+    if (record === undefined) {
+      failures.push({
+        file: relFile,
+        pointer: '/scheme',
+        message: `there is no scheme record for ${parsed.scheme}`,
+      });
+      continue;
+    }
+
+    const schemeAnchor = deployedAnchorHex(record, parsed.network);
     if (parsed.anchor !== schemeAnchor) {
       failures.push({
         file: relFile,
@@ -256,10 +264,10 @@ export function validateDepositVectors(options?: {
           });
         }
 
-        if (parsed.scheme === 'eip155/1') {
+        if (isEip155Record(record)) {
           const derived = deriveEip155Deposit(
             decoded.anchor,
-            readEip155Implementation(repoRoot),
+            readImplementation(record),
             decoded.destination,
             decoded.digest,
           );
@@ -330,8 +338,7 @@ export function validateDepositVectors(options?: {
               message: `sui/1 extras.registryId mismatch: expected ${parsed.anchor}`,
             });
           }
-          const suiRecord = readScheme(repoRoot, 'sui/1') as unknown as SuiRecord;
-          const packageProblem = findSuiPackageProblem(suiRecord, c);
+          const packageProblem = findSuiPackageProblem(record, c);
           if (packageProblem !== undefined) {
             failures.push({
               file: relFile,

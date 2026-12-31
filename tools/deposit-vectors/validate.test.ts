@@ -1,7 +1,7 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import {
   checkReferenceIsolation,
   validateDepositVectors,
@@ -15,6 +15,14 @@ import {
 } from './derive.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
+
+interface SuiVectors {
+  readonly cases: {
+    readonly chainRead: {
+      readonly getPackage: Record<string, { readonly modulesBase64: Record<string, string> }>;
+    };
+  }[];
+}
 
 interface SuiRecord {
   readonly deployments: { package_id: string }[];
@@ -63,6 +71,25 @@ describe('deposit golden vectors', () => {
     expect(res.checkedFiles.length).toBeGreaterThanOrEqual(5);
   });
 
+  it('refuses a recorded Sui package with a second module', () => {
+    const depositDir = mkdtempSync(path.join(os.tmpdir(), 'zkpay-deposit-vectors-'));
+    onTestFinished(() => {
+      rmSync(depositDir, { recursive: true, force: true });
+    });
+    cpSync(path.join(REPO_ROOT, 'vectors', 'deposit'), depositDir, { recursive: true });
+    const file = path.join(depositDir, 'sui-1', 'sui_testnet.json');
+    const vectors = JSON.parse(readFileSync(file, 'utf8')) as SuiVectors;
+    const [first] = vectors.cases;
+    for (const { modulesBase64 } of Object.values(first?.chainRead.getPackage ?? {})) {
+      modulesBase64['other'] = modulesBase64['deposit'] ?? '';
+    }
+    writeFileSync(file, JSON.stringify(vectors));
+
+    const { failures } = validateDepositVectors({ depositDir });
+
+    expect(failures.map(({ pointer }) => pointer)).toEqual(['/cases/0/chainRead/getPackage']);
+  });
+
   describe('against a changed scheme record', () => {
     const depositDir = path.join(REPO_ROOT, 'vectors', 'deposit');
     let repoRoot: string;
@@ -83,6 +110,18 @@ describe('deposit golden vectors', () => {
       writeFileSync(file, JSON.stringify(record));
       return record;
     }
+
+    it.each(['eip155-1', 'solana-1', 'sui-1'])('names the files of a scheme without a record: %s', (scheme) => {
+      rmSync(path.join(repoRoot, 'schemes', `${scheme}.json`));
+
+      const { failures } = validateDepositVectors({ repoRoot, depositDir });
+
+      expect(failures.length).toBeGreaterThan(0);
+      for (const { file, pointer } of failures) {
+        expect(path.basename(path.dirname(file))).toBe(scheme);
+        expect(pointer).toBe('/scheme');
+      }
+    });
 
     it.each([
       ['eip155-1', '0x42D292867D72859f833c2B05E34c821482f9D5aF'],

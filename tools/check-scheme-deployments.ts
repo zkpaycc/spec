@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { describeValue } from './describe-value.ts';
 import { loadRegistryConfig } from './load-registry.ts';
 
 export interface SchemeDeploymentMismatch {
@@ -35,10 +36,6 @@ function readJsonFiles(dir: string): { readonly name: string; readonly content: 
       name,
       content: JSON.parse(readFileSync(path.join(dir, name), 'utf8')) as unknown,
     }));
-}
-
-function describeValue(value: unknown): string {
-  return value === undefined ? 'nothing' : JSON.stringify(value);
 }
 
 export function checkSchemeDeployments(repoRoot: string): SchemeDeploymentMismatch[] {

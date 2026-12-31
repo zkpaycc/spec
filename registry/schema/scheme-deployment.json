@@ -39,7 +39,7 @@
     "packageId": {
       "type": "string",
       "minLength": 1,
-      "description": "Optional published package ID when distinct from anchor (e.g. sui/1 where anchor is the shared Registry object ID and packageId is the immutable Move package ID)."
+      "description": "The published package. Required on Sui, where the anchor is the shared `Registry` that the package created."
     },
     "deployTx": {
       "type": "string",
