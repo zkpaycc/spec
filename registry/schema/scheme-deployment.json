@@ -10,8 +10,7 @@
     "status",
     "anchor",
     "deployTx",
-    "deployBlock",
-    "treasury"
+    "deployBlock"
   ],
   "propertyNames": {
     "not": {
@@ -40,7 +39,7 @@
     "packageId": {
       "type": "string",
       "minLength": 1,
-      "description": "Optional published package ID when distinct from anchor (e.g. sui/1 where anchor is the shared Registry object ID and packageId is the immutable Move package ID)."
+      "description": "The published package. Required on Sui, where the anchor is the shared `Registry` that the package created."
     },
     "deployTx": {
       "type": "string",
@@ -54,7 +53,8 @@
     },
     "treasury": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "The address that gets the fees. Left out where they stay in the contract (sui/1)."
     }
   },
   "allOf": [
@@ -87,6 +87,24 @@
             "not": { "$ref": "#/$defs/tbdPlaceholder" }
           }
         }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": ["scheme"],
+        "properties": {
+          "scheme": { "type": "string", "pattern": "^sui/[0-9]+$" }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": ["packageId"],
+        "properties": { "treasury": false }
+      },
+      "else": {
+        "type": "object",
+        "required": ["treasury"]
       }
     }
   ],

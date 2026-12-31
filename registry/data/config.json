@@ -21,7 +21,6 @@
           "networkRef": "0x01",
           "name": "Ethereum",
           "testnet": false,
-          "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
             "eip8037Rules": false,
@@ -66,15 +65,7 @@
               "decimals": 6,
               "symbol": "USDC",
               "name": "USD Coin",
-              "sweepThreshold": "10000000",
-              "costInputs": {
-                "firstSweepGas": 138323,
-                "repeatSweepGas": 72688,
-                "marginalFirstGas": 98344,
-                "marginalRepeatGas": 27933,
-                "extraAssetGas": 56749,
-                "l1DataBytes": 0
-              }
+              "sweepThreshold": "10000000"
             },
             {
               "id": "eip155:1/erc20:0xdac17f958d2ee523a2206206994597c13d831ec7",
@@ -83,15 +74,7 @@
               "decimals": 6,
               "symbol": "USDT",
               "name": "Tether USD",
-              "sweepThreshold": "10000000",
-              "costInputs": {
-                "firstSweepGas": 138345,
-                "repeatSweepGas": 72710,
-                "marginalFirstGas": 98866,
-                "marginalRepeatGas": 28431,
-                "extraAssetGas": 56771,
-                "l1DataBytes": 0
-              }
+              "sweepThreshold": "10000000"
             },
             {
               "id": "eip155:1/slip44:60",
@@ -100,15 +83,7 @@
               "decimals": 18,
               "symbol": "ETH",
               "name": "Ether",
-              "sweepThreshold": "5000000000000000",
-              "costInputs": {
-                "firstSweepGas": 131001,
-                "repeatSweepGas": 57466,
-                "marginalFirstGas": 104310,
-                "marginalRepeatGas": 28287,
-                "extraAssetGas": 56771,
-                "l1DataBytes": 0
-              }
+              "sweepThreshold": "5000000000000000"
             }
           ]
         },
@@ -118,7 +93,6 @@
           "networkRef": "0xaa36a7",
           "name": "Ethereum Sepolia",
           "testnet": true,
-          "launchable": true,
           "capabilities": {
             "eip7708Logs": 11856337,
             "eip8037Rules": true,
@@ -163,15 +137,7 @@
               "decimals": 6,
               "symbol": "USDC",
               "name": "USD Coin",
-              "sweepThreshold": "10000000",
-              "costInputs": {
-                "firstSweepGas": 487875,
-                "repeatSweepGas": 83991,
-                "marginalFirstGas": 445496,
-                "marginalRepeatGas": 32487,
-                "extraAssetGas": 153141,
-                "l1DataBytes": 0
-              }
+              "sweepThreshold": "10000000"
             },
             {
               "id": "eip155:11155111/slip44:60",
@@ -180,15 +146,7 @@
               "decimals": 18,
               "symbol": "ETH",
               "name": "Sepolia Ether",
-              "sweepThreshold": "5000000000000000",
-              "costInputs": {
-                "firstSweepGas": 364549,
-                "repeatSweepGas": 57966,
-                "marginalFirstGas": 343058,
-                "marginalRepeatGas": 33587,
-                "extraAssetGas": 153141,
-                "l1DataBytes": 0
-              }
+              "sweepThreshold": "5000000000000000"
             }
           ]
         }
@@ -216,7 +174,6 @@
           "networkRef": "0x2105",
           "name": "Base",
           "testnet": false,
-          "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
             "eip8037Rules": false,
@@ -261,15 +218,7 @@
               "decimals": 6,
               "symbol": "USDC",
               "name": "USD Coin",
-              "sweepThreshold": "1000000",
-              "costInputs": {
-                "firstSweepGas": 138056,
-                "repeatSweepGas": 72421,
-                "marginalFirstGas": 98077,
-                "marginalRepeatGas": 27666,
-                "extraAssetGas": 56482,
-                "l1DataBytes": 224
-              }
+              "sweepThreshold": "1000000"
             },
             {
               "id": "eip155:8453/slip44:60",
@@ -278,15 +227,7 @@
               "decimals": 18,
               "symbol": "ETH",
               "name": "Ether",
-              "sweepThreshold": "500000000000000",
-              "costInputs": {
-                "firstSweepGas": 131001,
-                "repeatSweepGas": 57466,
-                "marginalFirstGas": 104310,
-                "marginalRepeatGas": 28287,
-                "extraAssetGas": 56482,
-                "l1DataBytes": 224
-              }
+              "sweepThreshold": "500000000000000"
             }
           ]
         },
@@ -296,7 +237,6 @@
           "networkRef": "0x014a34",
           "name": "Base Sepolia",
           "testnet": true,
-          "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
             "eip8037Rules": false,
@@ -341,15 +281,7 @@
               "decimals": 6,
               "symbol": "USDC",
               "name": "USD Coin",
-              "sweepThreshold": "1000000",
-              "costInputs": {
-                "firstSweepGas": 138056,
-                "repeatSweepGas": 72421,
-                "marginalFirstGas": 98077,
-                "marginalRepeatGas": 27666,
-                "extraAssetGas": 56482,
-                "l1DataBytes": 224
-              }
+              "sweepThreshold": "1000000"
             },
             {
               "id": "eip155:84532/slip44:60",
@@ -358,15 +290,7 @@
               "decimals": 18,
               "symbol": "ETH",
               "name": "Ether",
-              "sweepThreshold": "500000000000000",
-              "costInputs": {
-                "firstSweepGas": 131001,
-                "repeatSweepGas": 57466,
-                "marginalFirstGas": 104310,
-                "marginalRepeatGas": 28287,
-                "extraAssetGas": 56482,
-                "l1DataBytes": 224
-              }
+              "sweepThreshold": "500000000000000"
             }
           ]
         }
@@ -394,7 +318,6 @@
           "networkRef": "0x38",
           "name": "BNB Smart Chain",
           "testnet": false,
-          "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
             "eip8037Rules": false,
@@ -439,15 +362,7 @@
               "decimals": 18,
               "symbol": "USDT",
               "name": "Tether USD",
-              "sweepThreshold": "1000000000000000000",
-              "costInputs": {
-                "firstSweepGas": 124653,
-                "repeatSweepGas": 59018,
-                "marginalFirstGas": 93174,
-                "marginalRepeatGas": 22739,
-                "extraAssetGas": 43079,
-                "l1DataBytes": 0
-              }
+              "sweepThreshold": "1000000000000000000"
             },
             {
               "id": "eip155:56/erc20:0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
@@ -456,15 +371,7 @@
               "decimals": 18,
               "symbol": "USDC",
               "name": "USD Coin",
-              "sweepThreshold": "1000000000000000000",
-              "costInputs": {
-                "firstSweepGas": 133454,
-                "repeatSweepGas": 67819,
-                "marginalFirstGas": 95475,
-                "marginalRepeatGas": 25064,
-                "extraAssetGas": 51880,
-                "l1DataBytes": 0
-              }
+              "sweepThreshold": "1000000000000000000"
             },
             {
               "id": "eip155:56/slip44:60",
@@ -473,15 +380,7 @@
               "decimals": 18,
               "symbol": "BNB",
               "name": "BNB",
-              "sweepThreshold": "2000000000000000",
-              "costInputs": {
-                "firstSweepGas": 131001,
-                "repeatSweepGas": 57466,
-                "marginalFirstGas": 104310,
-                "marginalRepeatGas": 28287,
-                "extraAssetGas": 51880,
-                "l1DataBytes": 0
-              }
+              "sweepThreshold": "2000000000000000"
             }
           ]
         },
@@ -491,7 +390,6 @@
           "networkRef": "0x61",
           "name": "BNB Smart Chain Testnet",
           "testnet": true,
-          "launchable": true,
           "capabilities": {
             "eip7708Logs": null,
             "eip8037Rules": false,
@@ -536,15 +434,7 @@
               "decimals": 18,
               "symbol": "tBNB",
               "name": "Testnet BNB",
-              "sweepThreshold": "2000000000000000",
-              "costInputs": {
-                "firstSweepGas": 131001,
-                "repeatSweepGas": 57466,
-                "marginalFirstGas": 104310,
-                "marginalRepeatGas": 28287,
-                "extraAssetGas": 51880,
-                "l1DataBytes": 0
-              }
+              "sweepThreshold": "2000000000000000"
             }
           ]
         }
@@ -602,12 +492,7 @@
               "decimals": 9,
               "symbol": "SOL",
               "name": "Solana",
-              "sweepThreshold": "2000000",
-              "costInputs": {
-                "computeUnits": 5329,
-                "baseFeeLamports": 5000,
-                "ataSizeBytes": 0
-              }
+              "sweepThreshold": "2000000"
             },
             {
               "id": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
@@ -617,13 +502,7 @@
               "decimals": 6,
               "symbol": "USDC",
               "name": "USD Coin",
-              "sweepThreshold": "1000000",
-              "costInputs": {
-                "computeUnitsCreateAta": 22680,
-                "computeUnitsExistingAta": 13599,
-                "baseFeeLamports": 5000,
-                "ataSizeBytes": 165
-              }
+              "sweepThreshold": "1000000"
             },
             {
               "id": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
@@ -633,13 +512,7 @@
               "decimals": 6,
               "symbol": "USDT",
               "name": "Tether USD",
-              "sweepThreshold": "1000000",
-              "costInputs": {
-                "computeUnitsCreateAta": 22680,
-                "computeUnitsExistingAta": 13599,
-                "baseFeeLamports": 5000,
-                "ataSizeBytes": 165
-              }
+              "sweepThreshold": "1000000"
             }
           ]
         },
@@ -692,12 +565,7 @@
               "decimals": 9,
               "symbol": "SOL",
               "name": "Solana",
-              "sweepThreshold": "2000000",
-              "costInputs": {
-                "computeUnits": 5329,
-                "baseFeeLamports": 5000,
-                "ataSizeBytes": 0
-              }
+              "sweepThreshold": "2000000"
             },
             {
               "id": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1/token:4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
@@ -707,13 +575,7 @@
               "decimals": 6,
               "symbol": "USDC",
               "name": "USD Coin",
-              "sweepThreshold": "1000000",
-              "costInputs": {
-                "computeUnitsCreateAta": 22680,
-                "computeUnitsExistingAta": 13599,
-                "baseFeeLamports": 5000,
-                "ataSizeBytes": 165
-              }
+              "sweepThreshold": "1000000"
             }
           ]
         }
@@ -742,17 +604,17 @@
             "sui/1": {
               "sweepCost": {
                 "singleCoinsComputationMist": 1000000,
-                "singleCoinsStorageMist": 2538400,
-                "singleCoinsRebateMist": 2538146,
-                "singleCoinsNetMist": 1000254,
+                "singleCoinsStorageMist": 5092000,
+                "singleCoinsRebateMist": 5091491,
+                "singleCoinsNetMist": 1000509,
                 "singleBalanceComputationMist": 1000000,
-                "singleBalanceStorageMist": 2538400,
-                "singleBalanceRebateMist": 1550245,
-                "singleBalanceNetMist": 1988155,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerCoinsSweep": 1,
-                "accumulatorWritesPerBalanceSweep": 2,
+                "singleBalanceStorageMist": 5092000,
+                "singleBalanceRebateMist": 4103590,
+                "singleBalanceNetMist": 1988410,
+                "batch10CoinsNetPerSweepMist": 100140,
+                "batch10BalanceNetPerSweepMist": 1088041,
+                "accumulatorWritesPerCoinsSweep": 0,
+                "accumulatorWritesPerBalanceSweep": 1,
                 "eventsPerSweep": 1,
                 "maxSweepsPerPtb": 20
               }
@@ -767,7 +629,7 @@
           ],
           "sources": {
             "networkRef": "Verified via GraphQL chainIdentifier (4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S -> 0x35834a8a)",
-            "sweepCost": "Measured with sweeps on testnet on 2026-12-30, protocol 147"
+            "sweepCost": "Measured with sweeps on testnet on 2026-12-31, protocol 147"
           },
           "deployments": [],
           "assets": [
@@ -778,16 +640,7 @@
               "decimals": 6,
               "symbol": "USDC",
               "name": "USD Coin",
-              "sweepThreshold": "1000000",
-              "costInputs": {
-                "singleCoinsNetMist": 1000254,
-                "singleBalanceNetMist": 1988155,
-                "regulatedCoinStorageMist": 2948800,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerBalanceSweep": 2,
-                "maxSweepsPerPtb": 20
-              }
+              "sweepThreshold": "1000000"
             },
             {
               "id": "sui:mainnet/slip44:784",
@@ -796,15 +649,7 @@
               "decimals": 9,
               "symbol": "SUI",
               "name": "Sui",
-              "sweepThreshold": "600000000",
-              "costInputs": {
-                "singleCoinsNetMist": 1000254,
-                "singleBalanceNetMist": 1988155,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerBalanceSweep": 2,
-                "maxSweepsPerPtb": 20
-              }
+              "sweepThreshold": "600000000"
             }
           ]
         },
@@ -819,17 +664,17 @@
             "sui/1": {
               "sweepCost": {
                 "singleCoinsComputationMist": 1000000,
-                "singleCoinsStorageMist": 2538400,
-                "singleCoinsRebateMist": 2538146,
-                "singleCoinsNetMist": 1000254,
+                "singleCoinsStorageMist": 5092000,
+                "singleCoinsRebateMist": 5091491,
+                "singleCoinsNetMist": 1000509,
                 "singleBalanceComputationMist": 1000000,
-                "singleBalanceStorageMist": 2538400,
-                "singleBalanceRebateMist": 1550245,
-                "singleBalanceNetMist": 1988155,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerCoinsSweep": 1,
-                "accumulatorWritesPerBalanceSweep": 2,
+                "singleBalanceStorageMist": 5092000,
+                "singleBalanceRebateMist": 4103590,
+                "singleBalanceNetMist": 1988410,
+                "batch10CoinsNetPerSweepMist": 100140,
+                "batch10BalanceNetPerSweepMist": 1088041,
+                "accumulatorWritesPerCoinsSweep": 0,
+                "accumulatorWritesPerBalanceSweep": 1,
                 "eventsPerSweep": 1,
                 "maxSweepsPerPtb": 20
               }
@@ -844,17 +689,16 @@
           ],
           "sources": {
             "networkRef": "Verified via GraphQL chainIdentifier (69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD -> 0x4c78adac)",
-            "sweepCost": "Measured with sweeps on testnet on 2026-12-30, protocol 147"
+            "sweepCost": "Measured with sweeps on testnet on 2026-12-31, protocol 147"
           },
           "deployments": [
             {
               "scheme": "sui/1",
               "status": "active",
-              "anchor": "0x4f25506780b22ca4b606a11bd32e787de3f49a99403f71af7f6c86e6400c0f51",
-              "packageId": "0xa39fb5f182ca67bad33ed13cb40d733601cc23b11f8105e2f218f550f442531d",
-              "deployTx": "EmcTutbrovN9PRQsDc7P3FZSSUvkeLjSfJcjrPdzY1A5",
-              "deployBlock": 423845039,
-              "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266"
+              "anchor": "0xc5917c590dc622e957c1f83c6e888c81be8822aa5111312d7d460eb07f8e1788",
+              "packageId": "0x7722b724eea283751a6d47cb99ad8f03b28a880cf44d6e85f5e9e40be31cd856",
+              "deployTx": "9C5FuHmE5y8FKRy9tew4u3e8oqZU5AspqXjioMqSMi54",
+              "deployBlock": 424167036
             }
           ],
           "assets": [
@@ -865,16 +709,7 @@
               "decimals": 6,
               "symbol": "USDC",
               "name": "USD Coin",
-              "sweepThreshold": "1000000",
-              "costInputs": {
-                "singleCoinsNetMist": 1000254,
-                "singleBalanceNetMist": 1988155,
-                "regulatedCoinStorageMist": 2948800,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerBalanceSweep": 2,
-                "maxSweepsPerPtb": 20
-              }
+              "sweepThreshold": "1000000"
             },
             {
               "id": "sui:testnet/slip44:784",
@@ -883,15 +718,7 @@
               "decimals": 9,
               "symbol": "SUI",
               "name": "Sui",
-              "sweepThreshold": "600000000",
-              "costInputs": {
-                "singleCoinsNetMist": 1000254,
-                "singleBalanceNetMist": 1988155,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerBalanceSweep": 2,
-                "maxSweepsPerPtb": 20
-              }
+              "sweepThreshold": "600000000"
             }
           ]
         }

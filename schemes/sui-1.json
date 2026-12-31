@@ -10,14 +10,14 @@
   "artifacts": [
     {
       "name": "build.json",
-      "sha256": "97dc8b0a88b84b633ebcd0a174eca086f2f540fcb16d103f48408ff49a459674",
-      "bytes": 108
+      "sha256": "d58df0989f4864ddee9c01ecfb495b9d9fe3966292a7802d8a4b8458fafcf4a8",
+      "bytes": 24
     },
     {
       "name": "modules.json",
-      "sha256": "88e57662f196ee7ef442499a4aa91c9ff06d153b1caa5d77b8a75a13bbdc8e86",
-      "native_hash": "sui-package-digest:0xdfa76f39a36a40fc777f49eae765ade9ddbea97df8f319884556d8de1b3acecd",
-      "bytes": 4323
+      "sha256": "dde6d75ca1ae4f46ca41d935cd4e810dfbdabe348ebd83a9879842a85383a317",
+      "native_hash": "sui-package-digest:0x2f51b4a96f87d46d0766944114c70c1d4648d72dfc3f451d57776c3bc3ba19b4",
+      "bytes": 3874
     }
   ],
   "build": {
@@ -27,12 +27,10 @@
   },
   "fee_bps": 50,
   "fee_rounding": "ceil",
-  "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266",
   "sweep_abi": [
     "sweep_coins<T>",
     "sweep_balance<T>",
-    "pay<T>",
-    "waive_fee_if_denied<T>"
+    "pay<T>"
   ],
   "modelled_assets": ["coin", "address-balance"],
   "stranded_kinds": [
@@ -45,13 +43,11 @@
   "deployments": [
     {
       "caip2": "sui:testnet",
-      "anchor": "0x4f25506780b22ca4b606a11bd32e787de3f49a99403f71af7f6c86e6400c0f51",
-      "package_id": "0xa39fb5f182ca67bad33ed13cb40d733601cc23b11f8105e2f218f550f442531d",
-      "deploy_tx": "EmcTutbrovN9PRQsDc7P3FZSSUvkeLjSfJcjrPdzY1A5",
-      "upgrade_cap_deleted_in": "upkLJzRdMqNCPFVdFSxK414ZdfohyDPwNhoCjp5JWwJ",
-      "deploy_block": 423845039,
-      "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266",
-      "verified_at": "2026-12-30T17:31:13Z"
+      "anchor": "0xc5917c590dc622e957c1f83c6e888c81be8822aa5111312d7d460eb07f8e1788",
+      "package_id": "0x7722b724eea283751a6d47cb99ad8f03b28a880cf44d6e85f5e9e40be31cd856",
+      "deploy_tx": "9C5FuHmE5y8FKRy9tew4u3e8oqZU5AspqXjioMqSMi54",
+      "deploy_block": 424167036,
+      "verified_at": "2026-12-31T11:13:18Z"
     }
   ],
   "audits": [],

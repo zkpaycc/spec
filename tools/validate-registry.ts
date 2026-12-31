@@ -29,6 +29,7 @@ export interface RegistryValidationResult {
 interface NetworkShape {
   readonly caip2: string;
   readonly family: string;
+  readonly slug: string;
   readonly networkRef: string;
 }
 
@@ -60,7 +61,7 @@ const FORBIDDEN_KEY_RE =
   /(^|[_-])(rpc|endpoint|secret|password|mnemonic|key|bearer)($|[_-])|rpcurl|apikey|privatekey|authtoken|accesstoken/i;
 const WS_URL_RE = /^wss?:\/\//i;
 const HTTP_URL_RE = /^https?:\/\//i;
-const ALLOWED_URL_ANCESTOR_KEYS = new Set(['explorers', 'sources', 'logo']);
+const ALLOWED_URL_ANCESTOR_KEYS = new Set(['explorers', 'sources']);
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -279,7 +280,7 @@ function scanForbiddenRpcOrSecrets(
       failures.push({
         file,
         pointer: pointer.length > 0 ? pointer : '/',
-        message: `URL "${value}" is forbidden outside explorers, logo, or sources (RPC URLs belong in public-rpcs.json)`,
+        message: `URL "${value}" is forbidden outside explorers or sources (RPC URLs belong in public-rpcs.json)`,
       });
     }
   }
@@ -366,7 +367,7 @@ export function createRegistryValidators(): RegistryValidatorBundle {
     const seenNetworks = new Set<string>();
     const seenSlugs = new Set<string>();
     for (let i = 0; i < snapshot.networks.length; i += 1) {
-      const net = snapshot.networks[i] as (NetworkShape & { readonly slug?: string }) | undefined;
+      const net = snapshot.networks[i];
       if (net === undefined) continue;
       if (seenNetworks.has(net.caip2)) {
         failures.push({
@@ -376,16 +377,14 @@ export function createRegistryValidators(): RegistryValidatorBundle {
         });
       }
       seenNetworks.add(net.caip2);
-      if (net.slug !== undefined) {
-        if (seenSlugs.has(net.slug)) {
-          failures.push({
-            file,
-            pointer: `/networks/${String(i)}/slug`,
-            message: `Duplicate network slug "${net.slug}"`,
-          });
-        }
-        seenSlugs.add(net.slug);
+      if (seenSlugs.has(net.slug)) {
+        failures.push({
+          file,
+          pointer: `/networks/${String(i)}/slug`,
+          message: `Duplicate network slug "${net.slug}"`,
+        });
       }
+      seenSlugs.add(net.slug);
       failures.push(...checkNetworkRefCaip2Consistency(net, file, `/networks/${String(i)}`));
     }
 

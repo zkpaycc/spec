@@ -5,6 +5,7 @@ import path from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
+import { describeValue } from './describe-value.ts';
 import { checkEip155Anchor, checkEip155Build, isEip155Record } from './eip155-anchor.ts';
 
 export type SchemeStatus =
@@ -28,7 +29,6 @@ export interface DeploymentEntry {
   readonly deploy_tx: string;
   readonly deploy_block: number;
   readonly package_id?: string;
-  readonly upgrade_cap_deleted_in?: string;
   readonly treasury?: string;
   readonly verified_at?: string;
   readonly explorer_verification?: readonly string[];
@@ -211,6 +211,13 @@ export function validateSchemeRecord(
       });
     }
     seenDeployments.add(deployment.caip2);
+    if (deployment.treasury !== record.treasury) {
+      failures.push({
+        file,
+        pointer: `/deployments/${String(i)}/treasury`,
+        message: `${describeValue(deployment.treasury)} is not the treasury of the scheme, ${describeValue(record.treasury)}`,
+      });
+    }
   }
 
   if (isEip155Record(record)) {

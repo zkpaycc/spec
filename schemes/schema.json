@@ -88,9 +88,6 @@
       "type": "string",
       "const": "ceil"
     },
-    "treasury": {
-      "$ref": "#/$defs/nullableNonEmptyString"
-    },
     "sweep_abi": {
       "oneOf": [
         {
@@ -398,7 +395,6 @@
       },
       "then": {
         "type": "object",
-        "required": ["treasury"],
         "properties": {
           "family_code": { "type": "integer", "const": 5 },
           "anchor": {
@@ -409,7 +405,6 @@
               "kind": { "type": "string", "const": "per_network" }
             }
           },
-          "treasury": { "$ref": "#/$defs/nullableBytes32Hex" },
           "build": {
             "type": "object",
             "required": ["sui_cli", "framework_rev", "move_lock_sha256"],
@@ -436,7 +431,6 @@
             "then": {
               "type": "object",
               "properties": {
-                "treasury": { "$ref": "#/$defs/nonZeroBytes32Hex" },
                 "build": {
                   "type": "object",
                   "properties": {
@@ -483,12 +477,6 @@
     "bytes32Hex": {
       "type": "string",
       "pattern": "^0x[0-9a-f]{64}$"
-    },
-    "nonZeroBytes32Hex": {
-      "allOf": [
-        { "$ref": "#/$defs/bytes32Hex" },
-        { "not": { "const": "0x0000000000000000000000000000000000000000000000000000000000000000" } }
-      ]
     },
     "nullableBytes32Hex": {
       "oneOf": [
@@ -581,7 +569,6 @@
         "deploy_tx": { "type": "string", "minLength": 1 },
         "deploy_block": { "type": "integer", "minimum": 0 },
         "package_id": { "type": "string", "minLength": 1 },
-        "upgrade_cap_deleted_in": { "type": "string", "minLength": 1 },
         "treasury": { "type": "string", "minLength": 1 },
         "verified_at": { "type": "string", "format": "date-time" },
         "explorer_verification": {
