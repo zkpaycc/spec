@@ -6,6 +6,7 @@ import { Transaction } from '@mysten/sui/transactions';
 import {
   bytesToHex,
   decodeBase58,
+  deriveSuiCreatedId,
   deriveSuiDeposit,
   deterministicVectorNonceHex,
   encodeMinimalUintHex,
@@ -14,9 +15,9 @@ import {
   strip0x,
 } from '../derive.ts';
 import type { ReferenceTerm } from '../../format-vectors/encode.ts';
-import { isImmutablePublish } from './sui-anchor.ts';
-import { readTransactionCommands } from './sui-publish.ts';
+import { fetchPublishTransaction, readPublishedCode, type SuiDeployment } from './sui-publish.ts';
 import type {
+  AnchorCheckExpected,
   DepositVectorCase,
   DepositVectorFamilyDriver,
   DepositVectorFile,
@@ -92,30 +93,20 @@ function publicGraphqlUrl(repoRoot: string, network: string): string {
   return url;
 }
 
-async function readImmutablePackage(
-  grpc: SuiGrpcClient,
-  graphqlUrl: string,
-  packageId: string,
-): Promise<Record<string, unknown>> {
-  const { response } = await grpc.ledgerService.getObject({
-    objectId: packageId,
-    readMask: { paths: ['object_id', 'previous_transaction', 'package.modules'] },
-  });
-  const publishDigest = response.object?.previousTransaction;
-  if (publishDigest === undefined) {
-    throw new Error(`Package ${packageId} names no publish transaction`);
-  }
-  if (!isImmutablePublish(await readTransactionCommands(graphqlUrl, publishDigest))) {
-    throw new Error(`Package ${packageId} is not proven immutable by its publish ${publishDigest}`);
-  }
+async function readPublish(graphqlUrl: string, deployment: SuiDeployment): Promise<Uint8Array> {
+  const transaction = await fetchPublishTransaction(graphqlUrl, deployment.packageId);
+  readPublishedCode(transaction, deployment);
+  return transaction;
+}
 
-  const modulesBase64: Record<string, string> = {};
-  for (const mod of response.object?.package?.modules ?? []) {
-    if (mod.name !== undefined && mod.contents !== undefined) {
-      modulesBase64[mod.name] = Buffer.from(mod.contents).toString('base64');
-    }
-  }
-  return { packageId, immutable: true, modulesBase64 };
+/** What a lying node can name: a package with the same code, whose `Registry` is another one. */
+async function publishElsewhere(
+  publish: Uint8Array,
+): Promise<{ readonly packageId: string; readonly transaction: Uint8Array }> {
+  const copy = Transaction.from(publish);
+  copy.setSender(`0x${LEADING_ZERO_DEST}`);
+  const transaction = await copy.build();
+  return { packageId: deriveSuiCreatedId(transaction, 1), transaction };
 }
 
 export const suiDriver: DepositVectorFamilyDriver = {
@@ -156,18 +147,15 @@ export const suiDriver: DepositVectorFamilyDriver = {
     const chainIdentifier = chainIdRes.chainIdentifier;
     const networkRefHex = bytesToHex(decodeBase58(chainIdentifier).slice(0, 4));
 
+    const registry = await readRegistry(grpc, registryId, packageId);
+    const publish = await readPublish(publicGraphqlUrl(ctx.repoRoot, ctx.network), {
+      packageId,
+      registryId,
+    });
     const validChainRead: Record<string, unknown> = {
       chainIdentifier,
-      getObject: {
-        [registryId]: await readRegistry(grpc, registryId, packageId),
-      },
-      getPackage: {
-        [packageId]: await readImmutablePackage(
-          grpc,
-          publicGraphqlUrl(ctx.repoRoot, ctx.network),
-          packageId,
-        ),
-      },
+      getObject: { [registryId]: registry },
+      getPublishTransaction: { [packageId]: Buffer.from(publish).toString('base64') },
     };
 
     const customCoinType = process.env['DEPOSIT_VECTORS_SUI_COIN_TYPE'];
@@ -362,35 +350,54 @@ export const suiDriver: DepositVectorFamilyDriver = {
       );
     }
 
-    const negName = 'wrong-anchor-refused';
+    const refuse = (
+      name: string,
+      anchorHex: string,
+      reason: NonNullable<AnchorCheckExpected['reason']>,
+      chainRead: Readonly<Record<string, unknown>>,
+    ): DepositVectorCase => {
+      const { id, digestHex } = mintReferenceId({
+        family: 5,
+        scheme: 1,
+        networkRef: networkRefHex,
+        anchor: anchorHex,
+        destination: payerHex,
+        nonce: deterministicVectorNonceHex(ctx.scheme, ctx.network, name),
+        terms: [],
+      });
+      return {
+        name,
+        id,
+        network: ctx.network,
+        digest: digestHex,
+        destination: payerAddr,
+        anchorCheck: { status: 'unsupported', reason },
+        chainRead: { chainIdentifier, ...chainRead },
+        deposit: null,
+      };
+    };
+
     const missingReg32 = registry32.slice();
     missingReg32[31] = (missingReg32[31] ?? 0) ^ 0x01;
-    const missingRegId = `0x${bytesToHex(missingReg32)}`;
-    const negMinted = mintReferenceId({
-      family: 5,
-      scheme: 1,
-      networkRef: networkRefHex,
-      anchor: bytesToHex(missingReg32),
-      destination: payerHex,
-      nonce: deterministicVectorNonceHex(ctx.scheme, ctx.network, negName),
-      terms: [],
-    });
-    cases.push({
-      name: negName,
-      id: negMinted.id,
-      network: ctx.network,
-      digest: negMinted.digestHex,
-      destination: payerAddr,
-      anchorCheck: { status: 'unsupported', reason: 'not-deployed' },
-      chainRead: {
-        chainIdentifier,
+    const missingRegHex = bytesToHex(missingReg32);
+    cases.push(
+      refuse('wrong-anchor-refused', missingRegHex, 'not-deployed', {
+        getObject: { [`0x${missingRegHex}`]: null },
+        getPublishTransaction: {},
+      }),
+    );
+
+    const foreign = await publishElsewhere(publish);
+    cases.push(
+      refuse('foreign-package-refused', registryHex, 'anchor-mismatch', {
         getObject: {
-          [missingRegId]: null,
+          [registryId]: { ...registry, type: `${foreign.packageId}::deposit::Registry` },
         },
-        getPackage: {},
-      },
-      deposit: null,
-    });
+        getPublishTransaction: {
+          [foreign.packageId]: Buffer.from(foreign.transaction).toString('base64'),
+        },
+      }),
+    );
 
     return {
       fileVersion: 1,

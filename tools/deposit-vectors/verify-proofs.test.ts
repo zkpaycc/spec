@@ -7,19 +7,10 @@ const CHAIN_ID = '69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD';
 const REGISTRY = `0x${'a1'.repeat(32)}`;
 const PACKAGE = `0x${'b2'.repeat(32)}`;
 const STRANGER = `0x${'d4'.repeat(32)}`;
-const MODULE = Buffer.from('deposit module').toString('base64');
-const MAKE_IMMUTABLE = `0x${'2'.padStart(64, '0')}::package::make_immutable`;
+const PUBLISH = Buffer.from('publish transaction').toString('base64');
 const SUI_DEPOSIT = `0x${'0e'.repeat(32)}`;
 const SUI_COIN = `0x${'2'.padStart(64, '0')}::sui::SUI`;
 const USDC_COIN = `0x${'e5'.repeat(32)}::usdc::USDC`;
-
-const publish = { __typename: 'PublishCommand' };
-const makeImmutable = {
-  __typename: 'MoveCallCommand',
-  function: { fullyQualifiedName: MAKE_IMMUTABLE },
-  arguments: [{ cmd: 0 }],
-};
-const transferCap = { __typename: 'TransferObjectsCommand' };
 
 function registryOf(packageId: string, owner: string): object {
   const type = { repr: `${packageId}::deposit::Registry` };
@@ -38,11 +29,7 @@ function mint(family: number, anchor: string, destination: string, asset?: strin
   }).id;
 }
 
-function recordedFile(
-  proof: { readonly immutable?: boolean } = { immutable: true },
-  provedBy?: readonly ProofEntry[],
-  coin?: string,
-): DepositVectorFile {
+function recordedFile(provedBy: readonly ProofEntry[] = [], coin?: string): DepositVectorFile {
   const destination = `0x${'0d'.repeat(32)}`;
   const asset = coin === undefined ? undefined : Buffer.from(coin).toString('hex');
   return {
@@ -64,10 +51,10 @@ function recordedFile(
           getObject: {
             [REGISTRY]: { type: `${PACKAGE}::deposit::Registry`, ownerType: 'Shared' },
           },
-          getPackage: { [PACKAGE]: { ...proof, modulesBase64: { deposit: MODULE } } },
+          getPublishTransaction: { [PACKAGE]: PUBLISH },
         },
         deposit: SUI_DEPOSIT,
-        ...(provedBy === undefined ? {} : { provedBy }),
+        provedBy,
       },
     ],
   };
@@ -75,39 +62,26 @@ function recordedFile(
 
 describe('verifySuiFile', () => {
   let liveRegistry: object;
-  let publishCommands: readonly object[] | undefined;
+  let livePublish: string | undefined;
   let liveEffects: object;
 
-  function livePublish(query: string): object | null {
-    if (publishCommands === undefined) return null;
-    const first = Number(/commands\(first: (\d+)\)/.exec(query)?.[1]);
-    return {
-      commands: {
-        pageInfo: { hasNextPage: publishCommands.length > first },
-        nodes: publishCommands.slice(0, first),
-      },
-    };
-  }
-
-  function liveObject(id: string, query: string): object {
+  function liveObject(id: string): object {
     if (id === REGISTRY) return liveRegistry;
     return {
-      asMovePackage: { modules: { nodes: [{ name: 'deposit', bytes: MODULE }] } },
-      previousTransaction: { kind: livePublish(query) },
+      previousTransaction: livePublish === undefined ? null : { transactionBcs: livePublish },
     };
   }
 
   beforeEach(() => {
     liveRegistry = registryOf(PACKAGE, 'Shared');
-    publishCommands = [publish, makeImmutable];
+    livePublish = PUBLISH;
     vi.stubGlobal('fetch', (_url: string, init: { body: string }) => {
-      const { query, variables } = JSON.parse(init.body) as {
-        query: string;
+      const { variables } = JSON.parse(init.body) as {
         variables: { id?: string; digest?: string };
       };
       const data = {
         chainIdentifier: CHAIN_ID,
-        ...(variables.id === undefined ? {} : { object: liveObject(variables.id, query) }),
+        ...(variables.id === undefined ? {} : { object: liveObject(variables.id) }),
         ...(variables.digest === undefined ? {} : { transaction: { effects: liveEffects } }),
       };
       return Promise.resolve(Response.json({ data }));
@@ -121,7 +95,7 @@ describe('verifySuiFile', () => {
   const verify = (file: DepositVectorFile): Promise<void> =>
     verifySuiFile(file, 'https://graphql.invalid');
 
-  it('accepts a file that records the live Registry and package', async () => {
+  it('accepts a file that records the live Registry and publish', async () => {
     await expect(verify(recordedFile())).resolves.toBeUndefined();
   });
 
@@ -134,31 +108,26 @@ describe('verifySuiFile', () => {
     await expect(verify(recordedFile())).rejects.toThrow(/drifted/);
   });
 
-  it.each([
-    ['records the package as upgradeable', { immutable: false }],
-    ['leaves out whether the package is immutable', {}],
-  ])('refuses a file that %s', async (_case, proof) => {
-    await expect(verify(recordedFile(proof))).rejects.toThrow(/does not record package/);
-  });
+  it('refuses a file whose live publish is another transaction', async () => {
+    livePublish = Buffer.from('another transaction').toString('base64');
 
-  it.each([
-    ['transfers the cap', [publish, transferCap]],
-    ['has a command after make_immutable', [publish, makeImmutable, transferCap]],
-    ['makes another cap immutable', [publish, { ...makeImmutable, arguments: [{ cmd: 1 }] }]],
-    [
-      'calls another function',
-      [publish, { ...makeImmutable, function: { fullyQualifiedName: '0x3::a::make_immutable' } }],
-    ],
-  ])('refuses a package whose publish transaction %s', async (_case, commands) => {
-    publishCommands = commands;
-
-    await expect(verify(recordedFile())).rejects.toThrow(/not proven immutable/);
+    await expect(verify(recordedFile())).rejects.toThrow(/drifted/);
   });
 
   it('refuses a package whose publish transaction cannot be read', async () => {
-    publishCommands = undefined;
+    livePublish = undefined;
 
-    await expect(verify(recordedFile())).rejects.toThrow(/not proven immutable/);
+    await expect(verify(recordedFile())).rejects.toThrow(/does not have the transaction/);
+  });
+
+  it('does not look for the answers of a lying node on the chain', async () => {
+    const file = recordedFile();
+    const refused = { status: 'unsupported', reason: 'anchor-mismatch' } as const;
+    livePublish = undefined;
+
+    await expect(
+      verify({ ...file, cases: file.cases.map((c) => ({ ...c, anchorCheck: refused })) }),
+    ).resolves.toBeUndefined();
   });
 
   describe('with a proof', () => {
@@ -168,7 +137,7 @@ describe('verifySuiFile', () => {
       amount,
     });
     const verifyProof = (kind: ProofEntry['kind'], coin?: string): Promise<void> =>
-      verify(recordedFile({ immutable: true }, [{ kind, tx: kind }], coin));
+      verify(recordedFile([{ kind, tx: kind }], coin));
 
     describe('of a payment', () => {
       const pay = (...nodes: object[]): void => {

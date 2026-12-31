@@ -15,7 +15,7 @@ Every rejected case names the rule in [`id/SPEC.md`](../id/SPEC.md) it breaks an
 ## Deposit
 
 - `anchorCheck` is the result of the check. A case with `unsupported` must never show an address.
-- `chainRead` holds the chain data that the check reads, so it can be replayed offline.
+- `chainRead` holds the chain data that the check reads, so it can be replayed offline. For Sui, `getPublishTransaction` has the BCS of the `TransactionData` that published each package, as base64. In `foreign-package-refused` it is what a lying node could answer: a package with the same code, named as the one of our `Registry`.
 - `provedBy` names the payment and sweep transactions on the testnet. An `unsupported` case has none.
 - The nonce is the first 16 bytes of `sha256("zkpay/deposit-vector/" + scheme + "/" + network + "/" + name)`.
 

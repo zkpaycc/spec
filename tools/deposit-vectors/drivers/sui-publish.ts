@@ -1,40 +1,71 @@
-import { TransactionDataBuilder, type Argument, type Command } from '@mysten/sui/transactions';
+import { isDeepStrictEqual } from 'node:util';
+import { Transaction } from '@mysten/sui/transactions';
 import { normalizeSuiAddress } from '@mysten/sui/utils';
-import type { TransactionCommand } from './sui-anchor.ts';
+import { deriveSuiCreatedId } from '../derive.ts';
 import { graphql } from './sui-graphql.ts';
 
-function commandThatReturned(argument: Argument): number | undefined {
-  if (argument.$kind === 'Result') return argument.Result;
-  if (argument.$kind === 'NestedResult') return argument.NestedResult[0];
-  return undefined;
+/** 0, or 1 when an address balance paid the gas, because Sui then makes a coin first. */
+const PACKAGE_NUMBERS = [0, 1];
+const MAKE_IMMUTABLE = {
+  $kind: 'MoveCall',
+  MoveCall: {
+    package: normalizeSuiAddress('0x2'),
+    module: 'package',
+    function: 'make_immutable',
+    typeArguments: [],
+    arguments: [{ $kind: 'Result', Result: 0 }],
+  },
+};
+
+export interface SuiDeployment {
+  readonly packageId: string;
+  readonly registryId: string;
 }
 
-function toTransactionCommand(command: Command): TransactionCommand {
-  if (command.Publish !== undefined) return { kind: 'publish' };
-  if (command.MoveCall === undefined) return { kind: 'other' };
-  const { package: packageId, module, function: name, arguments: args } = command.MoveCall;
-  return {
-    kind: 'move-call',
-    target: `${normalizeSuiAddress(packageId)}::${module}::${name}`,
-    argumentCommands: args.map(commandThatReturned),
-  };
+export interface PublishedCode {
+  readonly modules: readonly string[];
+  readonly dependencies: readonly string[];
+}
+
+/** Throws unless both ids come from this transaction and nobody can change the package. */
+export function readPublishedCode(
+  transaction: Uint8Array,
+  { packageId, registryId }: SuiDeployment,
+): PublishedCode {
+  const isDeployment = PACKAGE_NUMBERS.some(
+    (number) =>
+      deriveSuiCreatedId(transaction, number) === packageId &&
+      deriveSuiCreatedId(transaction, number + 1) === registryId,
+  );
+  if (!isDeployment) {
+    throw new Error(`The transaction did not create package ${packageId} and ${registryId}`);
+  }
+  const { inputs, commands } = Transaction.from(transaction).getData();
+  const [publish, ...others] = commands;
+  if (
+    inputs.length > 0 ||
+    publish?.Publish === undefined ||
+    !isDeepStrictEqual(others, [MAKE_IMMUTABLE])
+  ) {
+    throw new Error(`Package ${packageId} is not proven immutable by its publish`);
+  }
+  return publish.Publish;
 }
 
 /** Asks GraphQL because full nodes prune old transactions. */
-export async function readTransactionCommands(
+export async function fetchPublishTransaction(
   graphqlUrl: string,
-  digest: string,
-): Promise<readonly TransactionCommand[]> {
-  const { transaction } = await graphql<{ transaction: { transactionBcs: string } | null }>(
+  packageId: string,
+): Promise<Uint8Array> {
+  const { object } = await graphql<{
+    object: { previousTransaction: { transactionBcs: string } | null } | null;
+  }>(
     graphqlUrl,
-    'query($digest: String!) { transaction(digest: $digest) { transactionBcs } }',
-    { digest },
+    'query($id: SuiAddress!) { object(address: $id) { previousTransaction { transactionBcs } } }',
+    { id: packageId },
   );
-  if (transaction === null) throw new Error(`${graphqlUrl} does not have the transaction ${digest}`);
-  const bytes = Buffer.from(transaction.transactionBcs, 'base64');
-  const answered = TransactionDataBuilder.getDigestFromBytes(bytes);
-  if (answered !== digest) {
-    throw new Error(`${graphqlUrl} returned the transaction ${answered}, not ${digest}`);
+  if (!object?.previousTransaction) {
+    throw new Error(`${graphqlUrl} does not have the transaction that published ${packageId}`);
   }
-  return TransactionDataBuilder.fromBytes(bytes).commands.map(toTransactionCommand);
+  return Buffer.from(object.previousTransaction.transactionBcs, 'base64');
 }

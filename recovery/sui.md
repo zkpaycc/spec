@@ -1,6 +1,6 @@
 # Recovery on Sui (`sui/1`)
 
-How to check a `sui/1` payment id and sweep its coins without zkpay. The manual commands use the `sui` command line client, `curl` and `jq`. Point `sui` at the right network first, for example with `sui client switch --env testnet`. Sweeping coin objects by hand also needs the packages of this repo (`pnpm install`).
+How to check a `sui/1` payment id and sweep its coins without zkpay. The manual commands use the `sui` command line client, `curl` and `jq`. Point `sui` at the right network first, for example with `sui client switch --env testnet`. The anchor check and sweeping coin objects by hand also need the packages of this repo (`pnpm install`).
 
 A deposit can hold money in two forms, and each has its own sweep: `Coin<T>` objects, and an address balance (SIP-58).
 
@@ -29,8 +29,10 @@ All four must hold. If one does not, stop: don't sweep, and don't send money to 
 
 1. The first 4 bytes of the chain identifier, decoded from base58, equal `networkRef`.
 2. The object `$ANCHOR` exists, is shared, and has the type `<PACKAGE_ID>::deposit::Registry`.
-3. The transaction that published `<PACKAGE_ID>` is exactly two commands: `Publish`, then `0x2::package::make_immutable` on its result. After any other transaction somebody may still be able to change the package, because an `UpgradeCap` can be hidden inside another object.
-4. The on-chain `deposit` module, with its own address `<PACKAGE_ID>` replaced by `0x0`, gives the `modules.json` whose SHA-256 is in `artifacts` of [`schemes/sui-1.json`](../schemes/sui-1.json).
+3. One transaction created `<PACKAGE_ID>` and, right after it, `$ANCHOR`. Sui makes the id of a new object from its transaction: `blake2b256(0xf1 || transaction digest || n)`, where `n` is the number of ids that the transaction made before, as a little-endian `u64`.
+4. That transaction is exactly two commands: `Publish` with the code of the `modules.json` whose SHA-256 is in `artifacts` of [`schemes/sui-1.json`](../schemes/sui-1.json), then `0x2::package::make_immutable` on its result. After any other transaction somebody may still be able to change the package, because an `UpgradeCap` can be hidden inside another object.
+
+`$ANCHOR` comes from the payment id, and nobody can make another transaction that gives the same id. So checks 3 and 4 hold even when the server that answers is lying.
 
 They prove what the contract does, not whose it is. Anyone can publish the same code, and a sweep there pays the merchant just the same, only the fee goes to somebody else. The packages of zkpay are in `deployments` of the same file.
 
@@ -42,58 +44,61 @@ sui client object "$ANCHOR" --json
 PACKAGE_ID=0x...
 ```
 
-The other checks ask a GraphQL endpoint, because public full nodes drop the publish transaction after about two weeks:
+The script for 3 and 4 prints `Pass` or the check that failed. It asks a GraphQL endpoint, because public full nodes drop the publish transaction after about two weeks:
 
 ```sh
 # On testnet: https://graphql.testnet.sui.io/graphql
 GRAPHQL_URL=https://graphql.mainnet.sui.io/graphql
-```
 
-Check 3 reads the commands of the publish transaction:
-
-```sh
-curl -s "$GRAPHQL_URL" -H 'content-type: application/json' -d @- <<EOF | jq -c '.errors // .data.object.previousTransaction'
-{"query":"{ object(address: \\"$PACKAGE_ID\\") { previousTransaction { digest kind { ... on ProgrammableTransaction { commands(first: 2) { pageInfo { hasNextPage } nodes { __typename ... on MoveCallCommand { function { fullyQualifiedName } arguments { ... on TxResult { cmd } } } } } } } } } }"}
-EOF
-```
-
-It passes only if the answer has these commands, where `cmd` 0 is the result of `Publish`:
-
-```json
-{"pageInfo":{"hasNextPage":false},"nodes":[{"__typename":"PublishCommand"},{"__typename":"MoveCallCommand","function":{"fullyQualifiedName":"0x0000000000000000000000000000000000000000000000000000000000000002::package::make_immutable"},"arguments":[{"cmd":0}]}]}
-```
-
-An endpoint that does not have the transaction leaves the check open. Ask another one, for example an archive node, and don't sweep before one of them answers.
-
-Check 4 prints `Pass` or `Fail`:
-
-```sh
-PACKAGE_ID="$PACKAGE_ID" GRAPHQL_URL="$GRAPHQL_URL" node --input-type=module <<'EOF'
+PACKAGE_ID="$PACKAGE_ID" ANCHOR="$ANCHOR" GRAPHQL_URL="$GRAPHQL_URL" node --input-type=module <<'EOF'
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
+import { Transaction } from '@mysten/sui/transactions';
+import { normalizeSuiAddress, toHex } from '@mysten/sui/utils';
+import { blake2b } from '@noble/hashes/blake2.js';
 
-const { artifacts } = JSON.parse(readFileSync('schemes/sui-1.json', 'utf8'));
-const { sha256, native_hash } = artifacts.find(({ name }) => name === 'modules.json');
-const query = `{ object(address: "${process.env.PACKAGE_ID}") { asMovePackage { modules { nodes { bytes } } } } }`;
+const packageId = normalizeSuiAddress(process.env.PACKAGE_ID);
+const query = `{ object(address: "${packageId}") { previousTransaction { transactionBcs } } }`;
 const response = await fetch(process.env.GRAPHQL_URL, {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ query }),
 });
-const { nodes } = (await response.json()).data.object.asMovePackage.modules;
+const { transactionBcs } = (await response.json()).data.object.previousTransaction;
 
-const ownAddress = process.env.PACKAGE_ID.slice(2).padStart(64, '0');
-const modules = nodes.map(({ bytes }) => {
-  const code = Buffer.from(bytes, 'base64').toString('hex').replaceAll(ownAddress, '0'.repeat(64));
-  return Buffer.from(code, 'hex').toString('base64');
-});
-const dependencies = [1, 2].map((id) => `0x${String(id).padStart(64, '0')}`);
-const digest = [...Buffer.from(native_hash.split(':0x')[1], 'hex')];
-const modulesJson = `${JSON.stringify({ modules, dependencies, digest })}\n`;
-const isSame = createHash('sha256').update(modulesJson).digest('hex') === sha256;
-console.log(isSame ? 'Pass' : 'Fail: another contract');
+const hash = (...parts) => blake2b(Buffer.concat(parts.map((part) => Buffer.from(part))), { dkLen: 32 });
+const digest = hash('TransactionData::', Buffer.from(transactionBcs, 'base64'));
+const createdId = (n) => `0x${toHex(hash([0xf1], digest, [n, 0, 0, 0, 0, 0, 0, 0]))}`;
+// When an address balance pays the gas, Sui makes a coin before the package.
+const isSameTransaction = [0, 1].some(
+  (n) => createdId(n) === packageId && createdId(n + 1) === process.env.ANCHOR,
+);
+
+const { artifacts } = JSON.parse(readFileSync('schemes/sui-1.json', 'utf8'));
+const { sha256, native_hash } = artifacts.find(({ name }) => name === 'modules.json');
+const { inputs, commands } = Transaction.from(transactionBcs).getData();
+const [publish, ...others] = commands;
+const packageDigest = [...Buffer.from(native_hash.split(':0x')[1], 'hex')];
+const modulesJson = `${JSON.stringify({ ...publish.Publish, digest: packageDigest })}\n`;
+const makeImmutable = {
+  package: normalizeSuiAddress('0x2'),
+  module: 'package',
+  function: 'make_immutable',
+  typeArguments: [],
+  arguments: [{ $kind: 'Result', Result: 0 }],
+};
+const isOurPublish =
+  createHash('sha256').update(modulesJson).digest('hex') === sha256 &&
+  inputs.length === 0 &&
+  isDeepStrictEqual(others, [{ $kind: 'MoveCall', MoveCall: makeImmutable }]);
+
+if (!isSameTransaction) console.log('Fail: check 3');
+else console.log(isOurPublish ? 'Pass' : 'Fail: check 4');
 EOF
 ```
+
+An endpoint that does not have the transaction leaves the check open. Ask another one, for example an archive node, and don't sweep before one of them answers.
 
 ## Step 3: Derive the deposit address and read its balances
 

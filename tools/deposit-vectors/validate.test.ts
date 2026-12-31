@@ -19,7 +19,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 interface SuiVectors {
   readonly cases: {
     readonly chainRead: {
-      readonly getPackage: Record<string, { readonly modulesBase64: Record<string, string> }>;
+      readonly getPublishTransaction: Record<string, string>;
     };
   }[];
 }
@@ -71,7 +71,7 @@ describe('deposit golden vectors', () => {
     expect(res.checkedFiles.length).toBeGreaterThanOrEqual(5);
   });
 
-  it('refuses a recorded Sui package with a second module', () => {
+  it('refuses a recorded Sui publish that is not the one of the Registry', () => {
     const depositDir = mkdtempSync(path.join(os.tmpdir(), 'zkpay-deposit-vectors-'));
     onTestFinished(() => {
       rmSync(depositDir, { recursive: true, force: true });
@@ -80,14 +80,17 @@ describe('deposit golden vectors', () => {
     const file = path.join(depositDir, 'sui-1', 'sui_testnet.json');
     const vectors = JSON.parse(readFileSync(file, 'utf8')) as SuiVectors;
     const [first] = vectors.cases;
-    for (const { modulesBase64 } of Object.values(first?.chainRead.getPackage ?? {})) {
-      modulesBase64['other'] = modulesBase64['deposit'] ?? '';
+    const publishes = first?.chainRead.getPublishTransaction ?? {};
+    for (const [packageId, publish] of Object.entries(publishes)) {
+      publishes[packageId] = Buffer.concat([Buffer.from(publish, 'base64'), Buffer.of(0)]).toString('base64');
     }
     writeFileSync(file, JSON.stringify(vectors));
 
     const { failures } = validateDepositVectors({ depositDir });
 
-    expect(failures.map(({ pointer }) => pointer)).toEqual(['/cases/0/chainRead/getPackage']);
+    expect(failures.map(({ pointer }) => pointer)).toEqual([
+      '/cases/0/chainRead/getPublishTransaction',
+    ]);
   });
 
   describe('against a changed scheme record', () => {
@@ -157,7 +160,7 @@ describe('deposit golden vectors', () => {
 
       expect(failures.length).toBeGreaterThan(0);
       expect(new Set(failures.map(({ pointer }) => pointer.replace(/\d+/, 'n')))).toEqual(
-        new Set(['/cases/n/chainRead/getPackage']),
+        new Set(['/cases/n/chainRead/getPublishTransaction']),
       );
     });
 

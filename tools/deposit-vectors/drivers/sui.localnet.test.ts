@@ -9,6 +9,7 @@ import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
 import { Transaction, type TransactionObjectArgument } from '@mysten/sui/transactions';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readPublishedCode } from './sui-publish.ts';
 import { suiDriver } from './sui.ts';
 import type { DepositVectorFile } from './types.ts';
 
@@ -54,7 +55,7 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
   () => {
     let tmpDir = '';
     let network: ChildProcess | undefined;
-    const history = http.createServer((req, res) => void serveTransactionBcs(req, res));
+    const history = http.createServer((req, res) => void servePublish(req, res));
     let historyIsEmpty = false;
     let grpc: SuiGrpcClient;
     let deployer: Ed25519Keypair;
@@ -92,22 +93,27 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
     }, 60_000);
 
     /** Answers like the Sui GraphQL service, which needs a Postgres that a local network lacks. */
-    async function serveTransactionBcs(
+    async function servePublish(
       req: http.IncomingMessage,
       res: http.ServerResponse,
     ): Promise<void> {
       if (historyIsEmpty) {
-        res.end(JSON.stringify({ data: { transaction: null } }));
+        res.end(JSON.stringify({ data: { object: { previousTransaction: null } } }));
         return;
       }
-      const { variables } = JSON.parse(await text(req)) as { variables: { digest: string } };
-      const { response } = await grpc.ledgerService.getTransaction({
-        digest: variables.digest,
+      const { variables } = JSON.parse(await text(req)) as { variables: { id: string } };
+      const { ledgerService } = grpc;
+      const { response: published } = await ledgerService.getObject({
+        objectId: variables.id,
+        readMask: { paths: ['previous_transaction'] },
+      });
+      const { response } = await ledgerService.getTransaction({
+        digest: published.object?.previousTransaction ?? '',
         readMask: { paths: ['transaction.bcs'] },
       });
       const bytes = response.transaction?.transaction?.bcs?.value ?? new Uint8Array();
       const transactionBcs = Buffer.from(bytes).toString('base64');
-      res.end(JSON.stringify({ data: { transaction: { transactionBcs } } }));
+      res.end(JSON.stringify({ data: { object: { previousTransaction: { transactionBcs } } } }));
     }
 
     function readGenesisKey(keystore: string): Ed25519Keypair {
@@ -226,7 +232,7 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
         vi.unstubAllEnvs();
       });
 
-      it('pays and sweeps every case and records the Registry and the immutable package', async () => {
+      it('pays and sweeps every case and records the Registry and the publish', async () => {
         const key = Ed25519Keypair.generate();
         const payer = key.toSuiAddress();
         vi.stubEnv('DEPOSIT_VECTORS_SUI_KEY', key.getSecretKey());
@@ -246,15 +252,19 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
           ['every-term', 'verified'],
           ['leading-zero-destination', 'verified'],
           ['wrong-anchor-refused', 'unsupported'],
+          ['foreign-package-refused', 'unsupported'],
         ]);
         const merchant = file.cases.find((c) => c.name === 'leading-zero-destination')?.destination;
         const { balance } = await grpc.getBalance({ owner: merchant ?? '' });
         expect(balance.balance).toBe('9950');
 
-        expect(file.cases[0]?.chainRead).toMatchObject({
+        const [first] = file.cases;
+        expect(first?.chainRead).toMatchObject({
           getObject: { [anchor.registryId]: { ownerType: 'Shared' } },
-          getPackage: { [anchor.packageId]: { immutable: true } },
         });
+        const publishes = first?.chainRead?.['getPublishTransaction'] as Record<string, string>;
+        const publish = Buffer.from(publishes[anchor.packageId] ?? '', 'base64');
+        expect(readPublishedCode(publish, anchor).modules).toHaveLength(1);
       }, 120_000);
 
       it('refuses invalid Registry and package states', async () => {
