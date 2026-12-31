@@ -18,7 +18,6 @@ const NETWORK = 'sui:testnet';
 const RPC_PORT = 19_700 + (process.pid % 200);
 const RPC_URL = `http://127.0.0.1:${String(RPC_PORT)}`;
 const SUI_TYPE = '0x2::sui::SUI';
-const LEADING_ZERO_DESTINATION = `0x${'dead'.padStart(64, '0')}`;
 const TEST_COIN_MANIFEST = `[package]
 name = "test_coin"
 edition = "2024"
@@ -248,7 +247,8 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
           ['leading-zero-destination', 'verified'],
           ['wrong-anchor-refused', 'unsupported'],
         ]);
-        const { balance } = await grpc.getBalance({ owner: LEADING_ZERO_DESTINATION });
+        const merchant = file.cases.find((c) => c.name === 'leading-zero-destination')?.destination;
+        const { balance } = await grpc.getBalance({ owner: merchant ?? '' });
         expect(balance.balance).toBe('9950');
 
         expect(file.cases[0]?.chainRead).toMatchObject({
@@ -268,11 +268,7 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
         await expect(generate(upgradeable)).rejects.toThrow(/not proven immutable/);
 
         historyIsEmpty = true;
-        try {
-          await expect(generate(anchor)).rejects.toThrow(/does not have the transaction/);
-        } finally {
-          historyIsEmpty = false;
-        }
+        await expect(generate(anchor)).rejects.toThrow(/does not have the transaction/);
       }, 120_000);
     });
   },

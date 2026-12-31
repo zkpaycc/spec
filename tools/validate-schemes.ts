@@ -210,6 +210,13 @@ export function validateSchemeRecord(
       });
     }
     seenDeployments.add(deployment.caip2);
+    if (deployment.treasury !== record.treasury) {
+      failures.push({
+        file,
+        pointer: `/deployments/${String(i)}/treasury`,
+        message: `${String(deployment.treasury)} is not the treasury of the scheme, ${String(record.treasury)}`,
+      });
+    }
   }
 
   if (isEip155Record(record)) {

@@ -88,9 +88,6 @@
       "type": "string",
       "const": "ceil"
     },
-    "treasury": {
-      "$ref": "#/$defs/nullableNonEmptyString"
-    },
     "sweep_abi": {
       "oneOf": [
         {
@@ -408,7 +405,6 @@
               "kind": { "type": "string", "const": "per_network" }
             }
           },
-          "treasury": false,
           "build": {
             "type": "object",
             "required": ["sui_cli", "framework_rev", "move_lock_sha256"],

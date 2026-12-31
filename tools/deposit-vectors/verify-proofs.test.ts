@@ -21,8 +21,9 @@ const makeImmutable = {
 };
 const transferCap = { __typename: 'TransferObjectsCommand' };
 
-function bytesOf(...addresses: readonly string[]): string {
-  return Buffer.from(addresses.map((a) => a.slice(2)).join(''), 'hex').toString('base64');
+function registryOf(packageId: string, owner: string): object {
+  const type = { repr: `${packageId}::deposit::Registry` };
+  return { owner: { __typename: owner }, asMoveObject: { contents: { type } } };
 }
 
 function mint(family: number, anchor: string, destination: string, asset?: string): string {
@@ -73,7 +74,7 @@ function recordedFile(
 }
 
 describe('verifySuiFile', () => {
-  let liveRegistry: string;
+  let liveRegistry: object;
   let publishCommands: readonly object[] | undefined;
   let liveEffects: object;
 
@@ -89,10 +90,7 @@ describe('verifySuiFile', () => {
   }
 
   function liveObject(id: string, query: string): object {
-    if (id === REGISTRY) {
-      const contents = { type: { repr: `${PACKAGE}::deposit::Registry` }, bcs: liveRegistry };
-      return { owner: { __typename: 'Shared' }, asMoveObject: { contents } };
-    }
+    if (id === REGISTRY) return liveRegistry;
     return {
       asMovePackage: { modules: { nodes: [{ name: 'deposit', bytes: MODULE }] } },
       previousTransaction: { kind: livePublish(query) },
@@ -100,7 +98,7 @@ describe('verifySuiFile', () => {
   }
 
   beforeEach(() => {
-    liveRegistry = bytesOf(REGISTRY);
+    liveRegistry = registryOf(PACKAGE, 'Shared');
     publishCommands = [publish, makeImmutable];
     vi.stubGlobal('fetch', (_url: string, init: { body: string }) => {
       const { query, variables } = JSON.parse(init.body) as {
@@ -123,12 +121,15 @@ describe('verifySuiFile', () => {
   const verify = (file: DepositVectorFile): Promise<void> =>
     verifySuiFile(file, 'https://graphql.invalid');
 
-  it('accepts a Registry that holds only its id', async () => {
+  it('accepts a file that records the live Registry and package', async () => {
     await expect(verify(recordedFile())).resolves.toBeUndefined();
   });
 
-  it('refuses a Registry that holds anything else', async () => {
-    liveRegistry = bytesOf(REGISTRY, STRANGER);
+  it.each([
+    ['belongs to another package', registryOf(STRANGER, 'Shared')],
+    ['is not shared', registryOf(PACKAGE, 'AddressOwner')],
+  ])('refuses a file whose live Registry %s', async (_case, registry) => {
+    liveRegistry = registry;
 
     await expect(verify(recordedFile())).rejects.toThrow(/drifted/);
   });

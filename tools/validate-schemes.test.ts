@@ -34,16 +34,22 @@ function freeze(record: SchemeRecord): SchemeRecord {
   };
 }
 
+function changeDeployment(record: SchemeRecord, index: number, change: object): SchemeRecord {
+  const deployments = record.deployments.map((d, i) => (i === index ? { ...d, ...change } : d));
+  return { ...record, deployments };
+}
+
 function pointersOf(record: unknown): string[] {
   return validateSchemeRecord(record, { file: FILE, validate }).map(({ pointer }) => pointer);
 }
 
-const OTHER_FACTORY = `0x${'1'.repeat(40)}`;
+const OTHER_ADDRESS = `0x${'1'.repeat(40)}`;
 const draftEvm = readRecord('eip155-1.json');
 const frozenEvm = freeze(draftEvm);
 const activeEvm: SchemeRecord = { ...frozenEvm, status: 'active', deployments: draftEvm.deployments };
 const frozenSolana = freeze(readRecord('solana-1.json'));
-const frozenSui = freeze(readRecord('sui-1.json'));
+const draftSui = readRecord('sui-1.json');
+const frozenSui = freeze(draftSui);
 
 describe('validateSchemeRecord', () => {
   it.each([
@@ -78,11 +84,14 @@ describe('validateSchemeRecord', () => {
     ['a scheme byte that differs from the name', { ...draftEvm, scheme_byte: 2 }, '/scheme_byte'],
     ['a stranded kind that is not kebab-case', { ...draftEvm, stranded_kinds: ['ERC 721'] }, '/stranded_kinds/0'],
     ['a field a known family does not have', { ...draftEvm, unknown: true }, '/'],
-    ['a treasury on Sui, where the fees stay in the contract', { ...frozenSui, treasury: `0x${'1'.repeat(64)}` }, '/treasury'],
+    ['a treasury on Sui, where the fees stay in the contract', { ...frozenSui, treasury: `0x${'1'.repeat(64)}` }, '/'],
     ['the same artifact twice', { ...draftEvm, artifacts: [...draftEvm.artifacts, ...draftEvm.artifacts] }, `/artifacts/${String(draftEvm.artifacts.length)}/name`],
     ['an EVM factory that its creation code does not give', { ...draftEvm, anchor: { ...draftEvm.anchor, factory_initcode_hash: `0x${'1'.repeat(64)}` } }, '/anchor/value'],
     ['another salt than the EVM factory was deployed with', { ...draftEvm, anchor: { ...draftEvm.anchor, nick_proxy_salt: `0x${'1'.repeat(64)}` } }, '/anchor/value'],
-    ['a deployment of another EVM factory', { ...draftEvm, deployments: draftEvm.deployments.map((d, i) => (i === 1 ? { ...d, anchor: OTHER_FACTORY } : d)) }, '/deployments/1/anchor'],
+    ['a deployment of another EVM factory', changeDeployment(draftEvm, 1, { anchor: OTHER_ADDRESS }), '/deployments/1/anchor'],
+    ['a deployment without the treasury of its scheme', changeDeployment(draftEvm, 1, { treasury: undefined }), '/deployments/1/treasury'],
+    ['a deployment with another treasury than its scheme', changeDeployment(draftEvm, 1, { treasury: OTHER_ADDRESS }), '/deployments/1/treasury'],
+    ['a Sui deployment with a treasury', changeDeployment(draftSui, 0, { treasury: `0x${'1'.repeat(64)}` }), '/deployments/0/treasury'],
     ['the same network twice', { ...draftEvm, deployments: [...draftEvm.deployments, ...draftEvm.deployments] }, '/deployments/3/caip2'],
     [
       'a release without its commit',
