@@ -742,17 +742,17 @@
             "sui/1": {
               "sweepCost": {
                 "singleCoinsComputationMist": 1000000,
-                "singleCoinsStorageMist": 2538400,
-                "singleCoinsRebateMist": 2538146,
-                "singleCoinsNetMist": 1000254,
+                "singleCoinsStorageMist": 5092000,
+                "singleCoinsRebateMist": 5091491,
+                "singleCoinsNetMist": 1000509,
                 "singleBalanceComputationMist": 1000000,
-                "singleBalanceStorageMist": 2538400,
-                "singleBalanceRebateMist": 1550245,
-                "singleBalanceNetMist": 1988155,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerCoinsSweep": 1,
-                "accumulatorWritesPerBalanceSweep": 2,
+                "singleBalanceStorageMist": 5092000,
+                "singleBalanceRebateMist": 4103590,
+                "singleBalanceNetMist": 1988410,
+                "batch10CoinsNetPerSweepMist": 100140,
+                "batch10BalanceNetPerSweepMist": 1088041,
+                "accumulatorWritesPerCoinsSweep": 0,
+                "accumulatorWritesPerBalanceSweep": 1,
                 "eventsPerSweep": 1,
                 "maxSweepsPerPtb": 20
               }
@@ -767,7 +767,7 @@
           ],
           "sources": {
             "networkRef": "Verified via GraphQL chainIdentifier (4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S -> 0x35834a8a)",
-            "sweepCost": "Measured with sweeps on testnet on 2026-12-30, protocol 147"
+            "sweepCost": "Measured with sweeps on testnet on 2026-12-31, protocol 147"
           },
           "deployments": [],
           "assets": [
@@ -780,12 +780,12 @@
               "name": "USD Coin",
               "sweepThreshold": "1000000",
               "costInputs": {
-                "singleCoinsNetMist": 1000254,
-                "singleBalanceNetMist": 1988155,
-                "regulatedCoinStorageMist": 2948800,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerBalanceSweep": 2,
+                "singleCoinsNetMist": 1000546,
+                "singleBalanceNetMist": 2322813,
+                "regulatedCoinStorageMist": 5456800,
+                "batch10CoinsNetPerSweepMist": 167174,
+                "batch10BalanceNetPerSweepMist": 1645441,
+                "accumulatorWritesPerBalanceSweep": 1,
                 "maxSweepsPerPtb": 20
               }
             },
@@ -798,11 +798,11 @@
               "name": "Sui",
               "sweepThreshold": "600000000",
               "costInputs": {
-                "singleCoinsNetMist": 1000254,
-                "singleBalanceNetMist": 1988155,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerBalanceSweep": 2,
+                "singleCoinsNetMist": 1000509,
+                "singleBalanceNetMist": 1988410,
+                "batch10CoinsNetPerSweepMist": 100140,
+                "batch10BalanceNetPerSweepMist": 1088041,
+                "accumulatorWritesPerBalanceSweep": 1,
                 "maxSweepsPerPtb": 20
               }
             }
@@ -819,17 +819,17 @@
             "sui/1": {
               "sweepCost": {
                 "singleCoinsComputationMist": 1000000,
-                "singleCoinsStorageMist": 2538400,
-                "singleCoinsRebateMist": 2538146,
-                "singleCoinsNetMist": 1000254,
+                "singleCoinsStorageMist": 5092000,
+                "singleCoinsRebateMist": 5091491,
+                "singleCoinsNetMist": 1000509,
                 "singleBalanceComputationMist": 1000000,
-                "singleBalanceStorageMist": 2538400,
-                "singleBalanceRebateMist": 1550245,
-                "singleBalanceNetMist": 1988155,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerCoinsSweep": 1,
-                "accumulatorWritesPerBalanceSweep": 2,
+                "singleBalanceStorageMist": 5092000,
+                "singleBalanceRebateMist": 4103590,
+                "singleBalanceNetMist": 1988410,
+                "batch10CoinsNetPerSweepMist": 100140,
+                "batch10BalanceNetPerSweepMist": 1088041,
+                "accumulatorWritesPerCoinsSweep": 0,
+                "accumulatorWritesPerBalanceSweep": 1,
                 "eventsPerSweep": 1,
                 "maxSweepsPerPtb": 20
               }
@@ -844,17 +844,16 @@
           ],
           "sources": {
             "networkRef": "Verified via GraphQL chainIdentifier (69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD -> 0x4c78adac)",
-            "sweepCost": "Measured with sweeps on testnet on 2026-12-30, protocol 147"
+            "sweepCost": "Measured with sweeps on testnet on 2026-12-31, protocol 147"
           },
           "deployments": [
             {
               "scheme": "sui/1",
               "status": "active",
-              "anchor": "0x4f25506780b22ca4b606a11bd32e787de3f49a99403f71af7f6c86e6400c0f51",
-              "packageId": "0xa39fb5f182ca67bad33ed13cb40d733601cc23b11f8105e2f218f550f442531d",
-              "deployTx": "EmcTutbrovN9PRQsDc7P3FZSSUvkeLjSfJcjrPdzY1A5",
-              "deployBlock": 423845039,
-              "treasury": "0x8f7c4c4cf8f7ec8284bb722802c70adc74dbcfe9edf1bdfb22cba0fdfb67c266"
+              "anchor": "0xc5917c590dc622e957c1f83c6e888c81be8822aa5111312d7d460eb07f8e1788",
+              "packageId": "0x7722b724eea283751a6d47cb99ad8f03b28a880cf44d6e85f5e9e40be31cd856",
+              "deployTx": "9C5FuHmE5y8FKRy9tew4u3e8oqZU5AspqXjioMqSMi54",
+              "deployBlock": 424167036
             }
           ],
           "assets": [
@@ -867,12 +866,12 @@
               "name": "USD Coin",
               "sweepThreshold": "1000000",
               "costInputs": {
-                "singleCoinsNetMist": 1000254,
-                "singleBalanceNetMist": 1988155,
-                "regulatedCoinStorageMist": 2948800,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerBalanceSweep": 2,
+                "singleCoinsNetMist": 1000546,
+                "singleBalanceNetMist": 2322813,
+                "regulatedCoinStorageMist": 5456800,
+                "batch10CoinsNetPerSweepMist": 167174,
+                "batch10BalanceNetPerSweepMist": 1645441,
+                "accumulatorWritesPerBalanceSweep": 1,
                 "maxSweepsPerPtb": 20
               }
             },
@@ -885,11 +884,11 @@
               "name": "Sui",
               "sweepThreshold": "600000000",
               "costInputs": {
-                "singleCoinsNetMist": 1000254,
-                "singleBalanceNetMist": 1988155,
-                "batch10CoinsNetPerSweepMist": 100114,
-                "batch10BalanceNetPerSweepMist": 1088016,
-                "accumulatorWritesPerBalanceSweep": 2,
+                "singleCoinsNetMist": 1000509,
+                "singleBalanceNetMist": 1988410,
+                "batch10CoinsNetPerSweepMist": 100140,
+                "batch10BalanceNetPerSweepMist": 1088041,
+                "accumulatorWritesPerBalanceSweep": 1,
                 "maxSweepsPerPtb": 20
               }
             }

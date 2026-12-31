@@ -69,7 +69,6 @@ describe('validateSchemeRecord', () => {
     ['without the hash of the EVM factory', { ...frozenEvm, anchor: { ...frozenEvm.anchor, factory_initcode_hash: null } }, '/anchor/factory_initcode_hash'],
     ['without the hash of the EVM implementation', { ...frozenEvm, anchor: { ...frozenEvm.anchor, implementation_initcode_hash: null } }, '/anchor/implementation_initcode_hash'],
     ['with a zero Solana treasury', { ...frozenSolana, treasury: '1'.repeat(32) }, '/treasury'],
-    ['with a zero Sui treasury', { ...frozenSui, treasury: `0x${'0'.repeat(64)}` }, '/treasury'],
   ])('refuses a frozen record %s', (_case, record, pointer) => {
     expect(pointersOf(record)).toContain(pointer);
   });
@@ -79,6 +78,7 @@ describe('validateSchemeRecord', () => {
     ['a scheme byte that differs from the name', { ...draftEvm, scheme_byte: 2 }, '/scheme_byte'],
     ['a stranded kind that is not kebab-case', { ...draftEvm, stranded_kinds: ['ERC 721'] }, '/stranded_kinds/0'],
     ['a field a known family does not have', { ...draftEvm, unknown: true }, '/'],
+    ['a treasury on Sui, where the fees stay in the contract', { ...frozenSui, treasury: `0x${'1'.repeat(64)}` }, '/treasury'],
     ['the same artifact twice', { ...draftEvm, artifacts: [...draftEvm.artifacts, ...draftEvm.artifacts] }, `/artifacts/${String(draftEvm.artifacts.length)}/name`],
     ['an EVM factory that its creation code does not give', { ...draftEvm, anchor: { ...draftEvm.anchor, factory_initcode_hash: `0x${'1'.repeat(64)}` } }, '/anchor/value'],
     ['another salt than the EVM factory was deployed with', { ...draftEvm, anchor: { ...draftEvm.anchor, nick_proxy_salt: `0x${'1'.repeat(64)}` } }, '/anchor/value'],

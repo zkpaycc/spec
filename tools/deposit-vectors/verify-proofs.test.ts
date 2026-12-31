@@ -6,8 +6,7 @@ import { listEndpoints, verifyEip155File, verifySolanaFile, verifySuiFile } from
 const CHAIN_ID = '69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD';
 const REGISTRY = `0x${'a1'.repeat(32)}`;
 const PACKAGE = `0x${'b2'.repeat(32)}`;
-const TREASURY = `0x${'c3'.repeat(32)}`;
-const OTHER_TREASURY = `0x${'d4'.repeat(32)}`;
+const STRANGER = `0x${'d4'.repeat(32)}`;
 const MODULE = Buffer.from('deposit module').toString('base64');
 const MAKE_IMMUTABLE = `0x${'2'.padStart(64, '0')}::package::make_immutable`;
 const SUI_DEPOSIT = `0x${'0e'.repeat(32)}`;
@@ -22,7 +21,7 @@ const makeImmutable = {
 };
 const transferCap = { __typename: 'TransferObjectsCommand' };
 
-function registryBytes(...addresses: readonly string[]): string {
+function bytesOf(...addresses: readonly string[]): string {
   return Buffer.from(addresses.map((a) => a.slice(2)).join(''), 'hex').toString('base64');
 }
 
@@ -39,8 +38,7 @@ function mint(family: number, anchor: string, destination: string, asset?: strin
 }
 
 function recordedFile(
-  contentsBase64?: string,
-  proof: { readonly immutable?: boolean } = contentsBase64 === undefined ? {} : { immutable: true },
+  proof: { readonly immutable?: boolean } = { immutable: true },
   provedBy?: readonly ProofEntry[],
   coin?: string,
 ): DepositVectorFile {
@@ -63,11 +61,7 @@ function recordedFile(
         chainRead: {
           chainIdentifier: CHAIN_ID,
           getObject: {
-            [REGISTRY]: {
-              type: `${PACKAGE}::deposit::Registry`,
-              ownerType: 'Shared',
-              ...(contentsBase64 === undefined ? {} : { contentsBase64 }),
-            },
+            [REGISTRY]: { type: `${PACKAGE}::deposit::Registry`, ownerType: 'Shared' },
           },
           getPackage: { [PACKAGE]: { ...proof, modulesBase64: { deposit: MODULE } } },
         },
@@ -106,7 +100,7 @@ describe('verifySuiFile', () => {
   }
 
   beforeEach(() => {
-    liveRegistry = registryBytes(REGISTRY, TREASURY);
+    liveRegistry = bytesOf(REGISTRY);
     publishCommands = [publish, makeImmutable];
     vi.stubGlobal('fetch', (_url: string, init: { body: string }) => {
       const { query, variables } = JSON.parse(init.body) as {
@@ -127,41 +121,23 @@ describe('verifySuiFile', () => {
   });
 
   const verify = (file: DepositVectorFile): Promise<void> =>
-    verifySuiFile(file, 'https://graphql.invalid', TREASURY);
+    verifySuiFile(file, 'https://graphql.invalid');
 
-  it('accepts a Registry with the recorded bytes and the scheme treasury', async () => {
-    await expect(verify(recordedFile(liveRegistry))).resolves.toBeUndefined();
-  });
-
-  it('refuses recorded Registry bytes that differ from the live ones', async () => {
-    const file = recordedFile(registryBytes(REGISTRY, OTHER_TREASURY));
-
-    await expect(verify(file)).rejects.toThrow(/drifted/);
-  });
-
-  it('refuses a file that leaves out the bytes of a Registry with a treasury', async () => {
-    await expect(verify(recordedFile())).rejects.toThrow(/drifted/);
-  });
-
-  it('refuses a Registry whose treasury is not the one in the scheme record', async () => {
-    liveRegistry = registryBytes(REGISTRY, OTHER_TREASURY);
-
-    await expect(verify(recordedFile(liveRegistry))).rejects.toThrow(/treasury/);
-  });
-
-  it('accepts a file recorded from a Registry that holds only its id', async () => {
-    liveRegistry = registryBytes(REGISTRY);
-
+  it('accepts a Registry that holds only its id', async () => {
     await expect(verify(recordedFile())).resolves.toBeUndefined();
+  });
+
+  it('refuses a Registry that holds anything else', async () => {
+    liveRegistry = bytesOf(REGISTRY, STRANGER);
+
+    await expect(verify(recordedFile())).rejects.toThrow(/drifted/);
   });
 
   it.each([
     ['records the package as upgradeable', { immutable: false }],
     ['leaves out whether the package is immutable', {}],
-  ])('refuses a file that %s next to Registry bytes', async (_case, proof) => {
-    const file = recordedFile(liveRegistry, proof);
-
-    await expect(verify(file)).rejects.toThrow(/does not record package/);
+  ])('refuses a file that %s', async (_case, proof) => {
+    await expect(verify(recordedFile(proof))).rejects.toThrow(/does not record package/);
   });
 
   it.each([
@@ -175,13 +151,13 @@ describe('verifySuiFile', () => {
   ])('refuses a package whose publish transaction %s', async (_case, commands) => {
     publishCommands = commands;
 
-    await expect(verify(recordedFile(liveRegistry))).rejects.toThrow(/not proven immutable/);
+    await expect(verify(recordedFile())).rejects.toThrow(/not proven immutable/);
   });
 
   it('refuses a package whose publish transaction cannot be read', async () => {
     publishCommands = undefined;
 
-    await expect(verify(recordedFile(liveRegistry))).rejects.toThrow(/not proven immutable/);
+    await expect(verify(recordedFile())).rejects.toThrow(/not proven immutable/);
   });
 
   describe('with a proof', () => {
@@ -191,7 +167,7 @@ describe('verifySuiFile', () => {
       amount,
     });
     const verifyProof = (kind: ProofEntry['kind'], coin?: string): Promise<void> =>
-      verify(recordedFile(liveRegistry, { immutable: true }, [{ kind, tx: kind }], coin));
+      verify(recordedFile({ immutable: true }, [{ kind, tx: kind }], coin));
 
     describe('of a payment', () => {
       const pay = (...nodes: object[]): void => {
@@ -202,13 +178,13 @@ describe('verifySuiFile', () => {
         ['SUI', undefined, change('10001')],
         ['a token', USDC_COIN, change('10001', USDC_COIN)],
       ])('accepts one that credits the deposit in %s', async (_asset, coin, credit) => {
-        pay(change('-10001', coin, OTHER_TREASURY), credit);
+        pay(change('-10001', coin, STRANGER), credit);
 
         await expect(verifyProof('payment', coin)).resolves.toBeUndefined();
       });
 
       it.each([
-        ['credits another address', change('10001', SUI_COIN, OTHER_TREASURY)],
+        ['credits another address', change('10001', SUI_COIN, STRANGER)],
         ['takes money from the deposit', change('-10001')],
         ['leaves the deposit as it was', change('0')],
         ['credits another coin', change('10001', USDC_COIN)],
@@ -239,15 +215,15 @@ describe('verifySuiFile', () => {
       const swept = { type: { repr: `${PACKAGE}::deposit::Swept` }, json };
 
       it('accepts one that takes the money out and names the deposit in its event', async () => {
-        sweep(swept, change('-10001'), change('9950', SUI_COIN, OTHER_TREASURY));
+        sweep(swept, change('-10001'), change('9950', SUI_COIN, STRANGER));
 
         await expect(verifyProof('sweep')).resolves.toBeUndefined();
       });
 
       it.each([
-        ['of another deposit', { ...swept, json: { ...json, deposit: OTHER_TREASURY } }],
-        ['of another Registry', { ...swept, json: { ...json, registry: OTHER_TREASURY } }],
-        ['of another package', { ...swept, type: { repr: `${OTHER_TREASURY}::deposit::Swept` } }],
+        ['of another deposit', { ...swept, json: { ...json, deposit: STRANGER } }],
+        ['of another Registry', { ...swept, json: { ...json, registry: STRANGER } }],
+        ['of another package', { ...swept, type: { repr: `${STRANGER}::deposit::Swept` } }],
         ['that is not a sweep', { ...swept, type: { repr: `${PACKAGE}::deposit::Deferred` } }],
       ])('refuses the event %s', async (_case, event) => {
         sweep(event, change('-10001'));

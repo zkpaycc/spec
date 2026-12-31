@@ -17,8 +17,8 @@ const CONTRACTS_DIR = process.env['CONTRACTS_DIR'];
 const NETWORK = 'sui:testnet';
 const RPC_PORT = 19_700 + (process.pid % 200);
 const RPC_URL = `http://127.0.0.1:${String(RPC_PORT)}`;
-const TREASURY = Ed25519Keypair.generate().toSuiAddress();
 const SUI_TYPE = '0x2::sui::SUI';
+const LEADING_ZERO_DESTINATION = `0x${'dead'.padStart(64, '0')}`;
 const TEST_COIN_MANIFEST = `[package]
 name = "test_coin"
 edition = "2024"
@@ -78,7 +78,7 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
       grpc = new SuiGrpcClient({ network: 'localnet', baseUrl: RPC_URL });
       await vi.waitFor(() => grpc.getChainIdentifier(), { timeout: 60_000, interval: 500 });
       await new Promise<void>((resolve) => history.listen(0, '127.0.0.1', resolve));
-      anchor = await deploy(TREASURY, makeImmutable);
+      anchor = await deploy(makeImmutable);
       testCoin = buildTestCoin();
     }, 120_000);
 
@@ -142,7 +142,6 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
     }
 
     async function deploy(
-      treasury: string,
       handleCap: (tx: Transaction, cap: TransactionObjectArgument) => void,
     ): Promise<Anchor> {
       const artifact = JSON.parse(
@@ -150,16 +149,11 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
       ) as CompiledPackage;
       const publish = new Transaction();
       handleCap(publish, publish.publish(artifact));
-      const packageId = (await execute(publish)).get('package');
+      const created = await execute(publish);
+      const packageId = created.get('package');
       if (packageId === undefined) throw new Error('The publish created no package');
-
-      const create = new Transaction();
-      create.moveCall({
-        target: `${packageId}::deposit::create_registry`,
-        arguments: [create.pure.address(treasury)],
-      });
-      const registryId = (await execute(create)).get(`${packageId}::deposit::Registry`);
-      if (registryId === undefined) throw new Error('create_registry created no Registry');
+      const registryId = created.get(`${packageId}::deposit::Registry`);
+      if (registryId === undefined) throw new Error('The publish created no Registry');
       return { packageId, registryId };
     }
 
@@ -202,7 +196,6 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
       fs.writeFileSync(
         path.join(repoRoot, 'schemes', 'sui-1.json'),
         JSON.stringify({
-          treasury: TREASURY,
           deployments: [{ caip2: NETWORK, anchor: registryId, package_id: packageId }],
         }),
       );
@@ -234,7 +227,7 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
         vi.unstubAllEnvs();
       });
 
-      it('pays and sweeps every case and records the Registry bytes and immutable package', async () => {
+      it('pays and sweeps every case and records the Registry and the immutable package', async () => {
         const key = Ed25519Keypair.generate();
         const payer = key.toSuiAddress();
         vi.stubEnv('DEPOSIT_VECTORS_SUI_KEY', key.getSecretKey());
@@ -255,15 +248,11 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
           ['leading-zero-destination', 'verified'],
           ['wrong-anchor-refused', 'unsupported'],
         ]);
-        const { balance: fee } = await grpc.getBalance({ owner: TREASURY, coinType });
-        expect(fee.addressBalance).toBe('51');
+        const { balance } = await grpc.getBalance({ owner: LEADING_ZERO_DESTINATION });
+        expect(balance.balance).toBe('9950');
 
-        const contents = Buffer.from(
-          (anchor.registryId + TREASURY.slice(2)).slice(2),
-          'hex',
-        ).toString('base64');
         expect(file.cases[0]?.chainRead).toMatchObject({
-          getObject: { [anchor.registryId]: { ownerType: 'Shared', contentsBase64: contents } },
+          getObject: { [anchor.registryId]: { ownerType: 'Shared' } },
           getPackage: { [anchor.packageId]: { immutable: true } },
         });
       }, 120_000);
@@ -273,7 +262,7 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
           /not the shared Registry/,
         );
 
-        const upgradeable = await deploy(TREASURY, (tx, cap) => {
+        const upgradeable = await deploy((tx, cap) => {
           tx.transferObjects([cap], deployer.toSuiAddress());
         });
         await expect(generate(upgradeable)).rejects.toThrow(/not proven immutable/);
@@ -284,9 +273,6 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
         } finally {
           historyIsEmpty = false;
         }
-
-        const otherTreasury = await deploy(Ed25519Keypair.generate().toSuiAddress(), makeImmutable);
-        await expect(generate(otherTreasury)).rejects.toThrow(/treasury/);
       }, 120_000);
     });
   },

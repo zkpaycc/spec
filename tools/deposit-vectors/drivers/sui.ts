@@ -14,7 +14,7 @@ import {
   strip0x,
 } from '../derive.ts';
 import type { ReferenceTerm } from '../../format-vectors/encode.ts';
-import { decodeRegistryTreasury, isImmutablePublish } from './sui-anchor.ts';
+import { isImmutablePublish } from './sui-anchor.ts';
 import { readTransactionCommands } from './sui-publish.ts';
 import type {
   DepositVectorCase,
@@ -23,7 +23,6 @@ import type {
   DriverContext,
 } from './types.ts';
 
-const FREEZE_LIST = '0x00000000000000000000000000000000000000000000000000000000000000cf';
 const ACC_ROOT = '0x0000000000000000000000000000000000000000000000000000000000000acc';
 const SUI_TYPE = '0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI';
 const LEADING_ZERO_DEST = '000000000000000000000000000000000000000000000000000000000000dead';
@@ -72,24 +71,14 @@ async function readRegistry(
   grpc: SuiGrpcClient,
   registryId: string,
   packageId: string,
-  treasury: string,
 ): Promise<Record<string, unknown>> {
-  const { object } = await grpc.getObject({ objectId: registryId, include: { content: true } });
-  const { type, content } = object;
-  const ownerType = object.owner.$kind;
+  const { object } = await grpc.getObject({ objectId: registryId });
+  const { type, owner } = object;
+  const ownerType = owner.$kind;
   if (type !== `${packageId}::deposit::Registry` || ownerType !== 'Shared') {
     throw new Error(`${registryId} is a ${ownerType} ${type}, not the shared Registry of ${packageId}`);
   }
-  const registryTreasury = decodeRegistryTreasury(content);
-  if (registryTreasury !== normalizeSuiAddr(treasury)) {
-    throw new Error(`Registry ${registryId} pays the treasury ${registryTreasury}, not ${treasury}`);
-  }
-  return {
-    objectId: registryId,
-    type,
-    ownerType,
-    contentsBase64: Buffer.from(content).toString('base64'),
-  };
+  return { objectId: registryId, type, ownerType };
 }
 
 function publicGraphqlUrl(repoRoot: string, network: string): string {
@@ -144,7 +133,6 @@ export const suiDriver: DepositVectorFamilyDriver = {
     const scheme = JSON.parse(
       fs.readFileSync(path.join(ctx.repoRoot, 'schemes', 'sui-1.json'), 'utf8'),
     ) as {
-      readonly treasury: string;
       readonly deployments: readonly {
         readonly caip2: string;
         readonly anchor: string;
@@ -171,7 +159,7 @@ export const suiDriver: DepositVectorFamilyDriver = {
     const validChainRead: Record<string, unknown> = {
       chainIdentifier,
       getObject: {
-        [registryId]: await readRegistry(grpc, registryId, packageId, scheme.treasury),
+        [registryId]: await readRegistry(grpc, registryId, packageId),
       },
       getPackage: {
         [packageId]: await readImmutablePackage(
@@ -328,7 +316,6 @@ export const suiDriver: DepositVectorFamilyDriver = {
           typeArguments: [plan.coinType],
           arguments: [
             sweepTx.object(registryId),
-            sweepTx.object(FREEZE_LIST),
             vec,
             sweepTx.pure.address(destAddr),
             sweepTx.pure.vector('u8', Array.from(dig32)),
@@ -343,7 +330,6 @@ export const suiDriver: DepositVectorFamilyDriver = {
           typeArguments: [plan.coinType],
           arguments: [
             sweepTx.object(registryId),
-            sweepTx.object(FREEZE_LIST),
             sweepTx.object(ACC_ROOT),
             sweepTx.pure.address(destAddr),
             sweepTx.pure.vector('u8', Array.from(dig32)),

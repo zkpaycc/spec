@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { keccak_256 } from '@noble/hashes/sha3.js';
 import {
-  decodeRegistryTreasury,
   isImmutablePublish,
   type TransactionCommand,
 } from './drivers/sui-anchor.ts';
@@ -230,7 +229,6 @@ export async function verifySolanaFile(file: DepositVectorFile, rpcUrls: readonl
 interface RecordedSuiObject {
   readonly type?: string;
   readonly ownerType?: string;
-  readonly contentsBase64?: string;
 }
 
 async function verifySuiObject(
@@ -238,7 +236,6 @@ async function verifySuiObject(
   graphqlUrl: string,
   objectId: string,
   recorded: RecordedSuiObject | null,
-  treasury: string,
 ): Promise<void> {
   const live = await graphql<{
     object: {
@@ -255,21 +252,14 @@ async function verifySuiObject(
     return;
   }
 
-  // A file without contentsBase64 comes from a package whose Registry holds only its id.
   const idOnly = Buffer.from(strip0x(objectId), 'hex').toString('base64');
   const contents = live.object?.asMoveObject?.contents;
   if (
     contents?.type?.repr !== recorded.type ||
-    contents?.bcs !== (recorded.contentsBase64 ?? idOnly) ||
+    contents?.bcs !== idOnly ||
     live.object?.owner?.__typename !== recorded.ownerType
   ) {
     throw new Error(`${label} chainRead object ${objectId} drifted`);
-  }
-  if (recorded.contentsBase64 === undefined) return;
-
-  const registryTreasury = decodeRegistryTreasury(Buffer.from(recorded.contentsBase64, 'base64'));
-  if (registryTreasury !== treasury) {
-    throw new Error(`${label} Registry ${objectId} pays the treasury ${registryTreasury}, not ${treasury}`);
   }
 }
 
@@ -428,7 +418,6 @@ async function verifySuiProof(
 export async function verifySuiFile(
   file: DepositVectorFile,
   graphqlUrl: string,
-  treasury: string,
 ): Promise<void> {
   const cidData = await graphql<{ chainIdentifier: string }>(graphqlUrl, 'query { chainIdentifier }');
   for (const c of file.cases) {
@@ -439,17 +428,14 @@ export async function verifySuiFile(
       }
       const objects = (c.chainRead['getObject'] ?? {}) as Record<string, RecordedSuiObject | null>;
       for (const [objectId, recorded] of Object.entries(objects)) {
-        await verifySuiObject(label, graphqlUrl, objectId, recorded, treasury);
+        await verifySuiObject(label, graphqlUrl, objectId, recorded);
       }
       const packages = (c.chainRead['getPackage'] ?? {}) as Record<
         string,
         RecordedSuiPackage
       >;
-      const recordsRegistryBytes = Object.values(objects).some(
-        (object) => object?.contentsBase64 !== undefined,
-      );
       for (const [packageId, recorded] of Object.entries(packages)) {
-        if (recordsRegistryBytes && recorded.immutable !== true) {
+        if (recorded.immutable !== true) {
           throw new Error(`${label} does not record package ${packageId} as immutable`);
         }
         await verifySuiPackage(label, graphqlUrl, packageId, recorded);
@@ -487,10 +473,6 @@ async function main(): Promise<void> {
       ? (JSON.parse(process.env['DEPOSIT_VECTORS_RPC_URLS']) as Record<string, string>)
       : {};
 
-  const suiScheme = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, 'schemes', 'sui-1.json'), 'utf8'),
-  ) as { readonly treasury: string };
-
   let verifiedFiles = 0;
   for (const entry of fs.readdirSync(depositDir, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name === 'reference') continue;
@@ -503,7 +485,7 @@ async function main(): Promise<void> {
       } else if (file.scheme === 'solana/1') {
         await verifySolanaFile(file, rpcUrls);
       } else if (file.scheme === 'sui/1') {
-        await verifySuiFile(file, rpcUrls[0], suiScheme.treasury);
+        await verifySuiFile(file, rpcUrls[0]);
       }
       console.log(`  [PROOF OK] ${entry.name}/${f} (${String(file.cases.length)} cases)`);
       verifiedFiles += 1;

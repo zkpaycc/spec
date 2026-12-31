@@ -203,7 +203,7 @@
     },
     "nestedDeployment": {
       "type": "object",
-      "required": ["scheme", "status", "anchor", "deployTx", "deployBlock", "treasury"],
+      "required": ["scheme", "status", "anchor", "deployTx", "deployBlock"],
       "properties": {
         "caip2": false,
         "scheme": { "type": "string", "pattern": "^[a-z0-9]+/[0-9]+$" },

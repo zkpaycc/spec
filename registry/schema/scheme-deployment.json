@@ -10,8 +10,7 @@
     "status",
     "anchor",
     "deployTx",
-    "deployBlock",
-    "treasury"
+    "deployBlock"
   ],
   "propertyNames": {
     "not": {
@@ -54,7 +53,8 @@
     },
     "treasury": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "The address that gets the fees. Left out where they stay in the contract (sui/1)."
     }
   },
   "allOf": [

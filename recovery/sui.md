@@ -25,15 +25,16 @@ DIGEST_BYTES=$(node -p "[...Buffer.from('${DIGEST#0x}', 'hex')].join()")
 
 ## Step 2: Run the anchor check
 
-All five must hold. If one does not, stop: don't sweep, and don't send money to the id.
+All four must hold. If one does not, stop: don't sweep, and don't send money to the id.
 
 1. The first 4 bytes of the chain identifier, decoded from base58, equal `networkRef`.
 2. The object `$ANCHOR` exists, is shared, and has the type `<PACKAGE_ID>::deposit::Registry`.
 3. The transaction that published `<PACKAGE_ID>` is exactly two commands: `Publish`, then `0x2::package::make_immutable` on its result. After any other transaction somebody may still be able to change the package, because an `UpgradeCap` can be hidden inside another object.
 4. The on-chain `deposit` module, with its own address `<PACKAGE_ID>` replaced by `0x0`, gives the `modules.json` whose SHA-256 is in `artifacts` of [`schemes/sui-1.json`](../schemes/sui-1.json).
-5. The `treasury` of the `Registry` equals `treasury` in `schemes/sui-1.json`. Anyone can create a `Registry` in the package, and its treasury never changes.
 
-This command shows the owner, the type and the treasury for 2 and 5. The type begins with the package id:
+They prove what the contract does, not whose it is. Anyone can publish the same code, and a sweep there pays the merchant just the same, only the fee goes to somebody else. The packages of zkpay are in `deployments` of the same file.
+
+This command shows the owner and the type for 2. The type begins with the package id:
 
 ```sh
 sui client object "$ANCHOR" --json
@@ -142,7 +143,7 @@ It sends one transaction for each asset, and one more for every further 500 coin
 
 ### With `sui client ptb`
 
-`COIN_TYPE` is the type of the coin. The object at `0xcf` is the system's list of frozen addresses, and the one at `0xacc` its record of address balances.
+`COIN_TYPE` is the type of the coin, and the object at `0xacc` the system's record of address balances.
 
 `sweep_balance` moves the whole address balance:
 
@@ -153,7 +154,6 @@ sui client ptb \
   --move-call "${PACKAGE_ID}::deposit::sweep_balance" \
     "<${COIN_TYPE}>" \
     "@${ANCHOR}" \
-    "@0x00000000000000000000000000000000000000000000000000000000000000cf" \
     "@0x0000000000000000000000000000000000000000000000000000000000000acc" \
     "@${DESTINATION}" \
     "vector[${DIGEST_BYTES}]"
@@ -187,7 +187,6 @@ transaction.moveCall({
   typeArguments: [COIN_TYPE],
   arguments: [
     transaction.object(ANCHOR),
-    transaction.object('0xcf'),
     coins,
     transaction.pure.address(DESTINATION),
     transaction.pure.vector('u8', Buffer.from(DIGEST.slice(2), 'hex')),
@@ -203,27 +202,11 @@ The last command signs with the active address of `sui` and sends. One transacti
 
 ### Check the result
 
-A successful transaction can still have moved nothing, because a balance of 0 or 1 unit stays where it is. Look for the event `<PACKAGE_ID>::deposit::Swept`. Of a balance of `base`, the merchant gets `merchant_amount = base - ceil(base * 50 / 10000)` as a coin object, and `fee_amount` goes to the address balance of the treasury.
+A successful transaction can still have moved nothing, because a balance of 0 or 1 unit stays where it is. Look for the event `<PACKAGE_ID>::deposit::Swept`. Of a balance of `base`, the merchant gets `merchant_amount = base - ceil(base * 50 / 10000)` as a coin object, and `fee_amount` stays in the contract.
 
-### If the issuer of a coin has blocked zkpay
+### If the sweep fails
 
-The issuer of a regulated coin can block addresses. When it blocks the treasury, the fee is 0 and the merchant gets everything. Sui has two lists for this. With `FreezeList` the commands stay as they are. With the older `DenyList` a sweep fails with `AddressDeniedForCoin`. If that error names the treasury, put this call in front of `sweep_balance`:
+A failed transaction moves nothing, so the money is still at the deposit address.
 
-```sh
-  --move-call "${PACKAGE_ID}::deposit::waive_fee_if_denied" \
-    "<${COIN_TYPE}>" \
-    "@${ANCHOR}" \
-    "@0x0000000000000000000000000000000000000000000000000000000000000403" \
-```
-
-In the script, the same call goes above the one of `sweep_coins`:
-
-```js
-transaction.moveCall({
-  target: `${PACKAGE_ID}::deposit::waive_fee_if_denied`,
-  typeArguments: [COIN_TYPE],
-  arguments: [transaction.object(ANCHOR), transaction.object('0x403')],
-});
-```
-
-Don't add it before you see the error, because it fails for a coin that has moved from `DenyList` to `FreezeList`.
+- `ExecutionCancelledDueToSharedObjectCongestion`: too many payments used the `Registry` at that moment. Send the sweep again.
+- `AddressDeniedForCoin`: the issuer of the coin has blocked the deposit or the merchant. The sweep works again when the issuer lifts the block.
