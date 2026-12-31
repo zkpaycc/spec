@@ -5,7 +5,7 @@ import { Ajv2020, type ErrorObject } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
 import { implementationAddress, isEip155Record, type Eip155Record } from '../eip155-anchor.ts';
 import type { SchemeRecord } from '../validate-schemes.ts';
-import { readPublishedCode, type PublishedCode } from './drivers/sui-publish.ts';
+import { derivePublishedIds, readPublishedCode, type PublishedCode } from './drivers/sui-publish.ts';
 import type { DepositVectorCase, DepositVectorFile } from './drivers/types.ts';
 import {
   bytesToHex,
@@ -103,6 +103,22 @@ function findSuiPublishProblem(
     const sha256 = hashModulesJson(code, modulesJson.native_hash);
     if (sha256 === modulesJson.sha256) return undefined;
     return `the code gives modules.json ${sha256}, the scheme record has ${modulesJson.sha256}`;
+  } catch (err) {
+    return err instanceof Error ? err.message : String(err);
+  }
+}
+
+/** What a lying node shows has to be the publish of another package, or the case proves nothing. */
+function findForeignPublishProblem(
+  { chainRead }: DepositVectorCase,
+  registryId: string,
+): string | undefined {
+  const publishes = (chainRead?.['getPublishTransaction'] ?? {}) as Record<string, string>;
+  const [[packageId, publish] = ['', '']] = Object.entries(publishes);
+  try {
+    const published = derivePublishedIds(Buffer.from(publish, 'base64'));
+    if (published.packageId === packageId && published.registryId !== registryId) return undefined;
+    return `the transaction published ${published.packageId} with ${published.registryId}`;
   } catch (err) {
     return err instanceof Error ? err.message : String(err);
   }
@@ -329,14 +345,20 @@ export function validateDepositVectors(options?: {
               message: `sui/1 extras.registryId mismatch: expected ${parsed.anchor}`,
             });
           }
-          const publishProblem = findSuiPublishProblem(record, c, parsed.anchor);
-          if (publishProblem !== undefined) {
-            failures.push({
-              file: relFile,
-              pointer: `${ptr}/chainRead/getPublishTransaction`,
-              message: publishProblem,
-            });
-          }
+        }
+      }
+
+      if (parsed.scheme === 'sui/1' && c.anchorCheck.reason !== 'not-deployed') {
+        const problem =
+          c.anchorCheck.status === 'verified'
+            ? findSuiPublishProblem(record, c, parsed.anchor)
+            : findForeignPublishProblem(c, parsed.anchor);
+        if (problem !== undefined) {
+          failures.push({
+            file: relFile,
+            pointer: `${ptr}/chainRead/getPublishTransaction`,
+            message: problem,
+          });
         }
       }
     }

@@ -1,7 +1,7 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   checkReferenceIsolation,
   validateDepositVectors,
@@ -16,11 +16,12 @@ import {
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 
+type Publishes = Readonly<Record<string, string>>;
+
 interface SuiVectors {
   readonly cases: {
-    readonly chainRead: {
-      readonly getPublishTransaction: Record<string, string>;
-    };
+    readonly name: string;
+    readonly chainRead: { readonly getPublishTransaction: Publishes };
   }[];
 }
 
@@ -71,26 +72,47 @@ describe('deposit golden vectors', () => {
     expect(res.checkedFiles.length).toBeGreaterThanOrEqual(5);
   });
 
-  it('refuses a recorded Sui publish that is not the one of the Registry', () => {
-    const depositDir = mkdtempSync(path.join(os.tmpdir(), 'zkpay-deposit-vectors-'));
-    onTestFinished(() => {
+  describe('with another recorded Sui publish', () => {
+    const committedDir = path.join(REPO_ROOT, 'vectors', 'deposit');
+    const suiFile = path.join('sui-1', 'sui_testnet.json');
+    const readVectors = (dir: string): SuiVectors =>
+      JSON.parse(readFileSync(path.join(dir, suiFile), 'utf8')) as SuiVectors;
+    const { cases } = readVectors(committedDir);
+    const ours = cases.findIndex(({ name }) => name === 'native-coin-no-terms');
+    const foreign = cases.findIndex(({ name }) => name === 'foreign-package-refused');
+    const readPublish = (index: number): readonly [string, string] =>
+      Object.entries(cases[index]?.chainRead.getPublishTransaction ?? {})[0] ?? ['', ''];
+    const [ourPackage, ourPublish] = readPublish(ours);
+    const [foreignPackage, foreignPublish] = readPublish(foreign);
+    const withOneMoreByte = Buffer.concat([Buffer.from(ourPublish, 'base64'), Buffer.of(0)]);
+    let depositDir: string;
+
+    beforeEach(() => {
+      depositDir = mkdtempSync(path.join(os.tmpdir(), 'zkpay-deposit-vectors-'));
+      cpSync(committedDir, depositDir, { recursive: true });
+    });
+
+    afterEach(() => {
       rmSync(depositDir, { recursive: true, force: true });
     });
-    cpSync(path.join(REPO_ROOT, 'vectors', 'deposit'), depositDir, { recursive: true });
-    const file = path.join(depositDir, 'sui-1', 'sui_testnet.json');
-    const vectors = JSON.parse(readFileSync(file, 'utf8')) as SuiVectors;
-    const [first] = vectors.cases;
-    const publishes = first?.chainRead.getPublishTransaction ?? {};
-    for (const [packageId, publish] of Object.entries(publishes)) {
-      publishes[packageId] = Buffer.concat([Buffer.from(publish, 'base64'), Buffer.of(0)]).toString('base64');
-    }
-    writeFileSync(file, JSON.stringify(vectors));
 
-    const { failures } = validateDepositVectors({ depositDir });
+    it.each<[string, number, Publishes]>([
+      ['our own publish with one more byte', ours, { [ourPackage]: withOneMoreByte.toString('base64') }],
+      ['a foreign case without a publish', foreign, {}],
+      ['a foreign case with garbage', foreign, { [foreignPackage]: 'AAAA' }],
+      ['a foreign case that names another package', foreign, { [ourPackage]: foreignPublish }],
+      ['a foreign case with our own publish', foreign, { [ourPackage]: ourPublish }],
+    ])('refuses %s', (_case, index, publishes) => {
+      const vectors = readVectors(depositDir);
+      Object.assign(vectors.cases[index]?.chainRead ?? {}, { getPublishTransaction: publishes });
+      writeFileSync(path.join(depositDir, suiFile), JSON.stringify(vectors));
 
-    expect(failures.map(({ pointer }) => pointer)).toEqual([
-      '/cases/0/chainRead/getPublishTransaction',
-    ]);
+      const { failures } = validateDepositVectors({ depositDir });
+
+      expect(failures.map(({ pointer }) => pointer)).toEqual([
+        `/cases/${String(index)}/chainRead/getPublishTransaction`,
+      ]);
+    });
   });
 
   describe('against a changed scheme record', () => {

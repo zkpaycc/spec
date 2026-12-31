@@ -40,10 +40,10 @@ describe('readPublishedCode', () => {
     expect(readPublishedCode(publish, createdBy(publish, packageNumber))).toMatchObject(CODE);
   });
 
-  it('refuses a Registry that another transaction made', async () => {
+  it.each(['packageId', 'registryId'])('refuses a %s of another transaction', async (name) => {
     const publish = await buildPublish(makeImmutable);
 
-    expect(() => readPublishedCode(publish, { ...createdBy(publish), registryId: OWNER })).toThrow(
+    expect(() => readPublishedCode(publish, { ...createdBy(publish), [name]: OWNER })).toThrow(
       /did not create/,
     );
   });
@@ -71,6 +71,13 @@ describe('readPublishedCode', () => {
       (tx, cap) => {
         makeImmutable(tx, cap);
         tx.publish(CODE);
+      },
+    ],
+    [
+      'has an input',
+      (tx, cap) => {
+        makeImmutable(tx, cap);
+        tx.pure.bool(true);
       },
     ],
     [

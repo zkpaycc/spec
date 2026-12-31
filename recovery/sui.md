@@ -1,6 +1,6 @@
 # Recovery on Sui (`sui/1`)
 
-How to check a `sui/1` payment id and sweep its coins without zkpay. The manual commands use the `sui` command line client, `curl` and `jq`. Point `sui` at the right network first, for example with `sui client switch --env testnet`. The anchor check and sweeping coin objects by hand also need the packages of this repo (`pnpm install`).
+How to check a `sui/1` payment id and sweep its coins without zkpay. The manual commands use the `sui` command line client. Point it at the right network first, for example with `sui client switch --env testnet`. The anchor check and sweeping coin objects by hand also need the packages of this repo (`pnpm install`).
 
 A deposit can hold money in two forms, and each has its own sweep: `Coin<T>` objects, and an address balance (SIP-58).
 
@@ -29,8 +29,8 @@ All four must hold. If one does not, stop: don't sweep, and don't send money to 
 
 1. The first 4 bytes of the chain identifier, decoded from base58, equal `networkRef`.
 2. The object `$ANCHOR` exists, is shared, and has the type `<PACKAGE_ID>::deposit::Registry`.
-3. One transaction created `<PACKAGE_ID>` and, right after it, `$ANCHOR`. Sui makes the id of a new object from its transaction: `blake2b256(0xf1 || transaction digest || n)`, where `n` is the number of ids that the transaction made before, as a little-endian `u64`. For the package `n` is 0. It is 1 when the transaction lists no gas coins, because an address balance pays then, and Sui first makes a coin of it.
-4. That transaction is exactly two commands: `Publish` with the code of the `modules.json` whose SHA-256 is in `artifacts` of [`schemes/sui-1.json`](../schemes/sui-1.json), then `0x2::package::make_immutable` on its result. After any other transaction somebody may still be able to change the package, because an `UpgradeCap` can be hidden inside another object.
+3. One transaction created `<PACKAGE_ID>` and, right after it, `$ANCHOR`. Sui makes the id of a new object from its transaction: `blake2b256(0xf1 || transaction digest || n)`, where `n` is the number of ids that the transaction made before, as a little-endian `u64`. For the package `n` is 0. It is 1 when the transaction lists no gas coins, because an address balance pays then, and Sui first makes a coin of it. A list that starts with a reservation of an address balance has the same effect. Neither the Sui CLI nor the TypeScript SDK publishes that way, and the script refuses it.
+4. That transaction has no inputs and exactly two commands: `Publish` with the code of the `modules.json` whose SHA-256 is in `artifacts` of [`schemes/sui-1.json`](../schemes/sui-1.json), then `0x2::package::make_immutable` on its `Result(0)`. After any other transaction somebody may still be able to change the package, because an `UpgradeCap` can be hidden inside another object.
 
 `$ANCHOR` comes from the payment id, and nobody can make another transaction that gives the same id. So checks 3 and 4 hold even when the server that answers is lying.
 
@@ -65,7 +65,11 @@ const response = await fetch(process.env.GRAPHQL_URL, {
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ query }),
 });
-const { transactionBcs } = (await response.json()).data.object.previousTransaction;
+const transactionBcs = (await response.json()).data?.object?.previousTransaction?.transactionBcs;
+if (!transactionBcs) {
+  console.log('This server does not have the package or its transaction. Ask another one.');
+  process.exit(1);
+}
 const transaction = Buffer.from(transactionBcs, 'base64');
 
 const hash = (...parts) => blake2b(Buffer.concat(parts.map((part) => Buffer.from(part))), { dkLen: 32 });
