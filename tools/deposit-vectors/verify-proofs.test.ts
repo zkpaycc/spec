@@ -61,11 +61,11 @@ function recordedFile(provedBy: readonly ProofEntry[] = [], coin?: string): Depo
 }
 
 describe('verifySuiFile', () => {
-  let liveRegistry: object;
+  let liveRegistry: object | null;
   let livePublish: string | undefined;
   let liveEffects: object;
 
-  function liveObject(id: string): object {
+  function liveObject(id: string): object | null {
     if (id === REGISTRY) return liveRegistry;
     return {
       previousTransaction: livePublish === undefined ? null : { transactionBcs: livePublish },
@@ -118,6 +118,26 @@ describe('verifySuiFile', () => {
     livePublish = undefined;
 
     await expect(verify(recordedFile())).rejects.toThrow(/does not have the transaction/);
+  });
+
+  describe('with a recorded id that has no contract', () => {
+    const file = recordedFile();
+    const missing = { status: 'unsupported', reason: 'not-deployed' } as const;
+    const chainRead = { chainIdentifier: CHAIN_ID, getObject: { [REGISTRY]: null } };
+    const refused = {
+      ...file,
+      cases: file.cases.map((c) => ({ ...c, anchorCheck: missing, chainRead })),
+    };
+
+    it('accepts the file while there is none', async () => {
+      liveRegistry = null;
+
+      await expect(verify(refused)).resolves.toBeUndefined();
+    });
+
+    it('refuses the file once there is one', async () => {
+      await expect(verify(refused)).rejects.toThrow(/now exists/);
+    });
   });
 
   it('does not look for the answers of a lying node on the chain', async () => {

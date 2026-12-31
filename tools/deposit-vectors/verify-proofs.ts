@@ -232,7 +232,7 @@ async function verifySuiObject(
   label: string,
   graphqlUrl: string,
   objectId: string,
-  recorded: RecordedSuiObject,
+  recorded: RecordedSuiObject | null,
 ): Promise<void> {
   const live = await graphql<{
     object: {
@@ -244,6 +244,10 @@ async function verifySuiObject(
     'query($id: SuiAddress!) { object(address: $id) { owner { __typename } asMoveObject { contents { type { repr } } } } }',
     { id: objectId },
   );
+  if (recorded === null) {
+    if (live.object !== null) throw new Error(`${label} chainRead object ${objectId} now exists`);
+    return;
+  }
   if (
     live.object === null ||
     live.object.asMoveObject?.contents?.type?.repr !== recorded.type ||
@@ -333,13 +337,14 @@ async function verifySuiProof(
 export async function verifySuiFile(file: DepositVectorFile, graphqlUrl: string): Promise<void> {
   const cidData = await graphql<{ chainIdentifier: string }>(graphqlUrl, 'query { chainIdentifier }');
   for (const c of file.cases) {
-    if (c.anchorCheck.status !== 'verified') continue;
+    /** What a lying node answers is not on the chain. */
+    if (c.anchorCheck.reason === 'anchor-mismatch') continue;
     const label = `${file.network}/${c.name}`;
     const { chainRead = {}, provedBy = [] } = c;
     if (chainRead['chainIdentifier'] !== cidData.chainIdentifier) {
       throw new Error(`${label} chainRead.chainIdentifier drifted`);
     }
-    const objects = (chainRead['getObject'] ?? {}) as Record<string, RecordedSuiObject>;
+    const objects = (chainRead['getObject'] ?? {}) as Record<string, RecordedSuiObject | null>;
     for (const [objectId, recorded] of Object.entries(objects)) {
       await verifySuiObject(label, graphqlUrl, objectId, recorded);
     }

@@ -81,17 +81,15 @@ const { sha256, native_hash } = artifacts.find(({ name }) => name === 'modules.j
 const [publish, ...others] = commands;
 const packageDigest = [...Buffer.from(native_hash.split(':0x')[1], 'hex')];
 const modulesJson = `${JSON.stringify({ ...publish.Publish, digest: packageDigest })}\n`;
-const makeImmutable = {
-  package: normalizeSuiAddress('0x2'),
-  module: 'package',
-  function: 'make_immutable',
-  typeArguments: [],
+const makeImmutable = new Transaction();
+makeImmutable.moveCall({
+  target: '0x2::package::make_immutable',
   arguments: [{ $kind: 'Result', Result: 0 }],
-};
+});
 const isOurPublish =
   createHash('sha256').update(modulesJson).digest('hex') === sha256 &&
   inputs.length === 0 &&
-  isDeepStrictEqual(others, [{ $kind: 'MoveCall', MoveCall: makeImmutable }]);
+  isDeepStrictEqual(others, makeImmutable.getData().commands);
 
 if (!isSameTransaction) console.log('Fail: check 3');
 else console.log(isOurPublish ? 'Pass' : 'Fail: check 4');

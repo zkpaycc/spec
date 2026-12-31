@@ -3,6 +3,7 @@ import path from 'node:path';
 import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
 import { Transaction } from '@mysten/sui/transactions';
+import { normalizeSuiAddress } from '@mysten/sui/utils';
 import {
   bytesToHex,
   decodeBase58,
@@ -32,11 +33,6 @@ const ACC_ROOT = '0x000000000000000000000000000000000000000000000000000000000000
 const SUI_TYPE = '0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI';
 const LEADING_ZERO_DEST = '000000000000000000000000000000000000000000000000000000000000dead';
 const QUOTE_EXPIRY_2030 = 1_893_456_000n;
-
-function normalizeSuiAddr(addr: string): string {
-  const clean = strip0x(addr).toLowerCase();
-  return `0x${clean.padStart(64, '0')}`;
-}
 
 async function execSuiTx(
   grpc: SuiGrpcClient,
@@ -122,7 +118,7 @@ export const suiDriver: DepositVectorFamilyDriver = {
       throw new Error('Missing DEPOSIT_VECTORS_SUI_KEY in environment');
     }
     const signer = Ed25519Keypair.fromSecretKey(rawKey.trim());
-    const payerAddr = normalizeSuiAddr(signer.toSuiAddress());
+    const payerAddr = signer.toSuiAddress();
     const payerHex = strip0x(payerAddr);
 
     const scheme = JSON.parse(
@@ -139,10 +135,10 @@ export const suiDriver: DepositVectorFamilyDriver = {
       throw new Error(`No sui/1 deployment found in schemes/sui-1.json for ${ctx.network}`);
     }
 
-    const registryId = normalizeSuiAddr(dep.anchor);
+    const registryId = normalizeSuiAddress(dep.anchor);
     const registryHex = strip0x(registryId);
     const registry32 = hexToBytes(registryHex);
-    const packageId = normalizeSuiAddr(dep.package_id);
+    const packageId = normalizeSuiAddress(dep.package_id);
 
     const networkName = ctx.network === 'sui:mainnet' ? 'mainnet' : 'testnet';
     const grpc = new SuiGrpcClient({ network: networkName, baseUrl: ctx.rpcUrl });

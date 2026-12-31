@@ -1,19 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Transaction } from '@mysten/sui/transactions';
-import { normalizeSuiAddress } from '@mysten/sui/utils';
 import { deriveSuiCreatedId } from '../derive.ts';
 import { graphql } from './sui-graphql.ts';
-
-const MAKE_IMMUTABLE = {
-  $kind: 'MoveCall',
-  MoveCall: {
-    package: normalizeSuiAddress('0x2'),
-    module: 'package',
-    function: 'make_immutable',
-    typeArguments: [],
-    arguments: [{ $kind: 'Result', Result: 0 }],
-  },
-};
 
 export interface SuiDeployment {
   readonly packageId: string;
@@ -21,8 +9,14 @@ export interface SuiDeployment {
 }
 
 export interface PublishedCode {
-  readonly modules: readonly string[];
-  readonly dependencies: readonly string[];
+  readonly modules: string[];
+  readonly dependencies: string[];
+}
+
+function buildImmutablePublish(code: PublishedCode): Transaction {
+  const tx = new Transaction();
+  tx.moveCall({ target: '0x2::package::make_immutable', arguments: [tx.publish(code)] });
+  return tx;
 }
 
 /** Without gas coins an address balance pays. Sui then makes a coin of it before the package. */
@@ -45,15 +39,15 @@ export function readPublishedCode(
     throw new Error(`The transaction did not create package ${packageId} and ${registryId}`);
   }
   const { inputs, commands } = Transaction.from(transaction).getData();
-  const [publish, ...others] = commands;
+  const code = commands[0]?.Publish;
   if (
     inputs.length > 0 ||
-    publish?.Publish === undefined ||
-    !isDeepStrictEqual(others, [MAKE_IMMUTABLE])
+    code === undefined ||
+    !isDeepStrictEqual(commands, buildImmutablePublish(code).getData().commands)
   ) {
     throw new Error(`Package ${packageId} is not proven immutable by its publish`);
   }
-  return publish.Publish;
+  return code;
 }
 
 /** Asks GraphQL because full nodes prune old transactions. */
