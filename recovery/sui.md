@@ -29,7 +29,7 @@ All four must hold. If one does not, stop: don't sweep, and don't send money to 
 
 1. The first 4 bytes of the chain identifier, decoded from base58, equal `networkRef`.
 2. The object `$ANCHOR` exists, is shared, and has the type `<PACKAGE_ID>::deposit::Registry`.
-3. One transaction created `<PACKAGE_ID>` and, right after it, `$ANCHOR`. Sui makes the id of a new object from its transaction: `blake2b256(0xf1 || transaction digest || n)`, where `n` is the number of ids that the transaction made before, as a little-endian `u64`.
+3. One transaction created `<PACKAGE_ID>` and, right after it, `$ANCHOR`. Sui makes the id of a new object from its transaction: `blake2b256(0xf1 || transaction digest || n)`, where `n` is the number of ids that the transaction made before, as a little-endian `u64`. For the package `n` is 0. It is 1 when the transaction lists no gas coins, because an address balance pays then, and Sui first makes a coin of it.
 4. That transaction is exactly two commands: `Publish` with the code of the `modules.json` whose SHA-256 is in `artifacts` of [`schemes/sui-1.json`](../schemes/sui-1.json), then `0x2::package::make_immutable` on its result. After any other transaction somebody may still be able to change the package, because an `UpgradeCap` can be hidden inside another object.
 
 `$ANCHOR` comes from the payment id, and nobody can make another transaction that gives the same id. So checks 3 and 4 hold even when the server that answers is lying.
@@ -66,18 +66,18 @@ const response = await fetch(process.env.GRAPHQL_URL, {
   body: JSON.stringify({ query }),
 });
 const { transactionBcs } = (await response.json()).data.object.previousTransaction;
+const transaction = Buffer.from(transactionBcs, 'base64');
 
 const hash = (...parts) => blake2b(Buffer.concat(parts.map((part) => Buffer.from(part))), { dkLen: 32 });
-const digest = hash('TransactionData::', Buffer.from(transactionBcs, 'base64'));
+const digest = hash('TransactionData::', transaction);
 const createdId = (n) => `0x${toHex(hash([0xf1], digest, [n, 0, 0, 0, 0, 0, 0, 0]))}`;
-// When an address balance pays the gas, Sui makes a coin before the package.
-const isSameTransaction = [0, 1].some(
-  (n) => createdId(n) === packageId && createdId(n + 1) === process.env.ANCHOR,
-);
+const { inputs, commands, gasData } = Transaction.from(transaction).getData();
+const packageNumber = gasData.payment.length === 0 ? 1 : 0;
+const isSameTransaction =
+  createdId(packageNumber) === packageId && createdId(packageNumber + 1) === process.env.ANCHOR;
 
 const { artifacts } = JSON.parse(readFileSync('schemes/sui-1.json', 'utf8'));
 const { sha256, native_hash } = artifacts.find(({ name }) => name === 'modules.json');
-const { inputs, commands } = Transaction.from(transactionBcs).getData();
 const [publish, ...others] = commands;
 const packageDigest = [...Buffer.from(native_hash.split(':0x')[1], 'hex')];
 const modulesJson = `${JSON.stringify({ ...publish.Publish, digest: packageDigest })}\n`;

@@ -6,7 +6,6 @@ import { Transaction } from '@mysten/sui/transactions';
 import {
   bytesToHex,
   decodeBase58,
-  deriveSuiCreatedId,
   deriveSuiDeposit,
   deterministicVectorNonceHex,
   encodeMinimalUintHex,
@@ -15,7 +14,12 @@ import {
   strip0x,
 } from '../derive.ts';
 import type { ReferenceTerm } from '../../format-vectors/encode.ts';
-import { fetchPublishTransaction, readPublishedCode, type SuiDeployment } from './sui-publish.ts';
+import {
+  derivePublishedIds,
+  fetchPublishTransaction,
+  readPublishedCode,
+  type SuiDeployment,
+} from './sui-publish.ts';
 import type {
   AnchorCheckExpected,
   DepositVectorCase,
@@ -106,7 +110,7 @@ async function publishElsewhere(
   const copy = Transaction.from(publish);
   copy.setSender(`0x${LEADING_ZERO_DEST}`);
   const transaction = await copy.build();
-  return { packageId: deriveSuiCreatedId(transaction, 1), transaction };
+  return { packageId: derivePublishedIds(transaction).packageId, transaction };
 }
 
 export const suiDriver: DepositVectorFamilyDriver = {

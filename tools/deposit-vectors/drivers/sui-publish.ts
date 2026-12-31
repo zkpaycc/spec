@@ -4,8 +4,6 @@ import { normalizeSuiAddress } from '@mysten/sui/utils';
 import { deriveSuiCreatedId } from '../derive.ts';
 import { graphql } from './sui-graphql.ts';
 
-/** 0, or 1 when an address balance paid the gas, because Sui then makes a coin first. */
-const PACKAGE_NUMBERS = [0, 1];
 const MAKE_IMMUTABLE = {
   $kind: 'MoveCall',
   MoveCall: {
@@ -27,17 +25,23 @@ export interface PublishedCode {
   readonly dependencies: readonly string[];
 }
 
+/** Without gas coins an address balance pays. Sui then makes a coin of it before the package. */
+export function derivePublishedIds(transaction: Uint8Array): SuiDeployment {
+  const { payment } = Transaction.from(transaction).getData().gasData;
+  const packageNumber = payment?.length === 0 ? 1 : 0;
+  return {
+    packageId: deriveSuiCreatedId(transaction, packageNumber),
+    registryId: deriveSuiCreatedId(transaction, packageNumber + 1),
+  };
+}
+
 /** Throws unless both ids come from this transaction and nobody can change the package. */
 export function readPublishedCode(
   transaction: Uint8Array,
   { packageId, registryId }: SuiDeployment,
 ): PublishedCode {
-  const isDeployment = PACKAGE_NUMBERS.some(
-    (number) =>
-      deriveSuiCreatedId(transaction, number) === packageId &&
-      deriveSuiCreatedId(transaction, number + 1) === registryId,
-  );
-  if (!isDeployment) {
+  const published = derivePublishedIds(transaction);
+  if (published.packageId !== packageId || published.registryId !== registryId) {
     throw new Error(`The transaction did not create package ${packageId} and ${registryId}`);
   }
   const { inputs, commands } = Transaction.from(transaction).getData();
