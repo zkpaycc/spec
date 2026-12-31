@@ -2,7 +2,7 @@
 
 Nothing zkpay adds may break a payment id, link, SDK integration or webhook consumer that already exists. An issued id stays payable and sweepable for as long as its chain runs.
 
-This policy covers payment id format `0x02` and API `/v2`. zkpay v1 is retired, and nothing here reads it.
+This policy covers payment id format `0x02` and API `/v2`.
 
 It holds from the first release for mainnets. Until then zkpay runs on testnets only, and the API, the webhooks, the SDK and the testnet contracts can still change.
 
@@ -39,8 +39,8 @@ A deprecated API route or field sends the `Deprecation` and `Sunset` headers for
 | --- | --- |
 | Family | A code, its `F-<family>` rules in [`id/SPEC.md`](id/SPEC.md), format vectors, and everything a scheme and a network need |
 | Scheme | A record in `schemes/`, deposit vectors, a recovery page or a section in the family's page, and support in the family's `@zkpay/sdk/<x>` adapter next to every earlier scheme. The adapter passes the `@zkpay/core/testing` conformance suite and the deposit vectors |
-| Network | Files in `registry/data/`, checked against the chain with `pnpm registry:probe` |
-| Asset | A file in `registry/data/assets/`, with the contract from the issuer and the decimals from the chain. A token that is not listed still works |
+| Network | An entry in `registry/data/config.json`, checked against the chain with `pnpm registry:probe` |
+| Asset | An entry in `registry/data/config.json`, with the contract from the issuer and the decimals from the chain. A token that is not listed still works |
 | Term | A row in `id/terms.csv`, its encoding in `id/SPEC.md`, and valid and rejected vectors |
 
 Display hints and checkout metadata that no contract reads never need a new scheme.
