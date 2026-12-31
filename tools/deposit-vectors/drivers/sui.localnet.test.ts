@@ -224,24 +224,24 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
     }
 
     describe('with a payer that holds only an address balance', () => {
-      let payer: string;
-      let coinType: string;
-
-      beforeEach(async () => {
-        const key = Ed25519Keypair.generate();
-        payer = key.toSuiAddress();
-        vi.stubEnv('DEPOSIT_VECTORS_SUI_KEY', key.getSecretKey());
-        await fundAddressBalance(payer, 3_000_000_000n);
-        coinType = await mintTestCoin(key);
-        vi.stubEnv('DEPOSIT_VECTORS_SUI_COIN_TYPE', coinType);
-      }, 60_000);
+      beforeEach(() => {
+        vi.stubEnv('DEPOSIT_VECTORS_SUI_KEY', Ed25519Keypair.generate().getSecretKey());
+        vi.stubEnv('DEPOSIT_VECTORS_SUI_COIN_TYPE', SUI_TYPE);
+      });
 
       afterEach(() => {
         historyIsEmpty = false;
         vi.unstubAllEnvs();
       });
 
-      it('pays and sweeps every case', async () => {
+      it('pays and sweeps every case and records the Registry bytes and immutable package', async () => {
+        const key = Ed25519Keypair.generate();
+        const payer = key.toSuiAddress();
+        vi.stubEnv('DEPOSIT_VECTORS_SUI_KEY', key.getSecretKey());
+        await fundAddressBalance(payer, 3_000_000_000n);
+        const coinType = await mintTestCoin(key);
+        vi.stubEnv('DEPOSIT_VECTORS_SUI_COIN_TYPE', coinType);
+
         for (const type of [SUI_TYPE, coinType]) {
           expect((await grpc.listCoins({ owner: payer, coinType: type })).objects).toEqual([]);
         }
@@ -257,10 +257,6 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
         ]);
         const { balance: fee } = await grpc.getBalance({ owner: TREASURY, coinType });
         expect(fee.addressBalance).toBe('51');
-      }, 120_000);
-
-      it('records the Registry bytes and the immutable package', async () => {
-        const file = await generate(anchor);
 
         const contents = Buffer.from(
           (anchor.registryId + TREASURY.slice(2)).slice(2),
@@ -272,29 +268,24 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
         });
       }, 120_000);
 
-      it('refuses a Registry of another package', async () => {
+      it('refuses invalid Registry and package states', async () => {
         await expect(generate({ ...anchor, packageId: '0x2' })).rejects.toThrow(
           /not the shared Registry/,
         );
-      }, 120_000);
 
-      it('refuses a package whose UpgradeCap was kept', async () => {
         const upgradeable = await deploy(TREASURY, (tx, cap) => {
           tx.transferObjects([cap], deployer.toSuiAddress());
         });
-
         await expect(generate(upgradeable)).rejects.toThrow(/not proven immutable/);
-      }, 120_000);
 
-      it('refuses a package whose publish transaction GraphQL does not have', async () => {
         historyIsEmpty = true;
+        try {
+          await expect(generate(anchor)).rejects.toThrow(/does not have the transaction/);
+        } finally {
+          historyIsEmpty = false;
+        }
 
-        await expect(generate(anchor)).rejects.toThrow(/does not have the transaction/);
-      }, 120_000);
-
-      it('refuses a Registry with another treasury', async () => {
-        const otherTreasury = await deploy(payer, makeImmutable);
-
+        const otherTreasury = await deploy(Ed25519Keypair.generate().toSuiAddress(), makeImmutable);
         await expect(generate(otherTreasury)).rejects.toThrow(/treasury/);
       }, 120_000);
     });
