@@ -75,6 +75,12 @@ function encodeUleb128(value: number): Uint8Array {
   return Uint8Array.from(out);
 }
 
+function encodeU64Le(value: number): Uint8Array {
+  const out = new Uint8Array(8);
+  new DataView(out.buffer).setBigUint64(0, BigInt(value), true);
+  return out;
+}
+
 function bcsString(text: string): Uint8Array {
   const utf8 = new TextEncoder().encode(text);
   return concatBytes(encodeUleb128(utf8.length), utf8);
@@ -317,17 +323,25 @@ export function deriveSuiDeposit(
   }
   const key64 = concatBytes(destination32, digest32);
   const bcsKey = concatBytes(encodeUleb128(key64.length), key64);
-  const bcsKeyLenLe = new Uint8Array(8);
-  new DataView(bcsKeyLenLe.buffer).setBigUint64(0, BigInt(bcsKey.length), true);
   const preimage = concatBytes(
     new Uint8Array([0xf0]),
     registry32,
-    bcsKeyLenLe,
+    encodeU64Le(bcsKey.length),
     bcsKey,
     SUI_DERIVED_OBJECT_KEY_TYPE_TAG_BCS,
   );
   const raw = blake2b(preimage, { dkLen: 32 });
   return { raw, address: `0x${bytesToHex(raw)}` };
+}
+
+/** The id of the object that a transaction created at `index`, counted from 0. */
+export function deriveSuiCreatedId(transaction: Uint8Array, index: number): string {
+  const digest = blake2b(
+    concatBytes(new TextEncoder().encode('TransactionData::'), transaction),
+    { dkLen: 32 },
+  );
+  const preimage = concatBytes(new Uint8Array([0xf1]), digest, encodeU64Le(index));
+  return `0x${bytesToHex(blake2b(preimage, { dkLen: 32 }))}`;
 }
 
 export function encodeBase58(bytes: Uint8Array): string {

@@ -1,71 +1,121 @@
-import { Transaction, TransactionDataBuilder } from '@mysten/sui/transactions';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isImmutablePublish } from './sui-anchor.ts';
-import { readTransactionCommands } from './sui-publish.ts';
+import { Transaction, type TransactionObjectArgument } from '@mysten/sui/transactions';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { deriveSuiCreatedId } from '../derive.ts';
+import { fetchPublishTransaction, readPublishedCode } from './sui-publish.ts';
 
-const GRAPHQL_URL = 'https://graphql.invalid';
 const OWNER = `0x${'a1'.repeat(32)}`;
-const OBJECT_DIGEST = '11111111111111111111111111111112';
+const GAS_COIN = { objectId: OWNER, version: '1', digest: '11111111111111111111111111111112' };
+const CODE = { modules: ['AA=='], dependencies: [`0x${'1'.padStart(64, '0')}`] };
 
-async function buildPublish(handleCap: 'make-immutable' | 'transfer'): Promise<Uint8Array> {
+async function buildPublish(
+  handleCap: (tx: Transaction, cap: TransactionObjectArgument) => void,
+  gasCoins = [GAS_COIN],
+): Promise<Uint8Array> {
   const tx = new Transaction();
-  const cap = tx.publish({ modules: ['AA=='], dependencies: [] });
-  if (handleCap === 'transfer') tx.transferObjects([cap], OWNER);
-  else tx.moveCall({ target: '0x2::package::make_immutable', arguments: [cap] });
+  handleCap(tx, tx.publish(CODE));
   tx.setSender(OWNER);
   tx.setGasPrice(1);
   tx.setGasBudget(1);
-  tx.setGasPayment([{ objectId: OWNER, version: '1', digest: OBJECT_DIGEST }]);
+  tx.setExpiration({ Epoch: 1 });
+  tx.setGasPayment(gasCoins);
   return await tx.build();
 }
 
-describe('readTransactionCommands', () => {
-  let immutablePublish: Uint8Array;
-  let digest: string;
-  let served: Uint8Array | null;
+const makeImmutable = (tx: Transaction, cap: TransactionObjectArgument): void => {
+  tx.moveCall({ target: '0x2::package::make_immutable', arguments: [cap] });
+};
 
-  beforeEach(async () => {
-    immutablePublish = await buildPublish('make-immutable');
-    digest = TransactionDataBuilder.getDigestFromBytes(immutablePublish);
-    served = immutablePublish;
-    vi.stubGlobal('fetch', (_url: string, init: { body: string }) => {
-      const { variables } = JSON.parse(init.body) as { variables: { digest: string } };
-      const transaction =
-        served === null || variables.digest !== digest
-          ? null
-          : { transactionBcs: Buffer.from(served).toString('base64') };
-      return Promise.resolve(Response.json({ data: { transaction } }));
-    });
+const createdBy = (transaction: Uint8Array, packageIndex = 0) => ({
+  packageId: deriveSuiCreatedId(transaction, packageIndex),
+  registryId: deriveSuiCreatedId(transaction, packageIndex + 1),
+});
+
+describe('readPublishedCode', () => {
+  it.each([
+    ['a coin paid the gas', [GAS_COIN], 0],
+    ['an address balance paid the gas', [], 1],
+  ])('returns the code when %s', async (_case, gasCoins, packageIndex) => {
+    const publish = await buildPublish(makeImmutable, gasCoins);
+
+    expect(readPublishedCode(publish, createdBy(publish, packageIndex))).toMatchObject(CODE);
   });
 
+  it.each(['packageId', 'registryId'])('refuses a %s of another transaction', async (name) => {
+    const publish = await buildPublish(makeImmutable);
+
+    expect(() => readPublishedCode(publish, { ...createdBy(publish), [name]: OWNER })).toThrow(
+      /did not create/,
+    );
+  });
+
+  it.each([
+    ['Registry as the package and the FeeCollectorCap as the Registry', [GAS_COIN], 1],
+    ['gas coin as the package and the package as the Registry', [], 0],
+  ])('refuses the %s', async (_case, gasCoins, packageIndex) => {
+    const publish = await buildPublish(makeImmutable, gasCoins);
+
+    expect(() => readPublishedCode(publish, createdBy(publish, packageIndex))).toThrow(
+      /did not create/,
+    );
+  });
+
+  it.each<[string, (tx: Transaction, cap: TransactionObjectArgument) => void]>([
+    [
+      'transfers the cap',
+      (tx, cap) => {
+        tx.transferObjects([cap], OWNER);
+      },
+    ],
+    [
+      'has a command after make_immutable',
+      (tx, cap) => {
+        makeImmutable(tx, cap);
+        tx.publish(CODE);
+      },
+    ],
+    [
+      'has an input',
+      (tx, cap) => {
+        makeImmutable(tx, cap);
+        tx.pure.bool(true);
+      },
+    ],
+    [
+      'calls make_immutable of another package',
+      (tx, cap) => {
+        tx.moveCall({ target: '0x3::package::make_immutable', arguments: [cap] });
+      },
+    ],
+    [
+      'shares the cap',
+      (tx, cap) => {
+        tx.moveCall({
+          target: '0x2::transfer::public_share_object',
+          typeArguments: ['0x2::package::UpgradeCap'],
+          arguments: [cap],
+        });
+      },
+    ],
+  ])('refuses a publish that %s', async (_case, handleCap) => {
+    const publish = await buildPublish(handleCap);
+
+    expect(() => readPublishedCode(publish, createdBy(publish))).toThrow(/not proven immutable/);
+  });
+});
+
+describe('fetchPublishTransaction', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('reads the commands that prove an immutable publish', async () => {
-    const commands = await readTransactionCommands(GRAPHQL_URL, digest);
+  it.each([
+    ['the package', { object: null }],
+    ['its transaction', { object: { previousTransaction: null } }],
+  ])('refuses an endpoint that does not have %s', async (_case, data) => {
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ data })));
 
-    expect(isImmutablePublish(commands)).toBe(true);
-  });
-
-  it('reads the commands of a publish that kept the cap', async () => {
-    served = await buildPublish('transfer');
-    digest = TransactionDataBuilder.getDigestFromBytes(served);
-
-    const commands = await readTransactionCommands(GRAPHQL_URL, digest);
-
-    expect(commands).toEqual([{ kind: 'publish' }, { kind: 'other' }]);
-  });
-
-  it('refuses the bytes of another transaction', async () => {
-    served = await buildPublish('transfer');
-
-    await expect(readTransactionCommands(GRAPHQL_URL, digest)).rejects.toThrow(/returned the/);
-  });
-
-  it('refuses a transaction the endpoint does not have', async () => {
-    served = null;
-
-    await expect(readTransactionCommands(GRAPHQL_URL, digest)).rejects.toThrow(/does not have/);
+    await expect(fetchPublishTransaction('https://graphql.invalid', OWNER)).rejects.toThrow(
+      /does not have the transaction/,
+    );
   });
 });

@@ -6,8 +6,7 @@ export interface AnchorCheckExpected {
     | 'network-mismatch'
     | 'not-deployed'
     | 'code-mismatch'
-    | 'upgradeable'
-    | 'not-immutable';
+    | 'upgradeable';
 }
 
 export interface ProofEntry {

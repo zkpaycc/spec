@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import { isImmutablePublish, type TransactionCommand } from './drivers/sui-anchor.ts';
 import { graphql } from './drivers/sui-graphql.ts';
+import { fetchPublishTransaction } from './drivers/sui-publish.ts';
 import type { DepositVectorCase, DepositVectorFile, ProofEntry } from './drivers/types.ts';
 import { askEndpoints } from './json-rpc.ts';
 import { bytesToHex, decodeReferenceId, encodeBase58, hexToBytes, strip0x } from './derive.ts';
@@ -257,84 +257,6 @@ async function verifySuiObject(
   }
 }
 
-interface GraphqlCommand {
-  readonly __typename: string;
-  readonly function?: { readonly fullyQualifiedName: string };
-  readonly arguments?: readonly { readonly cmd?: number }[];
-}
-
-function toTransactionCommand(command: GraphqlCommand): TransactionCommand {
-  if (command.__typename === 'PublishCommand') return { kind: 'publish' };
-  if (command.function === undefined) return { kind: 'other' };
-  return {
-    kind: 'move-call',
-    target: command.function.fullyQualifiedName,
-    argumentCommands: command.arguments?.map(({ cmd }) => cmd) ?? [],
-  };
-}
-
-const PACKAGE_QUERY = `query($id: SuiAddress!) {
-  object(address: $id) {
-    asMovePackage { modules(first: 50) { nodes { name bytes } } }
-    previousTransaction {
-      kind {
-        ... on ProgrammableTransaction {
-          commands(first: 2) {
-            pageInfo { hasNextPage }
-            nodes {
-              __typename
-              ... on MoveCallCommand {
-                function { fullyQualifiedName }
-                arguments { ... on TxResult { cmd } }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}`;
-
-interface RecordedSuiPackage {
-  readonly immutable?: boolean;
-  readonly modulesBase64: Readonly<Record<string, string>>;
-}
-
-async function verifySuiPackage(
-  label: string,
-  graphqlUrl: string,
-  packageId: string,
-  recorded: RecordedSuiPackage,
-): Promise<void> {
-  if (recorded.immutable !== true) {
-    throw new Error(`${label} does not record package ${packageId} as immutable`);
-  }
-  const live = await graphql<{
-    object: {
-      asMovePackage?: { modules?: { nodes?: readonly { name: string; bytes: string }[] } };
-      previousTransaction?: {
-        kind?: {
-          commands?: {
-            pageInfo: { hasNextPage: boolean };
-            nodes: readonly GraphqlCommand[];
-          };
-        };
-      };
-    } | null;
-  }>(graphqlUrl, PACKAGE_QUERY, { id: packageId });
-  const liveMod = live.object?.asMovePackage?.modules?.nodes?.find((m) => m.name === 'deposit');
-  if (liveMod === undefined || liveMod.bytes !== recorded.modulesBase64['deposit']) {
-    throw new Error(`${label} chainRead package ${packageId} drifted`);
-  }
-  const commands = live.object?.previousTransaction?.kind?.commands;
-  if (
-    commands?.pageInfo.hasNextPage !== false ||
-    !isImmutablePublish(commands.nodes.map(toTransactionCommand))
-  ) {
-    throw new Error(`${label} package ${packageId} is not proven immutable by its publish`);
-  }
-}
-
 const TRANSACTION_QUERY = `query($digest: String!) {
   transaction(digest: $digest) {
     effects {
@@ -415,23 +337,25 @@ async function verifySuiProof(
 export async function verifySuiFile(file: DepositVectorFile, graphqlUrl: string): Promise<void> {
   const cidData = await graphql<{ chainIdentifier: string }>(graphqlUrl, 'query { chainIdentifier }');
   for (const c of file.cases) {
-    if (c.chainRead !== undefined) {
-      const label = `${file.network}/${c.name}`;
-      if (c.chainRead['chainIdentifier'] !== cidData.chainIdentifier) {
-        throw new Error(`${label} chainRead.chainIdentifier drifted`);
-      }
-      const objects = (c.chainRead['getObject'] ?? {}) as Record<string, RecordedSuiObject | null>;
-      for (const [objectId, recorded] of Object.entries(objects)) {
-        await verifySuiObject(label, graphqlUrl, objectId, recorded);
-      }
-      const packages = (c.chainRead['getPackage'] ?? {}) as Record<string, RecordedSuiPackage>;
-      for (const [packageId, recorded] of Object.entries(packages)) {
-        await verifySuiPackage(label, graphqlUrl, packageId, recorded);
+    /** What a lying node answers is not on the chain. */
+    if (c.anchorCheck.reason === 'anchor-mismatch') continue;
+    const label = `${file.network}/${c.name}`;
+    const { chainRead = {}, provedBy = [] } = c;
+    if (chainRead['chainIdentifier'] !== cidData.chainIdentifier) {
+      throw new Error(`${label} chainRead.chainIdentifier drifted`);
+    }
+    const objects = (chainRead['getObject'] ?? {}) as Record<string, RecordedSuiObject | null>;
+    for (const [objectId, recorded] of Object.entries(objects)) {
+      await verifySuiObject(label, graphqlUrl, objectId, recorded);
+    }
+    const publishes = (chainRead['getPublishTransaction'] ?? {}) as Record<string, string>;
+    for (const [packageId, recorded] of Object.entries(publishes)) {
+      const live = Buffer.from(await fetchPublishTransaction(graphqlUrl, packageId));
+      if (live.toString('base64') !== recorded) {
+        throw new Error(`${label} chainRead publish of ${packageId} drifted`);
       }
     }
-
-    if (c.anchorCheck.status !== 'verified' || c.provedBy === undefined) continue;
-    for (const proof of c.provedBy) await verifySuiProof(c, proof, file.anchor, graphqlUrl);
+    for (const proof of provedBy) await verifySuiProof(c, proof, file.anchor, graphqlUrl);
   }
 }
 

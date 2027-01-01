@@ -63,8 +63,7 @@
             "network-mismatch",
             "not-deployed",
             "code-mismatch",
-            "upgradeable",
-            "not-immutable"
+            "upgradeable"
           ]
         }
       },
