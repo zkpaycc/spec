@@ -1,6 +1,6 @@
 import { Transaction, type TransactionObjectArgument } from '@mysten/sui/transactions';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { deriveSuiCreatedId } from '../derive.ts';
+import { deriveSuiCreatedId, deriveSuiRegistryId, hexToBytes, strip0x } from '../derive.ts';
 import { fetchPublishTransaction, readPublishedCode } from './sui-publish.ts';
 
 const OWNER = `0x${'a1'.repeat(32)}`;
@@ -27,7 +27,7 @@ const makeImmutable = (tx: Transaction, cap: TransactionObjectArgument): void =>
 
 const createdBy = (transaction: Uint8Array, packageIndex = 0) => ({
   packageId: deriveSuiCreatedId(transaction, packageIndex),
-  registryId: deriveSuiCreatedId(transaction, packageIndex + 1),
+  rootId: deriveSuiCreatedId(transaction, packageIndex + 1),
 });
 
 describe('readPublishedCode', () => {
@@ -40,7 +40,7 @@ describe('readPublishedCode', () => {
     expect(readPublishedCode(publish, createdBy(publish, packageIndex))).toMatchObject(CODE);
   });
 
-  it.each(['packageId', 'registryId'])('refuses a %s of another transaction', async (name) => {
+  it.each(['packageId', 'rootId'])('refuses a %s of another transaction', async (name) => {
     const publish = await buildPublish(makeImmutable);
 
     expect(() => readPublishedCode(publish, { ...createdBy(publish), [name]: OWNER })).toThrow(
@@ -48,9 +48,17 @@ describe('readPublishedCode', () => {
     );
   });
 
+  it('derives Registry #0 deterministically from rootId', async () => {
+    const publish = await buildPublish(makeImmutable);
+    const ids = createdBy(publish);
+    expect(deriveSuiRegistryId(hexToBytes(strip0x(ids.rootId)), 0n).address).toMatch(
+      /^0x[0-9a-f]{64}$/,
+    );
+  });
+
   it.each([
-    ['Registry as the package and the FeeCollectorCap as the Registry', [GAS_COIN], 1],
-    ['gas coin as the package and the package as the Registry', [], 0],
+    ['Root as the package and the FeeCollectorCap as the Root', [GAS_COIN], 1],
+    ['gas coin as the package and the package as the Root', [], 0],
   ])('refuses the %s', async (_case, gasCoins, packageIndex) => {
     const publish = await buildPublish(makeImmutable, gasCoins);
 

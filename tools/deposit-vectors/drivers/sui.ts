@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { SuiGrpcClient } from '@mysten/sui/grpc';
+import { GrpcTypes, SuiGrpcClient } from '@mysten/sui/grpc';
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
 import { Transaction } from '@mysten/sui/transactions';
 import { normalizeSuiAddress } from '@mysten/sui/utils';
@@ -8,10 +8,12 @@ import {
   bytesToHex,
   decodeBase58,
   deriveSuiDeposit,
+  deriveSuiRegistryId,
   deterministicVectorNonceHex,
   encodeMinimalUintHex,
   hexToBytes,
   mintReferenceId,
+  parseSuiRegistryBcs,
   strip0x,
 } from '../derive.ts';
 import type { ReferenceTerm } from '../../format-vectors/encode.ts';
@@ -72,14 +74,39 @@ async function readRegistry(
   grpc: SuiGrpcClient,
   registryId: string,
   packageId: string,
+  rootId: string,
+  expectedIndex: bigint,
 ): Promise<Record<string, unknown>> {
-  const { object } = await grpc.getObject({ objectId: registryId });
-  const { type, owner } = object;
-  const ownerType = owner.$kind;
-  if (type !== `${packageId}::deposit::Registry` || ownerType !== 'Shared') {
-    throw new Error(`${registryId} is a ${ownerType} ${type}, not the shared Registry of ${packageId}`);
+  const { response } = await grpc.ledgerService.batchGetObjects({
+    requests: [{ objectId: registryId }],
+    readMask: { paths: ['object_id', 'owner', 'object_type', 'contents'] },
+  });
+  const entry = response.objects[0]?.result;
+  if (entry?.oneofKind !== 'object') {
+    throw new Error(`${registryId} could not be read from gRPC`);
   }
-  return { objectId: registryId, type, ownerType };
+  const obj = entry.object;
+  const type = obj.objectType;
+  const isShared = obj.owner?.kind === GrpcTypes.Owner_OwnerKind.SHARED;
+  const rawBcs = obj.contents?.value;
+  if (type !== `${packageId}::deposit::Registry` || !isShared || rawBcs === undefined) {
+    throw new Error(`${registryId} is not the shared Registry of ${packageId}`);
+  }
+  const parsed = parseSuiRegistryBcs(rawBcs);
+  if (
+    parsed === null ||
+    parsed.id !== registryId ||
+    parsed.root !== rootId ||
+    parsed.index !== expectedIndex
+  ) {
+    throw new Error(`${registryId} BCS contents did not match root ${rootId} index ${expectedIndex.toString()}`);
+  }
+  return {
+    objectId: registryId,
+    type,
+    ownerType: 'Shared',
+    bcs: Buffer.from(rawBcs).toString('base64'),
+  };
 }
 
 function publicGraphqlUrl(repoRoot: string, network: string): string {
@@ -128,6 +155,7 @@ export const suiDriver: DepositVectorFamilyDriver = {
         readonly caip2: string;
         readonly anchor: string;
         readonly package_id: string;
+        readonly root_id: string;
       }[];
     };
     const dep = scheme.deployments.find((d) => d.caip2 === ctx.network);
@@ -135,10 +163,15 @@ export const suiDriver: DepositVectorFamilyDriver = {
       throw new Error(`No sui/1 deployment found in schemes/sui-1.json for ${ctx.network}`);
     }
 
-    const registryId = normalizeSuiAddress(dep.anchor);
-    const registryHex = strip0x(registryId);
-    const registry32 = hexToBytes(registryHex);
+    const registry0Id = normalizeSuiAddress(dep.anchor);
+    const registry0Hex = strip0x(registry0Id);
+    const registry032 = hexToBytes(registry0Hex);
     const packageId = normalizeSuiAddress(dep.package_id);
+    const rootId = normalizeSuiAddress(dep.root_id);
+    const root32 = hexToBytes(strip0x(rootId));
+    const registry1 = deriveSuiRegistryId(root32, 1n);
+    const registry1Id = registry1.address;
+    const registry1Hex = strip0x(registry1Id);
 
     const networkName = ctx.network === 'sui:mainnet' ? 'mainnet' : 'testnet';
     const grpc = new SuiGrpcClient({ network: networkName, baseUrl: ctx.rpcUrl });
@@ -147,14 +180,18 @@ export const suiDriver: DepositVectorFamilyDriver = {
     const chainIdentifier = chainIdRes.chainIdentifier;
     const networkRefHex = bytesToHex(decodeBase58(chainIdentifier).slice(0, 4));
 
-    const registry = await readRegistry(grpc, registryId, packageId);
+    const registry0 = await readRegistry(grpc, registry0Id, packageId, rootId, 0n);
+    const registry1Obj = await readRegistry(grpc, registry1Id, packageId, rootId, 1n);
     const publish = await readPublish(publicGraphqlUrl(ctx.repoRoot, ctx.network), {
       packageId,
-      registryId,
+      rootId,
     });
     const validChainRead: Record<string, unknown> = {
       chainIdentifier,
-      getObject: { [registryId]: registry },
+      getObject: {
+        [registry0Id]: registry0,
+        [registry1Id]: registry1Obj,
+      },
       getPublishTransaction: { [packageId]: Buffer.from(publish).toString('base64') },
     };
 
@@ -162,6 +199,9 @@ export const suiDriver: DepositVectorFamilyDriver = {
 
     interface SuiCasePlan {
       readonly name: string;
+      readonly registryId: string;
+      readonly registryHex: string;
+      readonly registry32: Uint8Array;
       readonly destinationHex: string;
       readonly terms: readonly ReferenceTerm[];
       readonly form: 'coin' | 'balance';
@@ -172,6 +212,9 @@ export const suiDriver: DepositVectorFamilyDriver = {
     const plans: SuiCasePlan[] = [
       {
         name: 'native-coin-no-terms',
+        registryId: registry0Id,
+        registryHex: registry0Hex,
+        registry32: registry032,
         destinationHex: payerHex,
         terms: [],
         form: 'coin',
@@ -180,6 +223,31 @@ export const suiDriver: DepositVectorFamilyDriver = {
       },
       {
         name: 'native-balance-amount',
+        registryId: registry0Id,
+        registryHex: registry0Hex,
+        registry32: registry032,
+        destinationHex: payerHex,
+        terms: [{ tag: 0x02, value: encodeMinimalUintHex(10_001n) }],
+        form: 'balance',
+        coinType: SUI_TYPE,
+        amount: 10_001n,
+      },
+      {
+        name: 'registry-1-coin',
+        registryId: registry1Id,
+        registryHex: registry1Hex,
+        registry32: registry1.raw,
+        destinationHex: payerHex,
+        terms: [],
+        form: 'coin',
+        coinType: SUI_TYPE,
+        amount: 10_001n,
+      },
+      {
+        name: 'registry-1-balance',
+        registryId: registry1Id,
+        registryHex: registry1Hex,
+        registry32: registry1.raw,
         destinationHex: payerHex,
         terms: [{ tag: 0x02, value: encodeMinimalUintHex(10_001n) }],
         form: 'balance',
@@ -188,6 +256,9 @@ export const suiDriver: DepositVectorFamilyDriver = {
       },
       {
         name: 'leading-zero-destination',
+        registryId: registry0Id,
+        registryHex: registry0Hex,
+        registry32: registry032,
         destinationHex: LEADING_ZERO_DEST,
         terms: [],
         form: 'coin',
@@ -199,6 +270,9 @@ export const suiDriver: DepositVectorFamilyDriver = {
     if (customCoinType !== undefined && customCoinType.length > 0) {
       plans.splice(2, 0, {
         name: 'every-term',
+        registryId: registry0Id,
+        registryHex: registry0Hex,
+        registry32: registry032,
         destinationHex: payerHex,
         terms: [
           { tag: 0x01, value: bytesToHex(new TextEncoder().encode(customCoinType)) },
@@ -212,6 +286,9 @@ export const suiDriver: DepositVectorFamilyDriver = {
     } else {
       plans.splice(2, 0, {
         name: 'every-term-native-expiry',
+        registryId: registry0Id,
+        registryHex: registry0Hex,
+        registry32: registry032,
         destinationHex: payerHex,
         terms: [
           { tag: 0x02, value: encodeMinimalUintHex(10_001n) },
@@ -231,7 +308,7 @@ export const suiDriver: DepositVectorFamilyDriver = {
         family: 5,
         scheme: 1,
         networkRef: networkRefHex,
-        anchor: registryHex,
+        anchor: plan.registryHex,
         destination: plan.destinationHex,
         nonce,
         terms: plan.terms,
@@ -239,14 +316,14 @@ export const suiDriver: DepositVectorFamilyDriver = {
       const dest32 = hexToBytes(plan.destinationHex);
       const destAddr = `0x${plan.destinationHex}`;
       const dig32 = hexToBytes(strip0x(minted.digestHex));
-      const refDerived = deriveSuiDeposit(registry32, dest32, dig32);
+      const refDerived = deriveSuiDeposit(plan.registry32, dest32, dig32);
 
       const simTx = new Transaction();
       simTx.setSender(payerAddr);
       simTx.moveCall({
         target: `${packageId}::deposit::deposit_address`,
         arguments: [
-          simTx.object(registryId),
+          simTx.object(plan.registryId),
           simTx.pure.address(destAddr),
           simTx.pure.vector('u8', Array.from(dig32)),
         ],
@@ -303,7 +380,7 @@ export const suiDriver: DepositVectorFamilyDriver = {
           target: `${packageId}::deposit::sweep_coins`,
           typeArguments: [plan.coinType],
           arguments: [
-            sweepTx.object(registryId),
+            sweepTx.object(plan.registryId),
             vec,
             sweepTx.pure.address(destAddr),
             sweepTx.pure.vector('u8', Array.from(dig32)),
@@ -317,7 +394,7 @@ export const suiDriver: DepositVectorFamilyDriver = {
           target: `${packageId}::deposit::sweep_balance`,
           typeArguments: [plan.coinType],
           arguments: [
-            sweepTx.object(registryId),
+            sweepTx.object(plan.registryId),
             sweepTx.object(ACC_ROOT),
             sweepTx.pure.address(destAddr),
             sweepTx.pure.vector('u8', Array.from(dig32)),
@@ -339,7 +416,7 @@ export const suiDriver: DepositVectorFamilyDriver = {
         anchorCheck: { status: 'verified' },
         chainRead: validChainRead,
         deposit: refDerived.address,
-        extras: { registryId },
+        extras: { registryId: plan.registryId },
         provedBy: [
           { kind: 'payment', tx: payRes.digest },
           { kind: 'sweep', tx: sweepRes.digest },
@@ -377,7 +454,7 @@ export const suiDriver: DepositVectorFamilyDriver = {
       };
     };
 
-    const missingReg32 = registry32.slice();
+    const missingReg32 = registry032.slice();
     missingReg32[31] = (missingReg32[31] ?? 0) ^ 0x01;
     const missingRegHex = bytesToHex(missingReg32);
     cases.push(
@@ -389,9 +466,9 @@ export const suiDriver: DepositVectorFamilyDriver = {
 
     const foreign = await publishElsewhere(publish);
     cases.push(
-      refuse('foreign-package-refused', registryHex, 'anchor-mismatch', {
+      refuse('foreign-package-refused', registry0Hex, 'anchor-mismatch', {
         getObject: {
-          [registryId]: { ...registry, type: `${foreign.packageId}::deposit::Registry` },
+          [registry0Id]: { ...registry0, type: `${foreign.packageId}::deposit::Registry` },
         },
         getPublishTransaction: {
           [foreign.packageId]: Buffer.from(foreign.transaction).toString('base64'),
@@ -399,11 +476,22 @@ export const suiDriver: DepositVectorFamilyDriver = {
       }),
     );
 
+    const forgedBcs = Buffer.from(String(registry0['bcs']), 'base64');
+    forgedBcs[64] = (forgedBcs[64] ?? 0) ^ 0x01;
+    cases.push(
+      refuse('forged-root-bcs-refused', registry0Hex, 'anchor-mismatch', {
+        getObject: {
+          [registry0Id]: { ...registry0, bcs: forgedBcs.toString('base64') },
+        },
+        getPublishTransaction: { [packageId]: Buffer.from(publish).toString('base64') },
+      }),
+    );
+
     return {
       fileVersion: 1,
       scheme: 'sui/1',
       network: ctx.network,
-      anchor: registryId,
+      anchor: registry0Id,
       generatedFrom: ctx.generatedFrom,
       cases,
     };

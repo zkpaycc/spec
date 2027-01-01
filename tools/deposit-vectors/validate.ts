@@ -15,8 +15,10 @@ import {
   deriveSolanaAta,
   deriveSolanaDeposit,
   deriveSuiDeposit,
+  deriveSuiRegistryId,
   deterministicVectorNonceHex,
   hexToBytes,
+  parseSuiRegistryBcs,
   strip0x,
 } from './derive.ts';
 
@@ -88,10 +90,25 @@ function findSuiPublishProblem(
   { network, chainRead }: DepositVectorCase,
   registryId: string,
 ): string | undefined {
-  const packageId = deployments.find(({ caip2 }) => caip2 === network)?.package_id;
+  const dep = deployments.find(({ caip2 }) => caip2 === network);
+  const packageId = dep?.package_id;
+  const rootId = dep?.root_id;
   const modulesJson = artifacts.find(({ name }) => name === 'modules.json');
-  if (packageId === undefined || modulesJson?.native_hash === undefined) {
-    return `the scheme record has no package on ${network} or no modules.json`;
+  if (packageId === undefined || rootId === undefined || modulesJson?.native_hash === undefined) {
+    return `the scheme record has no package/root on ${network} or no modules.json`;
+  }
+  const objects = chainRead?.['getObject'] as Record<string, { readonly bcs?: string } | null> | undefined;
+  const bcsBase64 = objects?.[registryId]?.bcs;
+  if (typeof bcsBase64 !== 'string') {
+    return `the case does not include BCS contents for Registry ${registryId}`;
+  }
+  const parsedReg = parseSuiRegistryBcs(Buffer.from(bcsBase64, 'base64'));
+  if (parsedReg === null || parsedReg.id !== registryId || parsedReg.root !== rootId) {
+    return `Registry ${registryId} BCS does not match id and root ${rootId}`;
+  }
+  const derivedReg = deriveSuiRegistryId(hexToBytes(strip0x(rootId)), parsedReg.index).address;
+  if (derivedReg !== registryId) {
+    return `Registry ${registryId} does not derive from root ${rootId} index ${parsedReg.index.toString()}`;
   }
   const publishes = chainRead?.['getPublishTransaction'] as Record<string, string> | undefined;
   const publish = publishes?.[packageId];
@@ -99,7 +116,7 @@ function findSuiPublishProblem(
     return `the case does not read package ${packageId} of the scheme record`;
   }
   try {
-    const code = readPublishedCode(Buffer.from(publish, 'base64'), { packageId, registryId });
+    const code = readPublishedCode(Buffer.from(publish, 'base64'), { packageId, rootId });
     const sha256 = hashModulesJson(code, modulesJson.native_hash);
     if (sha256 === modulesJson.sha256) return undefined;
     return `the code gives modules.json ${sha256}, the scheme record has ${modulesJson.sha256}`;
@@ -108,17 +125,31 @@ function findSuiPublishProblem(
   }
 }
 
-/** What a lying node shows has to be the publish of another package, or the case proves nothing. */
+/** What a lying node shows must either publish another root/package or forge Registry BCS. */
 function findForeignPublishProblem(
-  { chainRead }: DepositVectorCase,
+  { deployments }: SchemeRecord,
+  { network, chainRead }: DepositVectorCase,
   registryId: string,
 ): string | undefined {
+  const rootId = deployments.find(({ caip2 }) => caip2 === network)?.root_id;
+  const objects = chainRead?.['getObject'] as Record<string, { readonly bcs?: string } | null> | undefined;
+  const bcsBase64 = objects?.[registryId]?.bcs;
+  if (typeof bcsBase64 === 'string') {
+    const parsed = parseSuiRegistryBcs(Buffer.from(bcsBase64, 'base64'));
+    if (
+      parsed === null ||
+      parsed.id !== registryId ||
+      deriveSuiRegistryId(hexToBytes(strip0x(parsed.root)), parsed.index).address !== registryId
+    ) {
+      return undefined;
+    }
+  }
   const publishes = (chainRead?.['getPublishTransaction'] ?? {}) as Record<string, string>;
   const [[packageId, publish] = ['', '']] = Object.entries(publishes);
   try {
     const published = derivePublishedIds(Buffer.from(publish, 'base64'));
-    if (published.packageId === packageId && published.registryId !== registryId) return undefined;
-    return `the transaction published ${published.packageId} with ${published.registryId}`;
+    if (published.packageId === packageId && published.rootId !== rootId) return undefined;
+    return `the transaction published ${published.packageId} with root ${published.rootId}`;
   } catch (err) {
     return err instanceof Error ? err.message : String(err);
   }
@@ -261,9 +292,20 @@ export function validateDepositVectors(options?: {
         });
       }
 
+      const decodedAnchorHex = `0x${bytesToHex(decoded.anchor)}`;
       if (c.anchorCheck.status === 'verified') {
-        const decodedAnchorHex = `0x${bytesToHex(decoded.anchor)}`;
-        if (decodedAnchorHex !== parsed.anchor) {
+        const isValidSuiShard =
+          parsed.scheme === 'sui/1' &&
+          (() => {
+            const rootId = record.deployments.find(({ caip2 }) => caip2 === parsed.network)?.root_id;
+            if (rootId === undefined) return false;
+            const rootBytes = hexToBytes(strip0x(rootId));
+            for (let k = 0; k <= 1024; k += 1) {
+              if (deriveSuiRegistryId(rootBytes, BigInt(k)).address === decodedAnchorHex) return true;
+            }
+            return false;
+          })();
+        if (decodedAnchorHex !== parsed.anchor && !isValidSuiShard) {
           failures.push({
             file: relFile,
             pointer: `${ptr}/id`,
@@ -338,11 +380,11 @@ export function validateDepositVectors(options?: {
               message: `sui/1 reference Blake2b mismatch: computed=${derived.address}, recorded=${String(c.deposit)}`,
             });
           }
-          if (c.extras?.['registryId'] !== parsed.anchor) {
+          if (c.extras?.['registryId'] !== decodedAnchorHex) {
             failures.push({
               file: relFile,
               pointer: `${ptr}/extras/registryId`,
-              message: `sui/1 extras.registryId mismatch: expected ${parsed.anchor}`,
+              message: `sui/1 extras.registryId mismatch: expected ${decodedAnchorHex}`,
             });
           }
         }
@@ -351,8 +393,8 @@ export function validateDepositVectors(options?: {
       if (parsed.scheme === 'sui/1' && c.anchorCheck.reason !== 'not-deployed') {
         const problem =
           c.anchorCheck.status === 'verified'
-            ? findSuiPublishProblem(record, c, parsed.anchor)
-            : findForeignPublishProblem(c, parsed.anchor);
+            ? findSuiPublishProblem(record, c, decodedAnchorHex)
+            : findForeignPublishProblem(record, c, decodedAnchorHex);
         if (problem !== undefined) {
           failures.push({
             file: relFile,

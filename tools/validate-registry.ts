@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
 import { checkSchemeDeployments } from './check-scheme-deployments.ts';
+import { deriveSuiRegistryId, hexToBytes as deriveHexToBytes, strip0x } from './deposit-vectors/derive.ts';
 import { expandRegistryConfig, type RawRegistryConfig } from './load-registry.ts';
 
 export type RegistryEntryKind =
@@ -42,6 +43,61 @@ interface SchemeDeploymentShape {
   readonly caip2: string;
   readonly scheme: string;
   readonly status: string;
+  readonly anchor: string;
+  readonly rootId?: string;
+  readonly registries?: readonly string[];
+}
+
+const SUI_HEX_RE = /^0x[0-9a-f]{64}$/;
+const MAX_SUI_REGISTRY_INDEX = 1024;
+
+function checkSuiDeploymentInvariants(
+  dep: SchemeDeploymentShape,
+  file: string,
+  pointer: string,
+): RegistryValidationFailure[] {
+  if (!dep.scheme.startsWith('sui/') || dep.status === 'planned') return [];
+  const failures: RegistryValidationFailure[] = [];
+  if (typeof dep.rootId !== 'string' || !SUI_HEX_RE.test(dep.rootId)) {
+    failures.push({
+      file,
+      pointer: `${pointer}/rootId`,
+      message: 'sui deployment rootId must be a normalized 32-byte lowercase hex address',
+    });
+    return failures;
+  }
+  const registries = dep.registries ?? [];
+  if (!registries.includes(dep.anchor)) {
+    failures.push({
+      file,
+      pointer: `${pointer}/anchor`,
+      message: `sui deployment anchor "${dep.anchor}" must be listed in registries`,
+    });
+  }
+  const rootBytes = deriveHexToBytes(strip0x(dep.rootId));
+  const validDerived = new Set<string>();
+  for (let i = 0; i <= MAX_SUI_REGISTRY_INDEX; i += 1) {
+    validDerived.add(deriveSuiRegistryId(rootBytes, BigInt(i)).address);
+  }
+  for (let i = 0; i < registries.length; i += 1) {
+    const reg = registries[i];
+    if (reg === undefined || !SUI_HEX_RE.test(reg)) {
+      failures.push({
+        file,
+        pointer: `${pointer}/registries/${String(i)}`,
+        message: `sui registry "${String(reg)}" must be a normalized 32-byte lowercase hex address`,
+      });
+      continue;
+    }
+    if (!validDerived.has(reg)) {
+      failures.push({
+        file,
+        pointer: `${pointer}/registries/${String(i)}`,
+        message: `sui registry "${reg}" does not derive from rootId "${dep.rootId}" for index 0..${String(MAX_SUI_REGISTRY_INDEX)}`,
+      });
+    }
+  }
+  return failures;
 }
 
 interface WebhookSignerShape {
@@ -468,6 +524,10 @@ export function createRegistryValidators(): RegistryValidatorBundle {
 
       if (ok && kind === 'network') {
         failures.push(...checkNetworkRefCaip2Consistency(data as NetworkShape, fileLabel, ''));
+      }
+
+      if (ok && kind === 'scheme-deployment') {
+        failures.push(...checkSuiDeploymentInvariants(data as SchemeDeploymentShape, fileLabel, ''));
       }
 
       if (ok && kind === 'snapshot') {

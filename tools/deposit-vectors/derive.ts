@@ -35,6 +35,14 @@ const SUI_DERIVED_OBJECT_KEY_TYPE_TAG_BCS = concatBytes(
   new Uint8Array([0x01, 0x06, 0x01]),
 );
 
+const SUI_DERIVED_REGISTRY_KEY_TYPE_TAG_BCS = concatBytes(
+  new Uint8Array([0x07]),
+  padLeft32(new Uint8Array([0x02])),
+  bcsString('derived_object'),
+  bcsString('DerivedObjectKey'),
+  new Uint8Array([0x01, 0x02]),
+);
+
 export function concatBytes(...chunks: readonly Uint8Array[]): Uint8Array {
   let total = 0;
   for (const c of chunks) total += c.length;
@@ -332,6 +340,42 @@ export function deriveSuiDeposit(
   );
   const raw = blake2b(preimage, { dkLen: 32 });
   return { raw, address: `0x${bytesToHex(raw)}` };
+}
+
+/** Derives the shared `Registry` object ID for shard `index` under `root32`. */
+export function deriveSuiRegistryId(
+  root32: Uint8Array,
+  index: bigint,
+): { readonly raw: Uint8Array; readonly address: string } {
+  if (root32.length !== 32) {
+    throw new RangeError('Invalid sui/1 root length');
+  }
+  if (index < 0n || index > 0xffff_ffff_ffff_ffffn) {
+    throw new RangeError('Invalid sui/1 registry index');
+  }
+  const indexBytes = new Uint8Array(8);
+  new DataView(indexBytes.buffer).setBigUint64(0, index, true);
+  const preimage = concatBytes(
+    new Uint8Array([0xf0]),
+    root32,
+    encodeU64Le(indexBytes.length),
+    indexBytes,
+    SUI_DERIVED_REGISTRY_KEY_TYPE_TAG_BCS,
+  );
+  const raw = blake2b(preimage, { dkLen: 32 });
+  return { raw, address: `0x${bytesToHex(raw)}` };
+}
+
+export function parseSuiRegistryBcs(
+  bcs: Uint8Array,
+): { readonly id: string; readonly root: string; readonly index: bigint } | null {
+  if (bcs.length !== 72) return null;
+  const view = new DataView(bcs.buffer, bcs.byteOffset, bcs.byteLength);
+  return {
+    id: `0x${bytesToHex(bcs.subarray(0, 32))}`,
+    root: `0x${bytesToHex(bcs.subarray(32, 64))}`,
+    index: view.getBigUint64(64, true),
+  };
 }
 
 /** The id of the object that a transaction created at `index`, counted from 0. */

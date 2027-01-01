@@ -6,6 +6,7 @@ import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { Ajv2020, type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormatsModule from 'ajv-formats';
 import { describeValue } from './describe-value.ts';
+import { deriveSuiRegistryId, hexToBytes, strip0x } from './deposit-vectors/derive.ts';
 import { checkEip155Anchor, checkEip155Build, isEip155Record } from './eip155-anchor.ts';
 
 export type SchemeStatus =
@@ -29,6 +30,7 @@ export interface DeploymentEntry {
   readonly deploy_tx: string;
   readonly deploy_block: number;
   readonly package_id?: string;
+  readonly root_id?: string;
   readonly treasury?: string;
   readonly verified_at?: string;
   readonly explorer_verification?: readonly string[];
@@ -217,6 +219,24 @@ export function validateSchemeRecord(
         pointer: `/deployments/${String(i)}/treasury`,
         message: `${describeValue(deployment.treasury)} is not the treasury of the scheme, ${describeValue(record.treasury)}`,
       });
+    }
+    if (familyName === 'sui' && deployment.root_id !== undefined) {
+      if (!/^0x[0-9a-f]{64}$/.test(deployment.root_id)) {
+        failures.push({
+          file,
+          pointer: `/deployments/${String(i)}/root_id`,
+          message: `sui root_id must be a normalized 32-byte lowercase hex address`,
+        });
+      } else {
+        const reg0 = deriveSuiRegistryId(hexToBytes(strip0x(deployment.root_id)), 0n).address;
+        if (deployment.anchor !== reg0) {
+          failures.push({
+            file,
+            pointer: `/deployments/${String(i)}/anchor`,
+            message: `sui deployment anchor ${deployment.anchor} must equal Registry #0 derived from root_id (${reg0})`,
+          });
+        }
+      }
     }
   }
 

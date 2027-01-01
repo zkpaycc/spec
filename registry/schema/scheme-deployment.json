@@ -39,7 +39,22 @@
     "packageId": {
       "type": "string",
       "minLength": 1,
-      "description": "The published package. Required on Sui, where the anchor is the shared `Registry` that the package created."
+      "description": "The published package. Required on Sui."
+    },
+    "rootId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The cold shared `Root` created by the Sui publish transaction. Required on Sui."
+    },
+    "registries": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Active `Registry` shard IDs derived from `rootId`. Required on Sui."
     },
     "deployTx": {
       "type": "string",
@@ -76,6 +91,15 @@
           "packageId": {
             "not": { "$ref": "#/$defs/tbdPlaceholder" }
           },
+          "rootId": {
+            "not": { "$ref": "#/$defs/tbdPlaceholder" }
+          },
+          "registries": {
+            "type": "array",
+            "items": {
+              "not": { "$ref": "#/$defs/tbdPlaceholder" }
+            }
+          },
           "deployTx": {
             "not": { "$ref": "#/$defs/tbdPlaceholder" }
           },
@@ -99,7 +123,7 @@
       },
       "then": {
         "type": "object",
-        "required": ["packageId"],
+        "required": ["packageId", "rootId", "registries"],
         "properties": { "treasury": false }
       },
       "else": {
