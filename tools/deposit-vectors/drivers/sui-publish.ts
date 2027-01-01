@@ -1,10 +1,14 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Transaction } from '@mysten/sui/transactions';
-import { deriveSuiCreatedId } from '../derive.ts';
+import { deriveSuiCreatedId, deriveSuiRegistryId, hexToBytes, strip0x } from '../derive.ts';
 import { graphql } from './sui-graphql.ts';
 
 export interface SuiDeployment {
   readonly packageId: string;
+  readonly rootId: string;
+}
+
+export interface SuiPublishedIds extends SuiDeployment {
   readonly registryId: string;
 }
 
@@ -20,23 +24,23 @@ function buildImmutablePublish(code: PublishedCode): Transaction {
 }
 
 /** Without gas coins an address balance pays. Sui then makes a coin of it before the package. */
-export function derivePublishedIds(transaction: Uint8Array): SuiDeployment {
+export function derivePublishedIds(transaction: Uint8Array): SuiPublishedIds {
   const { payment } = Transaction.from(transaction).getData().gasData;
   const packageIndex = payment?.length === 0 ? 1 : 0;
-  return {
-    packageId: deriveSuiCreatedId(transaction, packageIndex),
-    registryId: deriveSuiCreatedId(transaction, packageIndex + 1),
-  };
+  const packageId = deriveSuiCreatedId(transaction, packageIndex);
+  const rootId = deriveSuiCreatedId(transaction, packageIndex + 1);
+  const registryId = deriveSuiRegistryId(hexToBytes(strip0x(rootId)), 0n).address;
+  return { packageId, rootId, registryId };
 }
 
 /** Throws unless both ids come from this transaction and nobody can change the package. */
 export function readPublishedCode(
   transaction: Uint8Array,
-  { packageId, registryId }: SuiDeployment,
+  { packageId, rootId }: SuiDeployment,
 ): PublishedCode {
   const published = derivePublishedIds(transaction);
-  if (published.packageId !== packageId || published.registryId !== registryId) {
-    throw new Error(`The transaction did not create package ${packageId} and ${registryId}`);
+  if (published.packageId !== packageId || published.rootId !== rootId) {
+    throw new Error(`The transaction did not create package ${packageId} and root ${rootId}`);
   }
   const { inputs, commands } = Transaction.from(transaction).getData();
   const code = commands[0]?.Publish;

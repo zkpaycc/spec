@@ -695,10 +695,15 @@
             {
               "scheme": "sui/1",
               "status": "active",
-              "anchor": "0xc5917c590dc622e957c1f83c6e888c81be8822aa5111312d7d460eb07f8e1788",
-              "packageId": "0x7722b724eea283751a6d47cb99ad8f03b28a880cf44d6e85f5e9e40be31cd856",
-              "deployTx": "9C5FuHmE5y8FKRy9tew4u3e8oqZU5AspqXjioMqSMi54",
-              "deployBlock": 424167036
+              "anchor": "0xc89e700917bfbe5b25f3893a3de88fa65e618a05680a28321efbb7d37ab527d6",
+              "packageId": "0xa9ece30c23be04afd72972f0defae5d5774083f3c31ca8e4f8ef14b57fb5518a",
+              "rootId": "0x368129d792a527d36f5169eaed36fca6fa682cb619324773212635a7474001e4",
+              "registries": [
+                "0xc89e700917bfbe5b25f3893a3de88fa65e618a05680a28321efbb7d37ab527d6",
+                "0x271e6faff6850db07acd4dc484876c31da6dded7252a776d97852b8f30a567e1"
+              ],
+              "deployTx": "7BM4nsf59u3xM4q6FbQskDYh5B6qEtqQ4oMfGCyvVTSW",
+              "deployBlock": 424634057
             }
           ],
           "assets": [

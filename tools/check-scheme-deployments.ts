@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { deriveSuiRegistryId, hexToBytes, strip0x } from './deposit-vectors/derive.ts';
 import { describeValue } from './describe-value.ts';
 import { loadRegistryConfig } from './load-registry.ts';
 
@@ -23,6 +24,7 @@ type RegistryDeployment = Readonly<Record<string, unknown>> & {
 const SCHEME_FIELD_BY_REGISTRY_FIELD = {
   anchor: 'anchor',
   packageId: 'package_id',
+  rootId: 'root_id',
   deployTx: 'deploy_tx',
   deployBlock: 'deploy_block',
   treasury: 'treasury',
@@ -63,13 +65,25 @@ export function checkSchemeDeployments(repoRoot: string): SchemeDeploymentMismat
       mismatches.push({ file: configFile, pointer: `${pointer}/caip2`, message });
       continue;
     }
+    const isSui = entry.scheme.startsWith('sui/');
     for (const [field, schemeField] of Object.entries(SCHEME_FIELD_BY_REGISTRY_FIELD)) {
+      if (isSui && field === 'anchor') continue;
       if (entry[field] === deployment[schemeField]) continue;
       mismatches.push({
         file: configFile,
         pointer: `${pointer}/${field}`,
         message: `${describeValue(entry[field])} is not the ${schemeField} of the ${entry.scheme} scheme record, ${describeValue(deployment[schemeField])}`,
       });
+    }
+    if (isSui && typeof deployment['root_id'] === 'string' && /^0x[0-9a-f]{64}$/.test(deployment['root_id'])) {
+      const reg0 = deriveSuiRegistryId(hexToBytes(strip0x(deployment['root_id'])), 0n).address;
+      if (deployment['anchor'] !== reg0) {
+        mismatches.push({
+          file: configFile,
+          pointer: `${pointer}/anchor`,
+          message: `scheme ${entry.scheme} anchor ${describeValue(deployment['anchor'])} is not Registry #0 derived from root_id (${reg0})`,
+        });
+      }
     }
   }
 

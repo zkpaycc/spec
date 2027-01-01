@@ -15,9 +15,9 @@
     },
     {
       "name": "modules.json",
-      "sha256": "dde6d75ca1ae4f46ca41d935cd4e810dfbdabe348ebd83a9879842a85383a317",
-      "native_hash": "sui-package-digest:0x2f51b4a96f87d46d0766944114c70c1d4648d72dfc3f451d57776c3bc3ba19b4",
-      "bytes": 3874
+      "sha256": "49d659d1c99f0d6d51432981da7695663d784e404d829a1cd18d2035e5b8f0f9",
+      "native_hash": "sui-package-digest:0x6ff872f0baae43bdf09644c382bcd3752b0248ae0130b8f2f3e49aa168ca9415",
+      "bytes": 4449
     }
   ],
   "build": {
@@ -43,11 +43,12 @@
   "deployments": [
     {
       "caip2": "sui:testnet",
-      "anchor": "0xc5917c590dc622e957c1f83c6e888c81be8822aa5111312d7d460eb07f8e1788",
-      "package_id": "0x7722b724eea283751a6d47cb99ad8f03b28a880cf44d6e85f5e9e40be31cd856",
-      "deploy_tx": "9C5FuHmE5y8FKRy9tew4u3e8oqZU5AspqXjioMqSMi54",
-      "deploy_block": 424167036,
-      "verified_at": "2026-12-31T11:13:18Z"
+      "anchor": "0xc89e700917bfbe5b25f3893a3de88fa65e618a05680a28321efbb7d37ab527d6",
+      "package_id": "0xa9ece30c23be04afd72972f0defae5d5774083f3c31ca8e4f8ef14b57fb5518a",
+      "root_id": "0x368129d792a527d36f5169eaed36fca6fa682cb619324773212635a7474001e4",
+      "deploy_tx": "7BM4nsf59u3xM4q6FbQskDYh5B6qEtqQ4oMfGCyvVTSW",
+      "deploy_block": 424634057,
+      "verified_at": "2027-01-01T16:37:00Z"
     }
   ],
   "audits": [],

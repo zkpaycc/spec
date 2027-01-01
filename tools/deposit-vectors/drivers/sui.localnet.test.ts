@@ -47,6 +47,7 @@ interface CompiledPackage {
 
 interface Anchor {
   readonly packageId: string;
+  readonly rootId: string;
   readonly registryId: string;
 }
 
@@ -157,9 +158,19 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
       const created = await execute(publish);
       const packageId = created.get('package');
       if (packageId === undefined) throw new Error('The publish created no package');
+      const rootId = created.get(`${packageId}::deposit::Root`);
+      if (rootId === undefined) throw new Error('The publish created no Root');
       const registryId = created.get(`${packageId}::deposit::Registry`);
       if (registryId === undefined) throw new Error('The publish created no Registry');
-      return { packageId, registryId };
+      const capId = created.get(`${packageId}::deposit::FeeCollectorCap`);
+      if (capId === undefined) throw new Error('The publish created no FeeCollectorCap');
+      const createReg1 = new Transaction();
+      createReg1.moveCall({
+        target: `${packageId}::deposit::create_registry`,
+        arguments: [createReg1.object(rootId), createReg1.object(capId)],
+      });
+      await execute(createReg1);
+      return { packageId, rootId, registryId };
     }
 
     function buildTestCoin(): CompiledPackage {
@@ -195,13 +206,15 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
       await execute(tx);
     }
 
-    function generate({ packageId, registryId }: Anchor): Promise<DepositVectorFile> {
+    function generate({ packageId, rootId, registryId }: Anchor): Promise<DepositVectorFile> {
       const repoRoot = fs.mkdtempSync(path.join(tmpDir, 'spec-'));
       fs.mkdirSync(path.join(repoRoot, 'schemes'));
       fs.writeFileSync(
         path.join(repoRoot, 'schemes', 'sui-1.json'),
         JSON.stringify({
-          deployments: [{ caip2: NETWORK, anchor: registryId, package_id: packageId }],
+          deployments: [
+            { caip2: NETWORK, anchor: registryId, package_id: packageId, root_id: rootId },
+          ],
         }),
       );
       const { port } = history.address() as AddressInfo;
@@ -250,9 +263,12 @@ describe.skipIf(SUI_BIN === undefined || CONTRACTS_DIR === undefined)(
           ['native-coin-no-terms', 'verified'],
           ['native-balance-amount', 'verified'],
           ['every-term', 'verified'],
+          ['registry-1-coin', 'verified'],
+          ['registry-1-balance', 'verified'],
           ['leading-zero-destination', 'verified'],
           ['wrong-anchor-refused', 'unsupported'],
           ['foreign-package-refused', 'unsupported'],
+          ['forged-root-bcs-refused', 'unsupported'],
         ]);
         const merchant = file.cases.find((c) => c.name === 'leading-zero-destination')?.destination;
         const { balance } = await grpc.getBalance({ owner: merchant ?? '' });

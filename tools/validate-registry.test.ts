@@ -126,6 +126,20 @@ describe('createRegistryValidators', () => {
     ['a placeholder on an active deployment', 'scheme-deployment', { ...deployment, anchor: 'TBD-EVM-09' }, '/anchor'],
     ['a planned EVM deployment without a treasury', 'scheme-deployment', { ...plannedDeployment, treasury: undefined }, '/'],
     ['a Sui deployment without a package id', 'scheme-deployment', { ...suiDeployment, packageId: undefined }, '/'],
+    ['a Sui deployment without a root id', 'scheme-deployment', { ...suiDeployment, rootId: undefined }, '/'],
+    ['a Sui deployment without registries', 'scheme-deployment', { ...suiDeployment, registries: undefined }, '/'],
+    [
+      'a Sui deployment whose anchor is not in registries',
+      'scheme-deployment',
+      { ...suiDeployment, anchor: `0x${'1'.repeat(64)}` },
+      '/anchor',
+    ],
+    [
+      'a Sui deployment with a registry not derived from rootId',
+      'scheme-deployment',
+      { ...suiDeployment, registries: [suiDeployment['anchor'], `0x${'2'.repeat(64)}`] },
+      '/registries/1',
+    ],
     [
       'a treasury on Sui, where the fees stay in the contract',
       'scheme-deployment',

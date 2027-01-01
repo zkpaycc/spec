@@ -28,15 +28,15 @@ DIGEST_BYTES=$(node -p "[...Buffer.from('${DIGEST#0x}', 'hex')].join()")
 All four must hold. If one does not, stop: don't sweep, and don't send money to the id.
 
 1. The first 4 bytes of the chain identifier, decoded from base58, equal `networkRef`.
-2. The object `$ANCHOR` exists, is shared, and has the type `<PACKAGE_ID>::deposit::Registry`.
-3. One transaction created `<PACKAGE_ID>` and, right after it, `$ANCHOR`. Sui makes the id of a new object from its transaction: `blake2b256(0xf1 || transaction digest || n)`, where `n` is the number of ids that the transaction made before, as a little-endian `u64`. For the package `n` is 0. It is 1 when the transaction lists no gas coins, because an address balance pays then, and Sui first makes a coin of it. A list that starts with a reservation of an address balance has the same effect. Neither the Sui CLI nor the TypeScript SDK publishes that way, and the script refuses it.
+2. The object `$ANCHOR` exists, is shared, has the type `<PACKAGE_ID>::deposit::Registry`, and its BCS contents (`id || root || index`) satisfy `id === $ANCHOR` and `sui::derived_object::derive_address(root, index) === $ANCHOR`.
+3. One transaction created `<PACKAGE_ID>` and, right after it, `root` (the cold shared `Root`). Sui makes the id of a new object from its transaction: `blake2b256(0xf1 || transaction digest || n)`, where `n` is the number of ids that the transaction made before, as a little-endian `u64`. For the package `n` is 0. It is 1 when the transaction lists no gas coins, because an address balance pays then, and Sui first makes a coin of it. A list that starts with a reservation of an address balance has the same effect. Neither the Sui CLI nor the TypeScript SDK publishes that way, and the script refuses it.
 4. That transaction has no inputs and exactly two commands: `Publish` with the code of the `modules.json` whose SHA-256 is in `artifacts` of [`schemes/sui-1.json`](../schemes/sui-1.json), then `0x2::package::make_immutable` on its `Result(0)`. After any other transaction somebody may still be able to change the package, because an `UpgradeCap` can be hidden inside another object.
 
-`$ANCHOR` comes from the payment id, and nobody can make another transaction that gives the same id. So checks 3 and 4 hold even when the server that answers is lying.
+`$ANCHOR` comes from the payment id, `derived_object::derive_address(root, index)` binds it to `root`, and nobody can make another transaction that gives the same `root`. So checks 2, 3 and 4 hold even when the server that answers is lying.
 
-They prove what the contract does, not whose it is. Anyone can publish the same code, and a sweep there pays the merchant just the same, only the fee goes to somebody else. The packages of zkpay are in `deployments` of the same file.
+They prove what the contract does, not whose it is. Anyone can publish the same code, and a sweep there pays the merchant just the same, only the fee goes to somebody else. The packages and `root_id` values of zkpay are in `deployments` of the same file.
 
-The first command prints the 4 bytes for 1 after `Hex:`. The second shows the owner and the type for 2, and the type begins with the package id:
+The first command prints the 4 bytes for 1 after `Hex:`. The second shows the owner, the type, and the `root`/`index` fields for 2:
 
 ```sh
 sui client chain-identifier
@@ -44,7 +44,7 @@ sui client object "$ANCHOR" --json
 PACKAGE_ID=0x...
 ```
 
-The script for 3 and 4 prints `Pass` or the check that failed. It asks a GraphQL endpoint, because public full nodes drop the publish transaction after about two weeks:
+The script for 2, 3 and 4 prints `Pass` or the check that failed. It asks a GraphQL endpoint, because public full nodes drop the publish transaction after about two weeks:
 
 ```sh
 # On testnet: https://graphql.testnet.sui.io/graphql
@@ -59,26 +59,49 @@ import { normalizeSuiAddress, toHex } from '@mysten/sui/utils';
 import { blake2b } from '@noble/hashes/blake2.js';
 
 const packageId = normalizeSuiAddress(process.env.PACKAGE_ID);
-const query = `{ object(address: "${packageId}") { previousTransaction { transactionBcs } } }`;
+const anchor = normalizeSuiAddress(process.env.ANCHOR);
+const query = `{
+  registry: object(address: "${anchor}") { asMoveObject { contents { bcs } } }
+  pkg: object(address: "${packageId}") { previousTransaction { transactionBcs } }
+}`;
 const response = await fetch(process.env.GRAPHQL_URL, {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({ query }),
 });
-const transactionBcs = (await response.json()).data?.object?.previousTransaction?.transactionBcs;
-if (!transactionBcs) {
-  console.log('This server does not have the package or its transaction. Ask another one.');
+const data = (await response.json()).data;
+const regBcs = data?.registry?.asMoveObject?.contents?.bcs;
+const transactionBcs = data?.pkg?.previousTransaction?.transactionBcs;
+if (!regBcs || !transactionBcs) {
+  console.log('This server does not have the Registry, the package, or its publish transaction. Ask another one.');
   process.exit(1);
 }
-const transaction = Buffer.from(transactionBcs, 'base64');
-
+const raw = Buffer.from(regBcs, 'base64');
+if (raw.length !== 72) {
+  console.log('Fail: check 2 (unexpected Registry BCS length)');
+  process.exit(1);
+}
 const hash = (...parts) => blake2b(Buffer.concat(parts.map((part) => Buffer.from(part))), { dkLen: 32 });
+const id = `0x${toHex(raw.subarray(0, 32))}`;
+const rootBytes = raw.subarray(32, 64);
+const rootId = `0x${toHex(rootBytes)}`;
+const indexBytes = raw.subarray(64, 72);
+const u64KeyType = Buffer.from(
+  '0700000000000000000000000000000000000000000000000000000000000000020e646572697665645f6f626a65637410446572697665644f626a6563744b65790102',
+  'hex',
+);
+const derivedRegistry = `0x${toHex(hash([0xf0], rootBytes, [8, 0, 0, 0, 0, 0, 0, 0], indexBytes, u64KeyType))}`;
+if (id !== anchor || derivedRegistry !== anchor) {
+  console.log('Fail: check 2');
+  process.exit(1);
+}
+
+const transaction = Buffer.from(transactionBcs, 'base64');
 const digest = hash('TransactionData::', transaction);
 const createdId = (n) => `0x${toHex(hash([0xf1], digest, [n, 0, 0, 0, 0, 0, 0, 0]))}`;
 const { inputs, commands, gasData } = Transaction.from(transaction).getData();
 const packageIndex = gasData.payment.length === 0 ? 1 : 0;
-const isSameTransaction =
-  createdId(packageIndex) === packageId && createdId(packageIndex + 1) === process.env.ANCHOR;
+const isSameTransaction = createdId(packageIndex) === packageId && createdId(packageIndex + 1) === rootId;
 
 const { artifacts } = JSON.parse(readFileSync('schemes/sui-1.json', 'utf8'));
 const { sha256, native_hash } = artifacts.find(({ name }) => name === 'modules.json');

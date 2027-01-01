@@ -57,8 +57,8 @@ describe('checkSchemeDeployments', () => {
   });
 
   it.each([
-    ['anchor', 'anchor'],
     ['package_id', 'packageId'],
+    ['root_id', 'rootId'],
     ['deploy_tx', 'deployTx'],
     ['deploy_block', 'deployBlock'],
     ['treasury', 'treasury'],
@@ -70,6 +70,26 @@ describe('checkSchemeDeployments', () => {
 
     expect(checkSchemeDeployments(root)).toMatchObject([
       { file: CONFIG_FILE, pointer: expect.stringMatching(new RegExp(`/${registryField}$`)) as string },
+    ]);
+  });
+
+  it('allows registry anchor to point at another shard derived from the same root', () => {
+    editSuiTestnetDeployment((entry) => {
+      const registries = entry['registries'] as string[];
+      return { ...entry, anchor: registries[1] };
+    });
+
+    expect(checkSchemeDeployments(root)).toEqual([]);
+  });
+
+  it('reports a scheme anchor that is not Registry #0 of root_id', () => {
+    edit(SCHEME, (record) => {
+      const [deployment] = record['deployments'] as JsonObject[];
+      return { ...record, deployments: [{ ...deployment, anchor: `0x${'22'.repeat(32)}` }] };
+    });
+
+    expect(checkSchemeDeployments(root)).toMatchObject([
+      { file: CONFIG_FILE, pointer: expect.stringMatching(/\/anchor$/) as string },
     ]);
   });
 

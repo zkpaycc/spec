@@ -226,6 +226,7 @@ export async function verifySolanaFile(file: DepositVectorFile, rpcUrls: readonl
 interface RecordedSuiObject {
   readonly type?: string;
   readonly ownerType?: string;
+  readonly bcs?: string;
 }
 
 async function verifySuiObject(
@@ -237,11 +238,11 @@ async function verifySuiObject(
   const live = await graphql<{
     object: {
       owner?: { __typename?: string };
-      asMoveObject?: { contents?: { type?: { repr?: string } } };
+      asMoveObject?: { contents?: { type?: { repr?: string }; bcs?: string } };
     } | null;
   }>(
     graphqlUrl,
-    'query($id: SuiAddress!) { object(address: $id) { owner { __typename } asMoveObject { contents { type { repr } } } } }',
+    'query($id: SuiAddress!) { object(address: $id) { owner { __typename } asMoveObject { contents { type { repr } bcs } } } }',
     { id: objectId },
   );
   if (recorded === null) {
@@ -251,7 +252,8 @@ async function verifySuiObject(
   if (
     live.object === null ||
     live.object.asMoveObject?.contents?.type?.repr !== recorded.type ||
-    live.object.owner?.__typename !== recorded.ownerType
+    live.object.owner?.__typename !== recorded.ownerType ||
+    (recorded.bcs !== undefined && live.object.asMoveObject?.contents?.bcs !== recorded.bcs)
   ) {
     throw new Error(`${label} chainRead object ${objectId} drifted`);
   }
@@ -355,7 +357,9 @@ export async function verifySuiFile(file: DepositVectorFile, graphqlUrl: string)
         throw new Error(`${label} chainRead publish of ${packageId} drifted`);
       }
     }
-    for (const proof of provedBy) await verifySuiProof(c, proof, file.anchor, graphqlUrl);
+    const caseRegistry =
+      typeof c.extras?.['registryId'] === 'string' ? c.extras['registryId'] : file.anchor;
+    for (const proof of provedBy) await verifySuiProof(c, proof, caseRegistry, graphqlUrl);
   }
 }
 
