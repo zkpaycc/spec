@@ -22,10 +22,10 @@ function buildImmutablePublish(code: PublishedCode): Transaction {
 /** Without gas coins an address balance pays. Sui then makes a coin of it before the package. */
 export function derivePublishedIds(transaction: Uint8Array): SuiDeployment {
   const { payment } = Transaction.from(transaction).getData().gasData;
-  const packageNumber = payment?.length === 0 ? 1 : 0;
+  const packageIndex = payment?.length === 0 ? 1 : 0;
   return {
-    packageId: deriveSuiCreatedId(transaction, packageNumber),
-    registryId: deriveSuiCreatedId(transaction, packageNumber + 1),
+    packageId: deriveSuiCreatedId(transaction, packageIndex),
+    registryId: deriveSuiCreatedId(transaction, packageIndex + 1),
   };
 }
 

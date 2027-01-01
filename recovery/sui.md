@@ -76,9 +76,9 @@ const hash = (...parts) => blake2b(Buffer.concat(parts.map((part) => Buffer.from
 const digest = hash('TransactionData::', transaction);
 const createdId = (n) => `0x${toHex(hash([0xf1], digest, [n, 0, 0, 0, 0, 0, 0, 0]))}`;
 const { inputs, commands, gasData } = Transaction.from(transaction).getData();
-const packageNumber = gasData.payment.length === 0 ? 1 : 0;
+const packageIndex = gasData.payment.length === 0 ? 1 : 0;
 const isSameTransaction =
-  createdId(packageNumber) === packageId && createdId(packageNumber + 1) === process.env.ANCHOR;
+  createdId(packageIndex) === packageId && createdId(packageIndex + 1) === process.env.ANCHOR;
 
 const { artifacts } = JSON.parse(readFileSync('schemes/sui-1.json', 'utf8'));
 const { sha256, native_hash } = artifacts.find(({ name }) => name === 'modules.json');

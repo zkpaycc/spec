@@ -334,13 +334,13 @@ export function deriveSuiDeposit(
   return { raw, address: `0x${bytesToHex(raw)}` };
 }
 
-/** The id of the object that a transaction created after `count` others. */
-export function deriveSuiCreatedId(transaction: Uint8Array, count: number): string {
+/** The id of the object that a transaction created at `index`, counted from 0. */
+export function deriveSuiCreatedId(transaction: Uint8Array, index: number): string {
   const digest = blake2b(
     concatBytes(new TextEncoder().encode('TransactionData::'), transaction),
     { dkLen: 32 },
   );
-  const preimage = concatBytes(new Uint8Array([0xf1]), digest, encodeU64Le(count));
+  const preimage = concatBytes(new Uint8Array([0xf1]), digest, encodeU64Le(index));
   return `0x${bytesToHex(blake2b(preimage, { dkLen: 32 }))}`;
 }
 

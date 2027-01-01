@@ -61,6 +61,7 @@ function recordedFile(provedBy: readonly ProofEntry[] = [], coin?: string): Depo
 }
 
 describe('verifySuiFile', () => {
+  let liveChainId: string;
   let liveRegistry: object | null;
   let livePublish: string | undefined;
   let liveEffects: object;
@@ -73,6 +74,7 @@ describe('verifySuiFile', () => {
   }
 
   beforeEach(() => {
+    liveChainId = CHAIN_ID;
     liveRegistry = registryOf(PACKAGE, 'Shared');
     livePublish = PUBLISH;
     vi.stubGlobal('fetch', (_url: string, init: { body: string }) => {
@@ -80,7 +82,7 @@ describe('verifySuiFile', () => {
         variables: { id?: string; digest?: string };
       };
       const data = {
-        chainIdentifier: CHAIN_ID,
+        chainIdentifier: liveChainId,
         ...(variables.id === undefined ? {} : { object: liveObject(variables.id) }),
         ...(variables.digest === undefined ? {} : { transaction: { effects: liveEffects } }),
       };
@@ -106,6 +108,12 @@ describe('verifySuiFile', () => {
     liveRegistry = registry;
 
     await expect(verify(recordedFile())).rejects.toThrow(/drifted/);
+  });
+
+  it('refuses a file that was recorded on another network', async () => {
+    liveChainId = '4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S';
+
+    await expect(verify(recordedFile())).rejects.toThrow(/chainIdentifier drifted/);
   });
 
   it('refuses a file whose live publish is another transaction', async () => {

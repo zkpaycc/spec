@@ -25,19 +25,19 @@ const makeImmutable = (tx: Transaction, cap: TransactionObjectArgument): void =>
   tx.moveCall({ target: '0x2::package::make_immutable', arguments: [cap] });
 };
 
-const createdBy = (transaction: Uint8Array, packageNumber = 0) => ({
-  packageId: deriveSuiCreatedId(transaction, packageNumber),
-  registryId: deriveSuiCreatedId(transaction, packageNumber + 1),
+const createdBy = (transaction: Uint8Array, packageIndex = 0) => ({
+  packageId: deriveSuiCreatedId(transaction, packageIndex),
+  registryId: deriveSuiCreatedId(transaction, packageIndex + 1),
 });
 
 describe('readPublishedCode', () => {
   it.each([
     ['a coin paid the gas', [GAS_COIN], 0],
     ['an address balance paid the gas', [], 1],
-  ])('returns the code when %s', async (_case, gasCoins, packageNumber) => {
+  ])('returns the code when %s', async (_case, gasCoins, packageIndex) => {
     const publish = await buildPublish(makeImmutable, gasCoins);
 
-    expect(readPublishedCode(publish, createdBy(publish, packageNumber))).toMatchObject(CODE);
+    expect(readPublishedCode(publish, createdBy(publish, packageIndex))).toMatchObject(CODE);
   });
 
   it.each(['packageId', 'registryId'])('refuses a %s of another transaction', async (name) => {
@@ -51,10 +51,10 @@ describe('readPublishedCode', () => {
   it.each([
     ['Registry as the package and the FeeCollectorCap as the Registry', [GAS_COIN], 1],
     ['gas coin as the package and the package as the Registry', [], 0],
-  ])('refuses the %s', async (_case, gasCoins, packageNumber) => {
+  ])('refuses the %s', async (_case, gasCoins, packageIndex) => {
     const publish = await buildPublish(makeImmutable, gasCoins);
 
-    expect(() => readPublishedCode(publish, createdBy(publish, packageNumber))).toThrow(
+    expect(() => readPublishedCode(publish, createdBy(publish, packageIndex))).toThrow(
       /did not create/,
     );
   });
@@ -81,9 +81,19 @@ describe('readPublishedCode', () => {
       },
     ],
     [
-      'calls another function',
+      'calls make_immutable of another package',
       (tx, cap) => {
         tx.moveCall({ target: '0x3::package::make_immutable', arguments: [cap] });
+      },
+    ],
+    [
+      'shares the cap',
+      (tx, cap) => {
+        tx.moveCall({
+          target: '0x2::transfer::public_share_object',
+          typeArguments: ['0x2::package::UpgradeCap'],
+          arguments: [cap],
+        });
       },
     ],
   ])('refuses a publish that %s', async (_case, handleCap) => {
