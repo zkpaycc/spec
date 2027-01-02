@@ -44,8 +44,10 @@ interface SchemeDeploymentShape {
   readonly scheme: string;
   readonly status: string;
   readonly anchor: string;
+  readonly packageId?: string;
   readonly rootId?: string;
   readonly registries?: readonly string[];
+  readonly treasury?: string;
 }
 
 const SUI_HEX_RE = /^0x[0-9a-f]{64}$/;
@@ -56,18 +58,49 @@ function checkSuiDeploymentInvariants(
   file: string,
   pointer: string,
 ): RegistryValidationFailure[] {
-  if (!dep.scheme.startsWith('sui/') || dep.status === 'planned') return [];
+  if (dep.scheme !== 'sui/1') return [];
   const failures: RegistryValidationFailure[] = [];
-  if (typeof dep.rootId !== 'string' || !SUI_HEX_RE.test(dep.rootId)) {
+  if (dep.treasury !== undefined) {
+    failures.push({
+      file,
+      pointer: `${pointer}/treasury`,
+      message: 'sui/1 deployments must not set treasury (fees stay in the contract)',
+    });
+  }
+  if (dep.packageId === undefined) {
+    failures.push({
+      file,
+      pointer: `${pointer}/packageId`,
+      message: 'sui/1 deployments require packageId',
+    });
+  }
+  if (dep.rootId === undefined) {
     failures.push({
       file,
       pointer: `${pointer}/rootId`,
-      message: 'sui deployment rootId must be a normalized 32-byte lowercase hex address',
+      message: 'sui/1 deployments require rootId',
     });
+  }
+  if (dep.registries === undefined || dep.registries.length === 0) {
+    failures.push({
+      file,
+      pointer: `${pointer}/registries`,
+      message: 'sui/1 deployments require registries',
+    });
+  }
+  if (dep.status === 'planned') return failures;
+  if (typeof dep.rootId !== 'string' || !SUI_HEX_RE.test(dep.rootId)) {
+    if (dep.rootId !== undefined) {
+      failures.push({
+        file,
+        pointer: `${pointer}/rootId`,
+        message: 'sui deployment rootId must be a normalized 32-byte lowercase hex address',
+      });
+    }
     return failures;
   }
   const registries = dep.registries ?? [];
-  if (!registries.includes(dep.anchor)) {
+  if (registries.length > 0 && !registries.includes(dep.anchor)) {
     failures.push({
       file,
       pointer: `${pointer}/anchor`,
@@ -172,11 +205,11 @@ function checkNetworkRefCaip2Consistency(
   const pointer = `${basePointer}/caip2`;
 
   if (network.family === 'eip155') {
-    if (bytes.length > 8 || bytes[0] === 0) {
+    if (bytes.length === 0 || bytes.length > 32 || bytes[0] === 0) {
       failures.push({
         file,
         pointer: `${basePointer}/networkRef`,
-        message: 'eip155 networkRef must be a minimal big-endian positive chain ID (no leading 0x00 byte, 1..8 bytes)',
+        message: 'eip155 networkRef must be a minimal big-endian positive chain ID (no leading 0x00 byte, 1..32 bytes)',
       });
       return failures;
     }
@@ -539,8 +572,60 @@ export function createRegistryValidators(): RegistryValidatorBundle {
   };
 }
 
-const ALLOWED_DATA_FILES = new Set(['config.json', 'public-rpcs.json']);
+const ALLOWED_DATA_FILES = new Set(['config.json', 'gas-profiles.json', 'public-rpcs.json']);
 const TBD_RE = /^TBD-[A-Z]+-[0-9]{2}$/;
+
+function checkFinalityInvariants(
+  finality: {
+    readonly kind: string;
+    readonly value: string | number | null;
+    readonly reorgWindow: number | string;
+    readonly blockTimeMs?: number;
+    readonly estimatedSeconds?: number;
+  },
+  file: string,
+  basePtr: string,
+): RegistryValidationFailure[] {
+  const failures: RegistryValidationFailure[] = [];
+  const { kind, value, reorgWindow, blockTimeMs, estimatedSeconds } = finality;
+  if (kind === 'depth') {
+    if (typeof value !== 'number') {
+      failures.push({
+        file,
+        pointer: `${basePtr}/value`,
+        message: 'depth finality requires a numeric integer value',
+      });
+    }
+    if (typeof blockTimeMs !== 'number') {
+      failures.push({
+        file,
+        pointer: `${basePtr}/blockTimeMs`,
+        message: 'depth finality requires numeric blockTimeMs so estimatedSeconds can be derived',
+      });
+    }
+    if (estimatedSeconds !== undefined) {
+      failures.push({
+        file,
+        pointer: `${basePtr}/estimatedSeconds`,
+        message: 'estimatedSeconds must be omitted on depth finality in config.json (it is derived from value * blockTimeMs)',
+      });
+    }
+    if (typeof value === 'number' && typeof reorgWindow === 'number' && reorgWindow < value) {
+      failures.push({
+        file,
+        pointer: `${basePtr}/reorgWindow`,
+        message: `reorgWindow (${String(reorgWindow)}) must be >= depth value (${String(value)})`,
+      });
+    }
+  } else if (!TBD_RE.test(kind) && typeof estimatedSeconds !== 'number') {
+    failures.push({
+      file,
+      pointer: `${basePtr}/estimatedSeconds`,
+      message: `finality kind "${kind}" requires numeric estimatedSeconds`,
+    });
+  }
+  return failures;
+}
 
 function checkConfigInvariants(raw: RawRegistryConfig, file: string): RegistryValidationFailure[] {
   const failures: RegistryValidationFailure[] = [];
@@ -564,48 +649,17 @@ function checkConfigInvariants(raw: RawRegistryConfig, file: string): RegistryVa
     }
     seenChainIds.add(chain.id);
 
-    const { kind, value, reorgWindow, blockTimeMs, estimatedSeconds } = chain.finality;
-    if (kind === 'depth') {
-      if (typeof value !== 'number') {
-        failures.push({
-          file,
-          pointer: `${chainPtr}/finality/value`,
-          message: 'depth finality requires a numeric integer value',
-        });
-      }
-      if (typeof blockTimeMs !== 'number') {
-        failures.push({
-          file,
-          pointer: `${chainPtr}/finality/blockTimeMs`,
-          message: 'depth finality requires numeric blockTimeMs so estimatedSeconds can be derived',
-        });
-      }
-      if (estimatedSeconds !== undefined) {
-        failures.push({
-          file,
-          pointer: `${chainPtr}/finality/estimatedSeconds`,
-          message: 'estimatedSeconds must be omitted on depth finality in config.json (it is derived from value * blockTimeMs)',
-        });
-      }
-      if (typeof value === 'number' && typeof reorgWindow === 'number' && reorgWindow < value) {
-        failures.push({
-          file,
-          pointer: `${chainPtr}/finality/reorgWindow`,
-          message: `reorgWindow (${String(reorgWindow)}) must be >= depth value (${String(value)})`,
-        });
-      }
-    } else if (!TBD_RE.test(kind) && typeof estimatedSeconds !== 'number') {
-      failures.push({
-        file,
-        pointer: `${chainPtr}/finality/estimatedSeconds`,
-        message: `finality kind "${kind}" requires numeric estimatedSeconds`,
-      });
-    }
+    failures.push(...checkFinalityInvariants(chain.finality, file, `${chainPtr}/finality`));
 
     for (let ni = 0; ni < chain.networks.length; ni += 1) {
       const net = chain.networks[ni];
       if (net === undefined) continue;
       const netPtr = `${chainPtr}/networks/${String(ni)}`;
+      if (net.finality !== undefined) {
+        failures.push(
+          ...checkFinalityInvariants({ ...chain.finality, ...net.finality }, file, `${netPtr}/finality`),
+        );
+      }
       if (seenCaip2.has(net.caip2)) {
         failures.push({
           file,
@@ -675,7 +729,7 @@ export function validateRegistryDataDir(dataDir: string): RegistryValidationResu
       failures.push({
         file,
         pointer: '/',
-        message: 'is not allowed in registry/data/ (only config.json and public-rpcs.json are permitted)',
+        message: 'is not allowed in registry/data/ (only config.json, gas-profiles.json, and public-rpcs.json are permitted)',
       });
     }
   }

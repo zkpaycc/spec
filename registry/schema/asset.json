@@ -11,6 +11,7 @@
     "contract",
     "decimals",
     "symbol",
+    "name",
     "sweepThreshold"
   ],
   "propertyNames": {
@@ -88,6 +89,29 @@
     }
   },
   "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": ["standard"],
+        "properties": {
+          "standard": { "const": "native" }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "contract": { "type": "null" }
+        }
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "contract": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  ],
   "$defs": {
     "tbdPlaceholder": {
       "type": "string",

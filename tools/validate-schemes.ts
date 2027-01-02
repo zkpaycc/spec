@@ -213,12 +213,22 @@ export function validateSchemeRecord(
       });
     }
     seenDeployments.add(deployment.caip2);
-    if (deployment.treasury !== record.treasury) {
-      failures.push({
-        file,
-        pointer: `/deployments/${String(i)}/treasury`,
-        message: `${describeValue(deployment.treasury)} is not the treasury of the scheme, ${describeValue(record.treasury)}`,
-      });
+    if (record.scheme === 'sui/1') {
+      if (deployment.treasury !== undefined) {
+        failures.push({
+          file,
+          pointer: `/deployments/${String(i)}/treasury`,
+          message: `${describeValue(deployment.treasury)} is not allowed on sui/1 deployments (fees stay in the contract)`,
+        });
+      }
+    } else if (record.treasury !== undefined && record.treasury !== null) {
+      if (deployment.treasury !== record.treasury) {
+        failures.push({
+          file,
+          pointer: `/deployments/${String(i)}/treasury`,
+          message: `${describeValue(deployment.treasury)} is not the treasury of the scheme, ${describeValue(record.treasury)}`,
+        });
+      }
     }
     if (familyName === 'sui' && deployment.root_id !== undefined) {
       if (!/^0x[0-9a-f]{64}$/.test(deployment.root_id)) {
