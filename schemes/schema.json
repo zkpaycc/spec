@@ -582,6 +582,8 @@
         "package_id": { "type": "string", "minLength": 1 },
         "root_id": { "type": "string", "minLength": 1 },
         "treasury": { "type": "string", "minLength": 1 },
+        "canonical_forwarder": { "type": "string", "minLength": 1 },
+        "artifact": { "type": "string", "minLength": 1 },
         "verified_at": { "type": "string", "format": "date-time" },
         "explorer_verification": {
           "type": "array",

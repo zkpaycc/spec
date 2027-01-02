@@ -144,107 +144,10 @@
     },
     "fees": {
       "type": "object",
-      "description": "Optional per-network fee model metadata (e.g. eip1559, l1FeeMethod).",
+      "description": "Optional per-network runtime fee model metadata (e.g. eip1559, l1FeeMethod, l1FeeOracle, l1DataBytes, maxFeePerGas).",
       "propertyNames": {
         "not": {
           "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
-        }
-      },
-      "additionalProperties": true
-    },
-    "schemes": {
-      "type": "object",
-      "description": "Optional per-scheme network cost inputs (e.g. schemes['eip155/1'].sweepGas, schemes['solana/1'].sweepCost, schemes['sui/1'].sweepCost).",
-      "propertyNames": {
-        "pattern": "^[a-z0-9]+/[0-9]+$"
-      },
-      "properties": {
-        "eip155/1": {
-          "type": "object",
-          "properties": {
-            "sweepGas": {
-              "type": "object",
-              "required": ["firstSweep", "repeatSweep", "extraAsset", "l1DataBytes"],
-              "additionalProperties": false,
-              "properties": {
-                "firstSweep": { "type": "integer", "minimum": 1 },
-                "repeatSweep": { "type": "integer", "minimum": 1 },
-                "extraAsset": { "type": "integer", "minimum": 1 },
-                "l1DataBytes": { "type": "integer", "minimum": 0 }
-              }
-            }
-          },
-          "additionalProperties": true
-        },
-        "solana/1": {
-          "type": "object",
-          "properties": {
-            "sweepCost": {
-              "type": "object",
-              "required": [
-                "nativeCu",
-                "classicTokenCreateAtaCu",
-                "classicTokenExistingAtaCu",
-                "token2022CreateAtaCu",
-                "token2022ExistingAtaCu",
-                "classicAtaSizeBytes",
-                "token2022AtaBaseSizeBytes"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "nativeCu": { "type": "integer", "minimum": 1 },
-                "classicTokenCreateAtaCu": { "type": "integer", "minimum": 1 },
-                "classicTokenExistingAtaCu": { "type": "integer", "minimum": 1 },
-                "token2022CreateAtaCu": { "type": "integer", "minimum": 1 },
-                "token2022ExistingAtaCu": { "type": "integer", "minimum": 1 },
-                "classicAtaSizeBytes": { "type": "integer", "minimum": 165 },
-                "token2022AtaBaseSizeBytes": { "type": "integer", "minimum": 165 }
-              }
-            }
-          },
-          "additionalProperties": true
-        },
-        "sui/1": {
-          "type": "object",
-          "properties": {
-            "sweepCost": {
-              "type": "object",
-              "required": [
-                "singleCoinsComputationMist",
-                "singleCoinsStorageMist",
-                "singleCoinsRebateMist",
-                "singleCoinsNetMist",
-                "singleBalanceComputationMist",
-                "singleBalanceStorageMist",
-                "singleBalanceRebateMist",
-                "singleBalanceNetMist",
-                "batch10CoinsNetPerSweepMist",
-                "batch10BalanceNetPerSweepMist",
-                "accumulatorWritesPerCoinsSweep",
-                "accumulatorWritesPerBalanceSweep",
-                "eventsPerSweep",
-                "maxSweepsPerPtb"
-              ],
-              "additionalProperties": false,
-              "properties": {
-                "singleCoinsComputationMist": { "type": "integer", "minimum": 1 },
-                "singleCoinsStorageMist": { "type": "integer", "minimum": 0 },
-                "singleCoinsRebateMist": { "type": "integer", "minimum": 0 },
-                "singleCoinsNetMist": { "type": "integer", "minimum": 1 },
-                "singleBalanceComputationMist": { "type": "integer", "minimum": 1 },
-                "singleBalanceStorageMist": { "type": "integer", "minimum": 0 },
-                "singleBalanceRebateMist": { "type": "integer", "minimum": 0 },
-                "singleBalanceNetMist": { "type": "integer", "minimum": 1 },
-                "batch10CoinsNetPerSweepMist": { "type": "integer", "minimum": 1 },
-                "batch10BalanceNetPerSweepMist": { "type": "integer", "minimum": 1 },
-                "accumulatorWritesPerCoinsSweep": { "type": "integer", "minimum": 0 },
-                "accumulatorWritesPerBalanceSweep": { "type": "integer", "minimum": 0 },
-                "eventsPerSweep": { "type": "integer", "minimum": 1 },
-                "maxSweepsPerPtb": { "type": "integer", "minimum": 1, "maximum": 512 }
-              }
-            }
-          },
-          "additionalProperties": true
         }
       },
       "additionalProperties": true
@@ -261,6 +164,35 @@
     }
   },
   "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": ["finality"],
+        "properties": {
+          "finality": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": { "not": { "$ref": "#/$defs/tbdPlaceholder" } }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "finality": {
+            "type": "object",
+            "required": ["estimatedSeconds"],
+            "properties": {
+              "estimatedSeconds": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "tbdPlaceholder": {
       "type": "string",

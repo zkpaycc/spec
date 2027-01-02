@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "note": "Non-hashed gas and compute benchmark measurements moved out of canonical snapshot.json.",
+  "networks": {
+    "eip155:1": {
+      "schemes": {
+        "eip155/1": {
+          "sweepGas": {
+            "firstSweep": 138345,
+            "repeatSweep": 72710,
+            "extraAsset": 56771,
+            "l1DataBytes": 0
+          }
+        }
+      },
+      "source": "Gas used on a fork of Ethereum at block 26,742,560 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-30"
+    },
+    "eip155:11155111": {
+      "schemes": {
+        "eip155/1": {
+          "sweepGas": {
+            "firstSweep": 487875,
+            "repeatSweep": 83991,
+            "extraAsset": 153141,
+            "l1DataBytes": 0
+          }
+        }
+      },
+      "source": "Gas used on a fork of Ethereum at block 26,742,560 under the amsterdam rules, measured with Anvil 1.11.0 on 2026-12-30"
+    },
+    "eip155:8453": {
+      "schemes": {
+        "eip155/1": {
+          "sweepGas": {
+            "firstSweep": 138056,
+            "repeatSweep": 72421,
+            "extraAsset": 56482,
+            "l1DataBytes": 224
+          }
+        }
+      },
+      "source": "Gas used on a fork of Base at block 77,183,337 under Base's own rules, measured with Anvil 1.11.0 on 2026-12-30"
+    },
+    "eip155:84532": {
+      "schemes": {
+        "eip155/1": {
+          "sweepGas": {
+            "firstSweep": 138056,
+            "repeatSweep": 72421,
+            "extraAsset": 56482,
+            "l1DataBytes": 224
+          }
+        }
+      },
+      "source": "Gas used on a fork of Base at block 77,183,337 under Base's own rules, measured with Anvil 1.11.0 on 2026-12-30"
+    },
+    "eip155:56": {
+      "schemes": {
+        "eip155/1": {
+          "sweepGas": {
+            "firstSweep": 133454,
+            "repeatSweep": 67819,
+            "extraAsset": 51880,
+            "l1DataBytes": 0
+          }
+        }
+      },
+      "source": "Gas used on a fork of BNB Smart Chain at block 142,352,956 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-30"
+    },
+    "eip155:97": {
+      "schemes": {
+        "eip155/1": {
+          "sweepGas": {
+            "firstSweep": 131001,
+            "repeatSweep": 57466,
+            "extraAsset": 51880,
+            "l1DataBytes": 0
+          }
+        }
+      },
+      "source": "Gas used on a fork of BNB Smart Chain at block 142,352,956 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-30"
+    },
+    "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp": {
+      "schemes": {
+        "solana/1": {
+          "sweepCost": {
+            "nativeCu": 5329,
+            "classicTokenCreateAtaCu": 22680,
+            "classicTokenExistingAtaCu": 13599,
+            "token2022CreateAtaCu": 28975,
+            "token2022ExistingAtaCu": 17483,
+            "classicAtaSizeBytes": 165,
+            "token2022AtaBaseSizeBytes": 170
+          }
+        }
+      },
+      "source": "Measured with sweeps on devnet on 2026-12-30, with bump 255 for the deposit and both token accounts. Each lower bump adds 1,500 units, and 3,000 for the merchant's token account"
+    },
+    "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1": {
+      "schemes": {
+        "solana/1": {
+          "sweepCost": {
+            "nativeCu": 5329,
+            "classicTokenCreateAtaCu": 22680,
+            "classicTokenExistingAtaCu": 13599,
+            "token2022CreateAtaCu": 28975,
+            "token2022ExistingAtaCu": 17483,
+            "classicAtaSizeBytes": 165,
+            "token2022AtaBaseSizeBytes": 170
+          }
+        }
+      },
+      "source": "Measured with sweeps on devnet on 2026-12-30, with bump 255 for the deposit and both token accounts. Each lower bump adds 1,500 units, and 3,000 for the merchant's token account"
+    },
+    "sui:mainnet": {
+      "schemes": {
+        "sui/1": {
+          "sweepCost": {
+            "singleCoinsComputationMist": 1000000,
+            "singleCoinsStorageMist": 5092000,
+            "singleCoinsRebateMist": 5091491,
+            "singleCoinsNetMist": 1000509,
+            "singleBalanceComputationMist": 1000000,
+            "singleBalanceStorageMist": 5092000,
+            "singleBalanceRebateMist": 4103590,
+            "singleBalanceNetMist": 1988410,
+            "batch10CoinsNetPerSweepMist": 100140,
+            "batch10BalanceNetPerSweepMist": 1088041,
+            "accumulatorWritesPerCoinsSweep": 0,
+            "accumulatorWritesPerBalanceSweep": 1,
+            "eventsPerSweep": 1,
+            "maxSweepsPerPtb": 20
+          }
+        }
+      },
+      "source": "Measured with sweeps on testnet on 2026-12-31, protocol 147"
+    },
+    "sui:testnet": {
+      "schemes": {
+        "sui/1": {
+          "sweepCost": {
+            "singleCoinsComputationMist": 1000000,
+            "singleCoinsStorageMist": 5092000,
+            "singleCoinsRebateMist": 5091491,
+            "singleCoinsNetMist": 1000509,
+            "singleBalanceComputationMist": 1000000,
+            "singleBalanceStorageMist": 5092000,
+            "singleBalanceRebateMist": 4103590,
+            "singleBalanceNetMist": 1988410,
+            "batch10CoinsNetPerSweepMist": 100140,
+            "batch10BalanceNetPerSweepMist": 1088041,
+            "accumulatorWritesPerCoinsSweep": 0,
+            "accumulatorWritesPerBalanceSweep": 1,
+            "eventsPerSweep": 1,
+            "maxSweepsPerPtb": 20
+          }
+        }
+      },
+      "source": "Measured with sweeps on testnet on 2026-12-31, protocol 147"
+    }
+  }
+}

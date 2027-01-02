@@ -26,16 +26,6 @@
             "eip8037Rules": false,
             "nickProxy": "present"
           },
-          "schemes": {
-            "eip155/1": {
-              "sweepGas": {
-                "firstSweep": 138345,
-                "repeatSweep": 72710,
-                "extraAsset": 56771,
-                "l1DataBytes": 0
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://etherscan.io",
@@ -44,8 +34,7 @@
             }
           ],
           "sources": {
-            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of Ethereum at block 26,742,560 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-30"
+            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20"
           },
           "deployments": [
             {
@@ -98,16 +87,6 @@
             "eip8037Rules": true,
             "nickProxy": "present"
           },
-          "schemes": {
-            "eip155/1": {
-              "sweepGas": {
-                "firstSweep": 487875,
-                "repeatSweep": 83991,
-                "extraAsset": 153141,
-                "l1DataBytes": 0
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://sepolia.etherscan.io",
@@ -116,8 +95,7 @@
             }
           ],
           "sources": {
-            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of Ethereum at block 26,742,560 under the amsterdam rules, measured with Anvil 1.11.0 on 2026-12-30"
+            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20"
           },
           "deployments": [
             {
@@ -165,7 +143,8 @@
       "fees": {
         "eip1559": true,
         "l1FeeMethod": "opGasPriceOracle",
-        "l1FeeOracle": "0x420000000000000000000000000000000000000F"
+        "l1FeeOracle": "0x420000000000000000000000000000000000000F",
+        "l1DataBytes": 224
       },
       "networks": [
         {
@@ -179,16 +158,6 @@
             "eip8037Rules": false,
             "nickProxy": "present"
           },
-          "schemes": {
-            "eip155/1": {
-              "sweepGas": {
-                "firstSweep": 138056,
-                "repeatSweep": 72421,
-                "extraAsset": 56482,
-                "l1DataBytes": 224
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://basescan.org",
@@ -197,8 +166,7 @@
             }
           ],
           "sources": {
-            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of Base at block 77,183,337 under Base's own rules, measured with Anvil 1.11.0 on 2026-12-30"
+            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20"
           },
           "deployments": [
             {
@@ -242,16 +210,6 @@
             "eip8037Rules": false,
             "nickProxy": "present"
           },
-          "schemes": {
-            "eip155/1": {
-              "sweepGas": {
-                "firstSweep": 138056,
-                "repeatSweep": 72421,
-                "extraAsset": 56482,
-                "l1DataBytes": 224
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://sepolia.basescan.org",
@@ -260,8 +218,7 @@
             }
           ],
           "sources": {
-            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of Base at block 77,183,337 under Base's own rules, measured with Anvil 1.11.0 on 2026-12-30"
+            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20"
           },
           "deployments": [
             {
@@ -323,16 +280,6 @@
             "eip8037Rules": false,
             "nickProxy": "present"
           },
-          "schemes": {
-            "eip155/1": {
-              "sweepGas": {
-                "firstSweep": 133454,
-                "repeatSweep": 67819,
-                "extraAsset": 51880,
-                "l1DataBytes": 0
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://bscscan.com",
@@ -341,8 +288,7 @@
             }
           ],
           "sources": {
-            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of BNB Smart Chain at block 142,352,956 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-30"
+            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20"
           },
           "deployments": [
             {
@@ -395,16 +341,6 @@
             "eip8037Rules": false,
             "nickProxy": "present"
           },
-          "schemes": {
-            "eip155/1": {
-              "sweepGas": {
-                "firstSweep": 131001,
-                "repeatSweep": 57466,
-                "extraAsset": 51880,
-                "l1DataBytes": 0
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://testnet.bscscan.com",
@@ -413,8 +349,7 @@
             }
           ],
           "sources": {
-            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20",
-            "sweepGas": "Gas used on a fork of BNB Smart Chain at block 142,352,956 under the osaka rules, measured with Anvil 1.11.0 on 2026-12-30"
+            "capabilities": "Read from the chain by tools/probe-network.ts on 2026-12-20"
           },
           "deployments": [
             {
@@ -459,19 +394,6 @@
           "name": "Solana",
           "testnet": false,
           "capabilities": {},
-          "schemes": {
-            "solana/1": {
-              "sweepCost": {
-                "nativeCu": 5329,
-                "classicTokenCreateAtaCu": 22680,
-                "classicTokenExistingAtaCu": 13599,
-                "token2022CreateAtaCu": 28975,
-                "token2022ExistingAtaCu": 17483,
-                "classicAtaSizeBytes": 165,
-                "token2022AtaBaseSizeBytes": 170
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://solscan.io",
@@ -480,8 +402,7 @@
             }
           ],
           "sources": {
-            "networkRef": "Verified via getGenesisHash on 2026-12-20",
-            "sweepCost": "Measured with sweeps on devnet on 2026-12-30, with bump 255 for the deposit and both token accounts. Each lower bump adds 1,500 units, and 3,000 for the merchant's token account"
+            "networkRef": "Verified via getGenesisHash on 2026-12-20"
           },
           "deployments": [],
           "assets": [
@@ -523,19 +444,6 @@
           "name": "Solana Devnet",
           "testnet": true,
           "capabilities": {},
-          "schemes": {
-            "solana/1": {
-              "sweepCost": {
-                "nativeCu": 5329,
-                "classicTokenCreateAtaCu": 22680,
-                "classicTokenExistingAtaCu": 13599,
-                "token2022CreateAtaCu": 28975,
-                "token2022ExistingAtaCu": 17483,
-                "classicAtaSizeBytes": 165,
-                "token2022AtaBaseSizeBytes": 170
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://solscan.io",
@@ -544,8 +452,7 @@
             }
           ],
           "sources": {
-            "networkRef": "Verified via getGenesisHash on 2026-12-20",
-            "sweepCost": "Measured with sweeps on devnet on 2026-12-30, with bump 255 for the deposit and both token accounts. Each lower bump adds 1,500 units, and 3,000 for the merchant's token account"
+            "networkRef": "Verified via getGenesisHash on 2026-12-20"
           },
           "deployments": [
             {
@@ -600,26 +507,6 @@
           "name": "Sui",
           "testnet": false,
           "capabilities": {},
-          "schemes": {
-            "sui/1": {
-              "sweepCost": {
-                "singleCoinsComputationMist": 1000000,
-                "singleCoinsStorageMist": 5092000,
-                "singleCoinsRebateMist": 5091491,
-                "singleCoinsNetMist": 1000509,
-                "singleBalanceComputationMist": 1000000,
-                "singleBalanceStorageMist": 5092000,
-                "singleBalanceRebateMist": 4103590,
-                "singleBalanceNetMist": 1988410,
-                "batch10CoinsNetPerSweepMist": 100140,
-                "batch10BalanceNetPerSweepMist": 1088041,
-                "accumulatorWritesPerCoinsSweep": 0,
-                "accumulatorWritesPerBalanceSweep": 1,
-                "eventsPerSweep": 1,
-                "maxSweepsPerPtb": 20
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://suiscan.xyz/mainnet",
@@ -628,8 +515,7 @@
             }
           ],
           "sources": {
-            "networkRef": "Verified via GraphQL chainIdentifier (4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S -> 0x35834a8a)",
-            "sweepCost": "Measured with sweeps on testnet on 2026-12-31, protocol 147"
+            "networkRef": "Verified via GraphQL chainIdentifier (4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S -> 0x35834a8a)"
           },
           "deployments": [],
           "assets": [
@@ -660,26 +546,6 @@
           "name": "Sui Testnet",
           "testnet": true,
           "capabilities": {},
-          "schemes": {
-            "sui/1": {
-              "sweepCost": {
-                "singleCoinsComputationMist": 1000000,
-                "singleCoinsStorageMist": 5092000,
-                "singleCoinsRebateMist": 5091491,
-                "singleCoinsNetMist": 1000509,
-                "singleBalanceComputationMist": 1000000,
-                "singleBalanceStorageMist": 5092000,
-                "singleBalanceRebateMist": 4103590,
-                "singleBalanceNetMist": 1988410,
-                "batch10CoinsNetPerSweepMist": 100140,
-                "batch10BalanceNetPerSweepMist": 1088041,
-                "accumulatorWritesPerCoinsSweep": 0,
-                "accumulatorWritesPerBalanceSweep": 1,
-                "eventsPerSweep": 1,
-                "maxSweepsPerPtb": 20
-              }
-            }
-          },
           "explorers": [
             {
               "base": "https://suiscan.xyz/testnet",
@@ -688,8 +554,7 @@
             }
           ],
           "sources": {
-            "networkRef": "Verified via GraphQL chainIdentifier (69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD -> 0x4c78adac)",
-            "sweepCost": "Measured with sweeps on testnet on 2026-12-31, protocol 147"
+            "networkRef": "Verified via GraphQL chainIdentifier (69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD -> 0x4c78adac)"
           },
           "deployments": [
             {

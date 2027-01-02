@@ -58,6 +58,26 @@ describe('validateSchemeRecord', () => {
     ['frozen solana', frozenSolana],
     ['frozen sui', frozenSui],
     ['draft of a family it does not know', { ...draftEvm, scheme: 'aptos/1', family_code: 6, module: 'x' }],
+    [
+      'per-deployment treasury override with canonical_forwarder and artifact when top-level treasury is omitted',
+      {
+        ...draftSui,
+        scheme: 'tvm/1',
+        family_code: 4,
+        treasury: undefined,
+        deployments: [
+          {
+            caip2: 'tvm:-239',
+            anchor: 'EQ_EXAMPLE',
+            deploy_tx: 'abc123',
+            deploy_block: 1,
+            treasury: 'EQ_TREASURY',
+            canonical_forwarder: 'EQ_FORWARDER',
+            artifact: 'forwarder.boc',
+          },
+        ],
+      },
+    ],
   ])('accepts a %s record', (_case, record) => {
     expect(pointersOf(record)).toEqual([]);
   });

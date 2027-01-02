@@ -21,6 +21,8 @@ export interface RawRegistryConfig {
       readonly caip2: string;
       readonly slug: string;
       readonly networkRef: string;
+      readonly finality?: Readonly<Partial<RawChainFinality>>;
+      readonly fees?: Readonly<Record<string, unknown>>;
       readonly sources?: Readonly<Record<string, unknown>>;
       readonly deployments: readonly Readonly<Record<string, unknown>>[];
       readonly assets: readonly Readonly<Record<string, unknown>>[];
@@ -66,18 +68,30 @@ export function expandRegistryConfig(raw: RawRegistryConfig): LoadedRegistryConf
     const chain = raw.chains[chainIndex];
     if (chain === undefined) continue;
 
-    const { source: finalitySource, ...finalityFields } = chain.finality;
-    const derivedSeconds = deriveEstimatedSeconds(chain.finality);
-    const resolvedFinality: Record<string, unknown> = {
-      ...finalityFields,
-      ...(derivedSeconds !== undefined ? { estimatedSeconds: derivedSeconds } : {}),
-    };
-
     for (let netIndex = 0; netIndex < chain.networks.length; netIndex += 1) {
       const net = chain.networks[netIndex];
       if (net === undefined) continue;
       const netPointer = `/chains/${String(chainIndex)}/networks/${String(netIndex)}`;
-      const { deployments, assets: netAssets, sources: netSources, ...netRest } = net;
+      const {
+        deployments,
+        assets: netAssets,
+        sources: netSources,
+        finality: netFinality,
+        fees: netFees,
+        ...netRest
+      } = net;
+      const mergedFinality: RawChainFinality =
+        netFinality !== undefined ? { ...chain.finality, ...netFinality } : chain.finality;
+      const { source: finalitySource, ...finalityFields } = mergedFinality;
+      const derivedSeconds = deriveEstimatedSeconds(mergedFinality);
+      const resolvedFinality: Record<string, unknown> = {
+        ...finalityFields,
+        ...(derivedSeconds !== undefined ? { estimatedSeconds: derivedSeconds } : {}),
+      };
+      const resolvedFees =
+        chain.fees !== undefined || netFees !== undefined
+          ? { ...(chain.fees ?? {}), ...(netFees ?? {}) }
+          : undefined;
       const resolvedSources: Record<string, unknown> = {
         ...(finalitySource !== undefined ? { finality: finalitySource } : {}),
         ...(netSources ?? {}),
@@ -89,7 +103,7 @@ export function expandRegistryConfig(raw: RawRegistryConfig): LoadedRegistryConf
           ...netRest,
           family: chain.family,
           finality: resolvedFinality,
-          ...(chain.fees !== undefined ? { fees: chain.fees } : {}),
+          ...(resolvedFees !== undefined ? { fees: resolvedFees } : {}),
           ...(Object.keys(resolvedSources).length > 0 ? { sources: resolvedSources } : {}),
         },
       });

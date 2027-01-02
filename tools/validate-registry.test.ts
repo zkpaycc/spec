@@ -40,7 +40,7 @@ const suiDeployment = requireEntry(
   expanded.schemeDeployments.find(({ data }) => data.caip2 === 'sui:testnet'),
   'sui:testnet deployment',
 );
-const finality = { kind: 'tag', value: 'final', reorgWindow: 1 };
+const finality = { kind: 'tag', value: 'final', reorgWindow: 1, estimatedSeconds: 2 };
 
 describe('createRegistryValidators', () => {
   const validators = createRegistryValidators();
@@ -95,6 +95,39 @@ describe('createRegistryValidators', () => {
     expect(pointersOf('scheme-deployment', plannedDeployment)).toEqual([]);
   });
 
+  it('accepts non-sui/1 deployments without a treasury and sui/2 without sui/1-specific fields', () => {
+    expect(
+      pointersOf('scheme-deployment', {
+        ...deployment,
+        caip2: 'tvm:-239',
+        scheme: 'tvm/1',
+        treasury: undefined,
+      }),
+    ).toEqual([]);
+    expect(
+      pointersOf('scheme-deployment', {
+        ...deployment,
+        caip2: 'sui:testnet',
+        scheme: 'sui/2',
+        treasury: undefined,
+      }),
+    ).toEqual([]);
+  });
+
+  it('accepts an eip155 networkRef larger than 8 bytes within CAIP-2 reference length', () => {
+    const bigChainBytes = `0x01${'00'.repeat(25)}`;
+    const bigChainId = BigInt(bigChainBytes).toString(10);
+    expect(
+      pointersOf('network', {
+        ...network,
+        family: 'eip155',
+        caip2: `eip155:${bigChainId}`,
+        networkRef: bigChainBytes,
+        finality,
+      }),
+    ).toEqual([]);
+  });
+
   it('derives estimatedSeconds for depth finality chains and preserves explicit values on native finality chains', () => {
     const eth = requireEntry(expanded.networks.find(({ data }) => data.caip2 === 'eip155:1'), 'eip155:1');
     const base = requireEntry(expanded.networks.find(({ data }) => data.caip2 === 'eip155:8453'), 'eip155:8453');
@@ -123,11 +156,14 @@ describe('createRegistryValidators', () => {
       '/explorers/0/tx',
     ],
     ['a zero reorg window', 'network', { ...network, finality: { ...finality, reorgWindow: 0 } }, '/finality/reorgWindow'],
+    ['a non-TBD network without estimatedSeconds', 'network', { ...network, finality: { kind: 'tag', value: 'final', reorgWindow: 1 } }, '/finality'],
+    ['a native asset with a non-null contract', 'asset', { ...asset, standard: 'native', contract: '0x1234' }, '/contract'],
+    ['a token asset with a null contract', 'asset', { ...asset, standard: 'erc20', contract: null }, '/contract'],
+    ['an asset without a name', 'asset', { ...asset, name: undefined }, '/'],
     ['a placeholder on an active deployment', 'scheme-deployment', { ...deployment, anchor: 'TBD-EVM-09' }, '/anchor'],
-    ['a planned EVM deployment without a treasury', 'scheme-deployment', { ...plannedDeployment, treasury: undefined }, '/'],
-    ['a Sui deployment without a package id', 'scheme-deployment', { ...suiDeployment, packageId: undefined }, '/'],
-    ['a Sui deployment without a root id', 'scheme-deployment', { ...suiDeployment, rootId: undefined }, '/'],
-    ['a Sui deployment without registries', 'scheme-deployment', { ...suiDeployment, registries: undefined }, '/'],
+    ['a Sui deployment without a package id', 'scheme-deployment', { ...suiDeployment, packageId: undefined }, '/packageId'],
+    ['a Sui deployment without a root id', 'scheme-deployment', { ...suiDeployment, rootId: undefined }, '/rootId'],
+    ['a Sui deployment without registries', 'scheme-deployment', { ...suiDeployment, registries: undefined }, '/registries'],
     [
       'a Sui deployment whose anchor is not in registries',
       'scheme-deployment',
@@ -212,7 +248,30 @@ describe('validateRegistry', () => {
     expect(failures.map(({ pointer }) => pointer)).toContain('/webhookSigners/0/address');
   });
 
-  it('refuses finality or family repeated inside a network entry', () => {
+  it('allows per-network finality and fees overrides and rejects family repeated inside a network entry', () => {
+    const overridden = expandRegistryConfig({
+      ...rawConfig,
+      chains: rawConfig.chains.map((chain) =>
+        chain.id === 'ethereum'
+          ? {
+              ...chain,
+              networks: chain.networks.map((net, ni) =>
+                ni === 0
+                  ? {
+                      ...net,
+                      finality: { value: 12 },
+                      fees: { maxFeePerGas: '500000000000' },
+                    }
+                  : net,
+              ),
+            }
+          : chain,
+      ),
+    });
+    const eth = requireEntry(overridden.networks.find(({ data }) => data.caip2 === 'eip155:1'), 'eip155:1');
+    expect(eth['finality']).toEqual({ kind: 'depth', value: 12, reorgWindow: 64, blockTimeMs: 12000, estimatedSeconds: 144 });
+    expect(eth['fees']).toEqual({ eip1559: true, l1FeeMethod: 'none', maxFeePerGas: '500000000000' });
+
     writeConfig((cfg) => ({
       ...cfg,
       chains: cfg.chains.map((chain, i) =>
@@ -220,7 +279,7 @@ describe('validateRegistry', () => {
           ? {
               ...chain,
               networks: chain.networks.map((net, ni) =>
-                ni === 0 ? { ...net, finality: { kind: 'depth', value: 6, reorgWindow: 64 } } : net,
+                ni === 0 ? { ...net, family: 'eip155' } : net,
               ),
             }
           : chain,

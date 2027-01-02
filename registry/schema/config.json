@@ -128,8 +128,44 @@
       },
       "properties": {
         "family": false,
-        "finality": false,
-        "fees": false,
+        "finality": {
+          "type": "object",
+          "additionalProperties": true,
+          "propertyNames": {
+            "not": {
+              "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
+            }
+          },
+          "properties": {
+            "kind": { "type": "string", "minLength": 1 },
+            "value": {
+              "anyOf": [
+                { "type": "null" },
+                { "type": "string", "minLength": 1 },
+                { "type": "integer", "minimum": 0 },
+                { "$ref": "#/$defs/tbdPlaceholder" }
+              ]
+            },
+            "reorgWindow": {
+              "oneOf": [
+                { "type": "integer", "minimum": 1 },
+                { "$ref": "#/$defs/tbdPlaceholder" }
+              ]
+            },
+            "blockTimeMs": { "type": "integer", "minimum": 1 },
+            "estimatedSeconds": { "type": "integer", "minimum": 1 },
+            "source": { "type": "string", "minLength": 1 }
+          }
+        },
+        "fees": {
+          "type": "object",
+          "propertyNames": {
+            "not": {
+              "pattern": "([rR][pP][cC]|[eE][nN][dD][pP][oO][iI][nN][tT]|[sS][eE][cC][rR][eE][tT]|[kK][eE][yY]|[pP][aA][sS][sS][wW][oO][rR][dD])"
+            }
+          },
+          "additionalProperties": true
+        },
         "caip2": {
           "type": "string",
           "pattern": "^[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,64}$"
@@ -150,10 +186,6 @@
           "type": "boolean"
         },
         "capabilities": {
-          "type": "object",
-          "additionalProperties": true
-        },
-        "schemes": {
           "type": "object",
           "additionalProperties": true
         },
@@ -227,7 +259,7 @@
     },
     "nestedAsset": {
       "type": "object",
-      "required": ["id", "standard", "contract", "decimals", "symbol", "sweepThreshold"],
+      "required": ["id", "standard", "contract", "decimals", "symbol", "name", "sweepThreshold"],
       "properties": {
         "network": false,
         "id": { "type": "string", "minLength": 1 },

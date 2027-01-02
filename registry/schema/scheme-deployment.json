@@ -69,7 +69,7 @@
     "treasury": {
       "type": "string",
       "minLength": 1,
-      "description": "The address that gets the fees. Left out where they stay in the contract (sui/1)."
+      "description": "Optional fee recipient address. Omitted where fees stay in the contract (e.g. sui/1) or are configured separately."
     }
   },
   "allOf": [
@@ -111,24 +111,6 @@
             "not": { "$ref": "#/$defs/tbdPlaceholder" }
           }
         }
-      }
-    },
-    {
-      "if": {
-        "type": "object",
-        "required": ["scheme"],
-        "properties": {
-          "scheme": { "type": "string", "pattern": "^sui/[0-9]+$" }
-        }
-      },
-      "then": {
-        "type": "object",
-        "required": ["packageId", "rootId", "registries"],
-        "properties": { "treasury": false }
-      },
-      "else": {
-        "type": "object",
-        "required": ["treasury"]
       }
     }
   ],
